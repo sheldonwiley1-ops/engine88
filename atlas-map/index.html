@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MOONSHINE · ATLAS street map</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js" crossorigin="anonymous"></script>
+<style>
+:root{--ink:#15131c;--mut:#6b6880;--grad:linear-gradient(90deg,#9b5de5,#ef4f8c 55%,#f59b2e);--glass:rgba(250,249,252,.82)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+#map{position:fixed;inset:0}
+.top{position:fixed;z-index:5;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:14px;pointer-events:none}
+.brand{pointer-events:auto;font-weight:900;letter-spacing:.02em;font-size:17px;white-space:nowrap;text-shadow:0 1px 8px #fff}
+.brand span{font-weight:300;border-left:1px solid #b9b5c7;margin-left:7px;padding-left:7px}
+.srch{pointer-events:auto;position:relative;flex:1;max-width:520px}
+.srch input{width:100%;height:42px;border:0;border-radius:21px;padding:0 18px 0 42px;font:inherit;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 14px rgba(40,20,70,.14);outline:none}
+.srch input:focus{box-shadow:0 0 0 2px #c79bf2,0 2px 14px rgba(40,20,70,.14)}
+.srch svg{position:absolute;left:14px;top:11px;width:20px;height:20px;stroke:#9b5de5;fill:none;stroke-width:1.8}
+.res{position:absolute;top:48px;left:0;right:0;margin:0;padding:6px 0;list-style:none;border-radius:18px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 6px 24px rgba(40,20,70,.16);max-height:60vh;overflow:auto}
+.res:empty{display:none}.res li{padding:8px 16px;cursor:pointer}.res li:hover,.res li.on{background:rgba(155,93,229,.1)}
+.res b{display:block;font-weight:700}.res small{color:var(--mut)}.res .k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#9b5de5;font-weight:800}
+.side{position:fixed;z-index:4;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 56px);display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.pill{border:0;cursor:pointer;font:800 11px/1 inherit;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px rgba(40,20,70,.12);color:var(--ink)}
+.pill[aria-pressed=true]{color:#fff;background:var(--grad)}
+.pill.sub{font-size:10px;padding:8px 12px}
+.ly{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.ly[hidden]{display:none}
+.panel{position:fixed;z-index:5;left:12px;bottom:max(14px,env(safe-area-inset-bottom));width:min(440px,calc(100% - 24px));max-height:46vh;overflow:auto;padding:14px 18px 16px;border-radius:22px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 8px 30px rgba(40,20,70,.18)}
+.panel[hidden]{display:none}
+.panel .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--mut)}
+.pk{margin:0;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--mut)}
+.ph{margin:2px 0 2px;font-size:26px;line-height:1.1;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ps{margin:0;color:var(--mut);font-size:13px}
+.pr{height:1px;border:0;background:linear-gradient(90deg,rgba(155,93,229,.5),rgba(239,79,140,.3),transparent);margin:10px 0}
+.pf{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin:0}.pf dt{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:800}.pf dd{margin:0 0 4px;font-weight:600;font-size:13.5px}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.act button,.act a{border:0;cursor:pointer;font:800 11px/1 inherit;letter-spacing:.1em;text-transform:uppercase;padding:10px 14px;border-radius:999px;text-decoration:none;color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1.5px #d9c5f3}
+.act .go{color:#fff;background:var(--grad);box-shadow:none}
+.rt{margin:10px 0 0;padding:0;list-style:none;font-size:13px}.rt li{padding:4px 0;border-top:1px solid rgba(0,0,0,.06)}
+.note{font-size:11.5px;color:var(--mut);margin:8px 0 0}
+.warn{position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100% - 32px));padding:18px 22px;border-radius:22px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 8px 30px rgba(40,20,70,.18);text-align:center}.warn[hidden]{display:none}.warn h2{margin:4px 0 6px;font-size:22px;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}.warn p{margin:0;color:var(--mut);font-size:13.5px}
+.maplibregl-ctrl-group{border-radius:16px!important;overflow:hidden;box-shadow:0 2px 10px rgba(40,20,70,.12)!important}
+.mk{width:16px;height:16px;border-radius:50%;background:var(--grad);border:3px solid #fff;box-shadow:0 0 0 2px #ef4f8c,0 2px 8px rgba(0,0,0,.3)}
+@media (max-width:640px){.brand{font-size:14px}.brand span{display:none}.side{top:calc(max(10px,env(safe-area-inset-top)) + 52px)}.ph{font-size:22px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b5de5"/><stop offset=".55" stop-color="#ef4f8c"/><stop offset="1" stop-color="#f59b2e"/></linearGradient></defs></svg>
+<div id="map" role="application" aria-label="Street map with the GATE88 grid"></div>
+<div class="top">
+  <div class="brand">MOONSHINE<span>GATE88 · ATLAS</span></div>
+  <div class="srch"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+    <input id="q" type="search" autocomplete="off" placeholder="Search places, businesses, addresses or the 88 nodes" aria-label="Search">
+    <ul class="res" id="res" role="listbox"></ul></div>
+</div>
+<div class="side">
+  <button class="pill" id="tgG" aria-pressed="true">GATE88 grid</button>
+  <div class="ly" id="ly">
+    <button class="pill sub" data-l="nodes" aria-pressed="true">88 nodes</button>
+    <button class="pill sub" data-l="sch" aria-pressed="true">Schumann</button>
+    <button class="pill sub" data-l="mag" aria-pressed="true">Magnetic field</button>
+    <button class="pill sub" data-l="ico" aria-pressed="false">Lattice</button>
+  </div>
+  <button class="pill" id="tgGlobe" aria-pressed="false">Globe</button>
+</div>
+<section class="panel" id="pn" hidden aria-live="polite"></section>
+<section class="warn" id="warn" hidden role="alert"></section>
+<script>
+const D={"N":[[1,"N001","Giza","Primary","Egypt","Giza",29.9792,31.1342],[2,"N002","Titicaca","Primary","Peru","Puno",-15.765,-69.358],[3,"N003","Uluru","Primary","Australia","NT",-25.3444,131.0369],[4,"N004","Sedona","Primary","USA","AZ",34.8697,-111.7609],[5,"N005","Sinai","Primary","Egypt","Sinai",28.5394,33.975],[6,"N006","Kailash","Primary","Tibet","Ngari",31.0675,81.3119],[7,"N007","Shasta","Primary","USA","CA",41.409,-122.1944],[8,"N008","Glastonbury","Primary","UK","England",51.1487,-2.714],[9,"N009","Baikal","Primary","Russia","Siberia",53.5587,108.165],[10,"N010","Andes","Primary","Peru","Cusco",-13.1631,-72.545],[11,"N011","Stonehenge","Primary","UK","England",51.1789,-1.8262],[12,"N012","Azores","Secondary","Portugal","Azores",37.7412,-25.6756],[13,"N013","Negev","Secondary","Israel","Negev",30.851,34.783],[14,"N014","Madagascar","Secondary","Madagascar","Atsinanana",-18.7669,46.8691],[15,"N015","Banff","Secondary","Canada","Alberta",51.4968,-115.9281],[16,"N016","Canary","Secondary","Spain","Canary",28.2916,-16.6291],[17,"N017","Karakoram","Secondary","Pakistan","Gilgit Baltistan",35.8825,76.5133],[18,"N018","Serra Mantiqueira","Secondary","Brazil","Minas Gerais",-22.5,-45],[19,"N019","Antarctica Core","Meta","Antarctica","Polar",-90,0],[20,"N020","Pacific Core","Meta","Ocean","Central",0,-160],[21,"N021","Amazon Basin","Tertiary","Brazil","Amazonas",-3.4653,-62.2159],[22,"N022","Sahara Eye","Tertiary","Mauritania","Adrar",21.124,-11.396],[23,"N023","Himalaya Spine","Tertiary","Nepal","Himalaya",27.9881,86.925],[24,"N024","Great Barrier Reef","Tertiary","Australia","Queensland",-18.2871,147.6992],[25,"N025","Iceland Rift","Tertiary","Iceland","Thingvellir",64.2559,-21.129],[26,"N026","Dead Sea","Tertiary","Jordan","Dead Sea",31.559,35.4732],[27,"N027","Yosemite Valley","Tertiary","USA","CA",37.8651,-119.5383],[28,"N028","Gobi Desert","Tertiary","Mongolia","Gobi",42.5903,103.4318],[29,"N029","Great Lakes","Tertiary","USA","Midwest",41.8781,-87.6298],[30,"N030","Nile Source","Tertiary","Uganda","Victoria",0.424,33.204],[31,"N031","Torres del Paine","Tertiary","Chile","Magallanes",-51.259,-72.9869],[32,"N032","Greenland Ice Cap","Tertiary","Greenland","Arctic",64.1835,-51.7216],[33,"N033","Mekong Delta","Tertiary","Vietnam","Mekong",10.0452,105.7469],[34,"N034","Alps Spine","Expand","Switzerland","Alps",46.0207,7.7491],[35,"N035","Borneo Rainforest","Expand","Malaysia","Sabah",5.9788,116.0753],[36,"N036","Hudson Bay","Expand","Canada","Ontario",58.7684,-94.165],[37,"N037","Congo Basin","Expand","DRC","Equateur",0.0487,18.2603],[38,"N038","Siberian Plateau","Expand","Russia","Siberia",62.0355,129.6755],[39,"N039","New Zealand Fault","Expand","New Zealand","South Island",-43.5321,172.6362],[40,"N040","Yellowstone Caldera","Expand","USA","WY",44.428,-110.5885],[41,"N041","Black Sea Basin","Expand","Turkey","Black Sea",41,35],[42,"N042","Tibetan Plateau","Expand","China","Tibet",29.652,91.1721],[43,"N043","Gulf Stream","Expand","Atlantic","Ocean",30,-60],[44,"N044","Red Sea Rift","Focus","Egypt","Red Sea",27.2579,33.8116],[45,"N045","San Andreas Fault","Focus","USA","CA",37.7749,-122.4194],[46,"N046","Norwegian Sea","Focus","Norway","Norwegian Sea",60.3913,5.3221],[47,"N047","Hawaiian Hotspot","Focus","USA","HI",21.3069,-157.8583],[48,"N048","Aral Sea Basin","Focus","Kazakhstan","Aral",45,60],[49,"N049","Mediterranean Core","Focus","Italy","Med",41.9028,12.4964],[50,"N050","Andean Ridge","Focus","Bolivia","Andes",-16.4897,-68.1193],[51,"N051","Caspian Sea Basin","Focus","Kazakhstan","Caspian",43.6532,51.1975],[52,"N052","Okavango Delta","Focus","Botswana","Okavango",-19.998,23.4181],[53,"N053","Ganges Source","Focus","India","Uttarakhand",30.9398,79.0698],[54,"N054","Kalahari Basin","Focus","Botswana","Kalahari",-21.698,21.636],[55,"N055","Baltic Sea","Focus","Sweden","Baltic",59.3293,18.0686],[56,"N056","Rocky Mountains","Focus","USA","CO",39.7392,-104.9903],[57,"N057","Japan Trench","Focus","Japan","Pacific",38.322,142.369],[58,"N058","Caribbean Basin","Focus","Cuba","Caribbean",23.1136,-82.3666],[59,"N059","Patagonia Shelf","Focus","Argentina","Patagonia",-51.623,-69.2168],[60,"N060","Mississippi Basin","Focus","USA","Louisiana",29.9511,-90.0715],[61,"N061","Sahara Core","Focus","Algeria","Sahara",22.785,5.5228],[62,"N062","Tasman Sea","Focus","Australia","NSW",-33.8688,151.2093],[63,"N063","Black Forest","Focus","Germany","Baden Wurttemberg",48,8],[64,"N064","Arabian Sea","Focus","Oman","Arabian Sea",23.588,58.3829],[65,"N065","Mongolian Steppe","Focus","Mongolia","Central",47.8864,106.9057],[66,"N066","North Sea Shelf","Focus","UK","North Sea",57.1497,-2.0943],[67,"N067","South China Sea","Awaken","China","SCS",18.2528,109.5119],[68,"N068","Amazon River Mouth","Awaken","Brazil","Para",-1.4558,-48.4902],[69,"N069","Great Plains","Awaken","USA","Midwest",39.0119,-98.4842],[70,"N070","Madagascar Channel","Awaken","Mozambique","Channel",-25.9655,32.5832],[71,"N071","Bering Strait","Awaken","Russia USA","Arctic",65,-168],[72,"N072","Persian Gulf","Awaken","UAE","Gulf",25.2048,55.2708],[73,"N073","Sargasso Sea","Awaken","Atlantic","Ocean",31,-64],[74,"N074","Turkana Basin","Awaken","Kenya","Turkana",3.119,35.5973],[75,"N075","Scandinavian Shield","Awaken","Norway","Scandinavia",59.9139,10.7522],[76,"N076","Bay of Bengal","Awaken","India","Bengal",22.5726,88.3639],[77,"N077","Great Rift Valley","Awaken","Kenya","Rift",-0.3031,36.08],[78,"N078","Java Trench","Awaken","Indonesia","Java",-6.2088,106.8456],[79,"N079","Philippine Sea","Transcend","Philippines","Pacific",14.5995,120.9842],[80,"N080","Arctic Ocean","Transcend","Arctic","Polar",80,0],[81,"N081","Amazon Headwaters","Transcend","Peru","Andes",-3.7437,-73.2516],[82,"N082","Sahara Edge","Transcend","Niger","Sahel",13.5116,2.1254],[83,"N083","Antarctic Shelf","Transcend","Antarctica","Polar",-75,0],[84,"N084","Pacific Ring Core","Transcend","Pacific","Ring",0,140],[85,"N085","Galápagos Hotspot","Transcend","Ecuador","Galapagos",-0.9538,-90.9656],[86,"N086","Siberian Traps","Transcend","Russia","Siberia",69.3558,88.1893],[87,"N087","Indian Ocean Core","Transcend","Indian","Ocean",-20,80],[88,"N088","Global Axis Node","Transcend","Global","Global",0,0]],"F":[["A0",27,"Reflex Thought","Security↔Grounding","Bindu"],["A#0",28.61,"Reflex Thought","Trust↔Stability","Yantra-1"],["B0",30.31,"Reflex Thought","Creativity↔Flow","Yantra-2"],["C1",32.11,"Reflex Thought","Pleasure↔Desire","Yantra-3"],["C#1",34.02,"Reflex Thought","Will↔Power","Yantra-4"],["D1",36.04,"Reflex Thought","Confidence↔Direction","Yantra-5"],["D#1",38.18,"Reflex Thought","Love↔Compassion","Yantra-6"],["E1",40.45,"Reflex Thought","Accord↔Expansion","Yantra-7"],["F1",42.86,"Reflex Thought","Expression↔Courage","Yantra-8"],["F#1",45.41,"Reflex Thought","Truth↔Purification","Yantra-9"],["G1",48.11,"Reflex Thought","Authentic Voice","Yantra-10"],["G#1",50.97,"Borrowed Thought","Insight↔Perception","Yantra-11"],["A1",54,"Borrowed Thought","Radiant joy, confidence, light","Yantra-12"],["A#1",57.21,"Borrowed Thought","Noble, optimistic, warm humanity","Yantra-13"],["B1",60.61,"Borrowed Thought","Brilliance, triumph, spiritual awakening","Yantra-14"],["C2",64.22,"Borrowed Thought","Purity, simplicity, clarity, innocence","Yantra-15"],["C#2",68.04,"Borrowed Thought","Grand, radiant, transcendent","Yantra-16"],["D2",72.08,"Borrowed Thought","Triumph, joy, victory, sunlight","Yantra-17"],["D#2",76.37,"Borrowed Thought","Serious, devout, tragic beauty","Yantra-18"],["E2",80.91,"Borrowed Thought","Bright, resolute, expansion","Yantra-19"],["F2",85.72,"Borrowed Thought","Pastoral, calm, warm","Yantra-20"],["F#2",90.82,"Borrowed Thought","Ecstatic, piercing, visionary","Yantra-21"],["G2",96.22,"Programmed Thought","Freshness, freedom, youth","Yantra-22"],["G#2",101.94,"Programmed Thought","Sorrowful dignity, stoic resilience","Yantra-23"],["A2",108,"Programmed Thought","Insight↔Illusion","Yantra-24"],["A#2",114.42,"Programmed Thought","Empathy↔Indifference","Yantra-25"],["B2",121.23,"Programmed Thought","Unity↔Separation","Yantra-26"],["C3",128.43,"Programmed Thought","Clarity↔Confusion","Yantra-27"],["C#3",136.07,"Programmed Thought","Expansion↔Contraction","Yantra-28"],["D3",144.16,"Programmed Thought","Courage↔Fear","Yantra-29"],["D#3",152.74,"Programmed Thought","Devotion↔Doubt","Yantra-30"],["E3",161.82,"Programmed Thought","Confidence↔Shame","Yantra-31"],["F3",171.44,"Programmed Thought","Love↔Apathy","Yantra-32"],["F#3",181.63,"Reactive Thought","Vision↔Blindness","Yantra-33"],["G3",192.43,"Reactive Thought","Expression↔Repression","Yantra-34"],["G#3",203.88,"Reactive Thought","Acceptance↔Resistance","Yantra-35"],["A3",216,"Reactive Thought","Radiant joy, confidence, light","Yantra-36"],["A#3",228.84,"Reactive Thought","Noble, optimistic, warm humanity","Yantra-37"],["B3",242.45,"Reactive Thought","Brilliance, triumph, spiritual awakening","Yantra-38"],["C4",256.87,"Reactive Thought","Purity, simplicity, clarity, innocence","Yantra-39"],["C#4",272.14,"Reactive Thought","Grand, radiant, transcendent","Yantra-40"],["D4",288.33,"Reactive Thought","Triumph, joy, victory, sunlight","Yantra-41"],["D#4",305.47,"Reactive Thought","Serious, devout, tragic beauty","Yantra-42"],["E4",323.63,"Reactive Thought","Bright, resolute, expansion","Yantra-43"],["F4",342.88,"Intentional Thought","Pastoral, calm, warm","Yantra-44"],["F#4",363.27,"Intentional Thought","Ecstatic, piercing, visionary","Yantra-45"],["G4",384.87,"Intentional Thought","Freshness, freedom, youth","Yantra-46"],["G#4",407.75,"Intentional Thought","Sorrowful dignity, stoic resilience","Yantra-47"],["A4",432,"Intentional Thought","Pleasure ↔ Desire","Yantra-48"],["A#4",457.69,"Intentional Thought","Will ↔ Power","Yantra-49"],["B4",484.9,"Intentional Thought","Love ↔ Compassion","Yantra-50"],["C5",513.74,"Intentional Thought","Purity ↔ Clarity","Yantra-51"],["C#5",544.29,"Intentional Thought","Resilience ↔ Truth","Yantra-52"],["D5",576.65,"Intentional Thought","Personal Momentum ↔ Progress","Yantra-53"],["D#5",610.94,"Intentional Thought","Personal Inertia ↔ Movement","Yantra-54"],["E5",647.27,"Creative Thought","Entropy ↔ Order","Yantra-55"],["F5",685.76,"Creative Thought","Heat ↔ Body Heat","Yantra-56"],["F#5",726.53,"Creative Thought","Free Energy ↔ Flow","Yantra-57"],["G5",769.74,"Creative Thought","Internal Work ↔ Service","Yantra-58"],["G#5",815.51,"Creative Thought","Body Heat ↔ Radiance","Yantra-59"],["A5",864,"Creative Thought","Energy Flow ↔ Presence","Yantra-60"],["A#5",915.38,"Creative Thought","Aura Strength ↔ Radiance","Yantra-61"],["B5",969.81,"Creative Thought","Human Potential ↔ Growth","Yantra-62"],["C6",1027.47,"Creative Thought","Kinetic Energy ↔ Action","Yantra-63"],["C#6",1088.57,"Creative Thought","Radiance ↔ Vitality","Yantra-64"],["D6",1153.3,"Creative Thought","Thermal balance ↔ Balance","Yantra-65"],["D#6",1221.88,"Sovereign Thought","Soul Resonance ↔ Alignment","Yantra-66"],["E6",1294.54,"Sovereign Thought","Life Phase ↔ Cycle","Yantra-67"],["F6",1371.51,"Sovereign Thought","Life Spin ↔ Rotation","Yantra-68"],["F#6",1453.07,"Sovereign Thought","Emotional Charge ↔ Heat","Yantra-69"],["G6",1539.47,"Sovereign Thought","Emotional Heat ↔ Radiance","Yantra-70"],["G#6",1631.01,"Sovereign Thought","Light of the Soul ↔ Return to ease","Yantra-71"],["A6",1728,"Sovereign Thought","Inner Voice ↔ Listening","Yantra-72"],["A#6",1830.75,"Sovereign Thought","Balance ↔ Clarity","Yantra-73"],["B6",1939.61,"Sovereign Thought","Acidity ↔ Alkalinity","Yantra-74"],["C7",2054.95,"Sovereign Thought","Growth ↔ Infinite","Yantra-75"],["C#7",2177.14,"Sovereign Thought","Vision ↔ Perception","Yantra-76"],["D7",2306.6,"Source Thought","Confidence ↔ Intuition","Yantra-77"],["D#7",2443.76,"Source Thought","Ecstasy ↔ Stillness","Yantra-78"],["E7",2589.07,"Source Thought","Illumination ↔ Integration","Yantra-79"],["F7",2743.03,"Source Thought","Oneness ↔ Transcendence","Yantra-80"],["F#7",2906.14,"Source Thought","Remembering ↔ Divine Identity","Yantra-81"],["G7",3078.95,"Source Thought","Union ↔ Infinite Presence","Yantra-82"],["G#7",3262.03,"Source Thought","Unconditional Love ↔ Source Flow","Yantra-83"],["A7",3456,"Source Thought","Empathy ↔ Indifference","Yantra-84"],["A#7",3661.5,"Source Thought","Unity ↔ Separation","Yantra-85"],["B7",3879.23,"Source Thought","Clarity ↔ Confusion","Yantra-86"],["C8",4109.9,"Source Thought","Silence ↔ Genesis","Yantra-87"]],"sch":[[7.83,[0]],[14.3,[-35.2644,35.2644]],[20.8,[-50.7685,0,50.7685]],[27.3,[-59.4444,-19.8757,19.8757,59.4444]]],"GP":{"lat":80.8,"lon":-72.6},"ico":{"V":[[90,0],[26.5651,0],[26.5651,72],[26.5651,144],[26.5651,216],[26.5651,288],[-26.5651,36],[-26.5651,108],[-26.5651,180],[-26.5651,252],[-26.5651,324],[-90,0]],"E":[[0,1],[1,2],[1,6],[1,10],[6,7],[6,11],[0,2],[2,3],[2,7],[2,6],[7,8],[7,11],[0,3],[3,4],[3,8],[3,7],[8,9],[8,11],[0,4],[4,5],[4,9],[4,8],[9,10],[9,11],[0,5],[5,1],[5,10],[5,9],[10,6],[10,11]]}};
+const BANDC=["#9b5de5","#d64fb5","#f15e5d","#f4a32f","#b9cc43","#41c2b4","#4fc5ee","#c24fd6"];
+const band=k=>Math.floor((k-1)/11)+1;
+const R=Math.PI/180,esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NODES=D.N.map(n=>({a:n[0],id:n[1],name:n[2],type:n[3],country:n[4],region:n[5],lat:n[6],lon:n[7],f:D.F[n[0]-1]}));
+// The same centred-dipole model as ATLAS (geomagnetic pole from the app): magnetic lat/lon → geographic.
+function m2g(lm,om){const p0=D.GP.lat*R,l0=D.GP.lon*R;lm*=R;om*=R;const x=Math.cos(lm)*Math.cos(om),y=Math.cos(lm)*Math.sin(om),z=Math.sin(lm),t=Math.PI/2-p0;
+ const x2=x*Math.cos(t)+z*Math.sin(t),z2=-x*Math.sin(t)+z*Math.cos(t),x3=x2*Math.cos(l0)-y*Math.sin(l0),y3=x2*Math.sin(l0)+y*Math.cos(l0);return [Math.atan2(y3,x3)/R,Math.asin(z2)/R];}
+const unwrap=c=>{const o=[c[0]];for(let i=1;i<c.length;i++){let [x,y]=c[i];const px=o[i-1][0];while(x-px>180)x-=360;while(x-px<-180)x+=360;o.push([x,y]);}return o;};
+function gc(a,b,n=64){const v=p=>[Math.cos(p[0]*R)*Math.cos(p[1]*R),Math.cos(p[0]*R)*Math.sin(p[1]*R),Math.sin(p[0]*R)],A=v(a),B=v(b),d=Math.acos(Math.max(-1,Math.min(1,A[0]*B[0]+A[1]*B[1]+A[2]*B[2]))),o=[];
+ for(let i=0;i<=n;i++){const t=i/n,s1=Math.sin((1-t)*d)/Math.sin(d),s2=Math.sin(t*d)/Math.sin(d),x=s1*A[0]+s2*B[0],y=s1*A[1]+s2*B[1],z=s1*A[2]+s2*B[2];o.push([Math.atan2(y,x)/R,Math.asin(z)/R]);}return unwrap(o);}
+const F=(g,p)=>({type:"Feature",geometry:g,properties:p||{}}),FC=f=>({type:"FeatureCollection",features:f});
+const SCHC=["#9b5de5","#ef4f8c","#f59b2e","#41c2b4"];
+const geo={
+ sch:FC(D.sch.flatMap(([f,lats],i)=>lats.map(la=>F({type:"LineString",coordinates:Array.from({length:181},(_,j)=>[-180+j*2,la])},{c:SCHC[i],f})))),
+ mag:FC([...Array.from({length:18},(_,i)=>F({type:"LineString",coordinates:unwrap(Array.from({length:89},(_,j)=>m2g(-88+j*2,i*20)))},{eq:0})),
+   F({type:"LineString",coordinates:unwrap(Array.from({length:121},(_,j)=>m2g(0,j*3)))},{eq:1})]),
+ ico:FC(D.ico.E.map(([i,j])=>F({type:"LineString",coordinates:gc(D.ico.V[i],D.ico.V[j])}))),
+ nodes:FC(NODES.map(n=>F({type:"Point",coordinates:[n.lon,n.lat]},{a:n.a,name:n.name,c:BANDC[band(n.a)-1]})))
+};
+// If this page is opened somewhere that blocks outside map servers (such as a chat file preview), say so plainly instead of failing.
+const warnEl=document.getElementById("warn");let warned=false;
+function warn(t,m){if(warned)return;warned=true;warnEl.hidden=false;warnEl.innerHTML=`<p class="pk">ATLAS street map</p><h2>${t}</h2><p>${m}</p>`;}
+const BLOCKED=["Streets can't load here","This window blocks outside map servers. Download the file and open it in Chrome, Safari or Edge, or open it from your hosted link."];
+addEventListener("error",e=>{if(warned||!window.maplibregl||/Script error/i.test(e.message||"")){e.preventDefault();warn(...BLOCKED);}},true);
+addEventListener("unhandledrejection",e=>{e.preventDefault();});
+if(!window.maplibregl){warn(...BLOCKED);throw 0;}
+// Street map: OpenFreeMap vector streets first; if that style can't load, standard OpenStreetMap raster tiles. GATE88 layers go on top of either.
+const VECTOR="https://tiles.openfreemap.org/styles/liberty";
+const RASTER={version:8,glyphs:"https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",sources:{osm:{type:"raster",tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,maxzoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}},layers:[{id:"osm",type:"raster",source:"osm"}]};
+const gl=(()=>{try{const c=document.createElement("canvas");return !!(c.getContext("webgl2")||c.getContext("webgl"));}catch(x){return false;}})();
+if(!gl){warn("This browser can't draw the map","WebGL is turned off or not available. Turn on hardware acceleration in your browser settings and reload.");throw 0;}
+let map;try{map=new maplibregl.Map({container:"map",style:VECTOR,center:[-112.19,33.54],zoom:3,attributionControl:{compact:true},hash:false});}catch(x){warn(...BLOCKED);throw 0;}
+let base="vector",styleOk=false,tilesOk=false;
+const fallback=()=>{if(base!=="vector")return;base="raster";console.info("[ATLAS] vector style unavailable; using OpenStreetMap raster tiles");map.setStyle(RASTER);};
+map.on("error",e=>{const m=String(e&&e.error&&(e.error.message||e.error.status)||"");console.warn("[ATLAS] map error:",m);if(!styleOk)fallback();});
+setTimeout(()=>{if(!styleOk)fallback();},8000);
+setTimeout(()=>{if(!tilesOk)warn(...BLOCKED);},16000);
+map.on("data",e=>{if(e.dataType==="source"&&e.isSourceLoaded&&e.sourceId!=="route"&&!/^g-/.test(e.sourceId))tilesOk=true;});
+map.on("load",()=>{console.info("[ATLAS] map loaded ·",base,"base");});
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"bottom-right");
+const geoc=new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:true,showUserLocation:true});
+map.addControl(geoc,"bottom-right");map.addControl(new maplibregl.ScaleControl({unit:"imperial"}),"bottom-right");
+let me=null;geoc.on("geolocate",e=>{me=[e.coords.longitude,e.coords.latitude];});
+const LY={sch:["g-sch"],mag:["g-mag","g-mageq"],ico:["g-ico"],nodes:["g-nodes-halo","g-nodes","g-nodes-lbl"]};
+const on={g:true,nodes:true,sch:true,mag:true,ico:false};
+function vis(){for(const k in LY)LY[k].forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,"visibility",on.g&&on[k]?"visible":"none"));}
+let wired=false;
+map.on("style.load",()=>{styleOk=true;
+ if(map.getSource("g-nodes"))return;
+ for(const k of ["sch","mag","ico","nodes"])map.addSource("g-"+k,{type:"geojson",data:geo[k]});
+ map.addSource("route",{type:"geojson",data:FC([])});
+ map.addLayer({id:"g-sch",type:"line",source:"g-sch",paint:{"line-color":["get","c"],"line-width":1.6,"line-opacity":.6,"line-dasharray":[4,3]}});
+ map.addLayer({id:"g-mag",type:"line",source:"g-mag",filter:["==",["get","eq"],0],paint:{"line-color":"#3cc6d8","line-width":1.2,"line-opacity":.55}});
+ map.addLayer({id:"g-mageq",type:"line",source:"g-mag",filter:["==",["get","eq"],1],paint:{"line-color":"#3cc6d8","line-width":2.4,"line-opacity":.8}});
+ map.addLayer({id:"g-ico",type:"line",source:"g-ico",paint:{"line-color":"#f59b2e","line-width":1.3,"line-opacity":.6}});
+ map.addLayer({id:"route-c",type:"line",source:"route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#fff","line-width":9}});
+ map.addLayer({id:"route",type:"line",source:"route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#ef4f8c","line-width":5}});
+ map.addLayer({id:"g-nodes-halo",type:"circle",source:"g-nodes",paint:{"circle-radius":["interpolate",["linear"],["zoom"],1,7,10,16],"circle-color":["get","c"],"circle-opacity":.22}});
+ map.addLayer({id:"g-nodes",type:"circle",source:"g-nodes",paint:{"circle-radius":["interpolate",["linear"],["zoom"],1,3.5,10,7],"circle-color":["get","c"],"circle-stroke-color":"#fff","circle-stroke-width":1.5}});
+ map.addLayer({id:"g-nodes-lbl",type:"symbol",source:"g-nodes",minzoom:3,layout:{"text-field":["concat",["to-string",["get","a"]]," · ",["get","name"]],"text-font":["Noto Sans Bold"],"text-size":12,"text-offset":[0,1.2],"text-anchor":"top"},paint:{"text-color":"#3a2160","text-halo-color":"#fff","text-halo-width":1.6}});
+ vis();console.info("[ATLAS] GATE88 overlay added:",geo.nodes.features.length,"nodes,",geo.sch.features.length,"Schumann rings,",geo.mag.features.length,"field lines,",geo.ico.features.length,"lattice edges");
+ if(wired)return;wired=true;
+ map.on("click","g-nodes",e=>{e.preventDefault();showNode(NODES[e.features[0].properties.a-1]);});
+ map.on("mouseenter","g-nodes",()=>map.getCanvas().style.cursor="pointer");map.on("mouseleave","g-nodes",()=>map.getCanvas().style.cursor="");
+ const k=+new URLSearchParams(location.search).get("k");if(k>=1&&k<=88){const n=NODES[k-1];showNode(n);map.jumpTo({center:[n.lon,n.lat],zoom:11});}
+});
+// Drop a pin: right-click, or press and hold on a phone.
+let pin=null,hold=null;
+function dropPin(ll){showPlace({name:"Dropped pin",sub:`${ll.lat.toFixed(5)}°, ${ll.lng.toFixed(5)}°`,lat:ll.lat,lon:ll.lng});}
+map.on("contextmenu",e=>dropPin(e.lngLat));
+map.on("touchstart",e=>{if(e.originalEvent.touches.length!==1)return;hold=setTimeout(()=>dropPin(e.lngLat),600);});
+["touchend","touchmove","dragstart"].forEach(t=>map.on(t,()=>clearTimeout(hold)));
+function marker(lon,lat){const el=document.createElement("div");el.className="mk";if(pin)pin.remove();pin=new maplibregl.Marker({element:el}).setLngLat([lon,lat]).addTo(map);}
+const pn=document.getElementById("pn");
+let dest=null;
+const sv=(la,lo)=>`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${la},${lo}`;
+const gm=(la,lo)=>`https://www.google.com/maps/search/?api=1&query=${la},${lo}`;
+function acts(la,lo){return `<div class="act"><button class="go" data-dir>Directions</button><a href="${sv(la,lo)}" target="_blank" rel="noopener">Street View ↗</a><a href="${gm(la,lo)}" target="_blank" rel="noopener">Google Maps ↗</a></div><div id="rtOut"></div>`;}
+function showNode(n){dest={lat:n.lat,lon:n.lon,name:n.name};marker(n.lon,n.lat);
+ const f=n.f;pn.hidden=false;
+ pn.innerHTML=`<button class="x" aria-label="Close">×</button><p class="pk">Node ${esc(n.id)} · Arc ${n.a} · band ${band(n.a)}</p><h2 class="ph">${esc(n.name)}</h2><p class="ps">${esc(n.type)} node · ${esc(n.country)}, ${esc(n.region)} · ${Math.abs(n.lat).toFixed(2)}° ${n.lat>=0?"N":"S"}, ${Math.abs(n.lon).toFixed(2)}° ${n.lon>=0?"E":"W"}</p><hr class="pr">
+ <dl class="pf"><div><dt>Tone</dt><dd>${esc(f[0])} · ${f[1]} Hz</dd></div><div><dt>Thought</dt><dd>${esc(f[2])}</dd></div><div><dt>Emotion</dt><dd>${esc(f[3])}</dd></div><div><dt>Geometry</dt><dd>${esc(f[4])}</dd></div></dl>${acts(n.lat,n.lon)}`;}
+function showPlace(p){dest={lat:p.lat,lon:p.lon,name:p.name};marker(p.lon,p.lat);pn.hidden=false;
+ const nr=NODES.map(n=>({n,d:dist([p.lon,p.lat],[n.lon,n.lat])})).sort((a,b)=>a.d-b.d)[0];
+ pn.innerHTML=`<button class="x" aria-label="Close">×</button><p class="pk">${esc(p.kind||"Place")}</p><h2 class="ph">${esc(p.name)}</h2><p class="ps">${esc(p.sub||"")}</p><hr class="pr">
+ <dl class="pf"><div><dt>Nearest GATE88 node</dt><dd><a href="#" data-node="${nr.n.a}">${nr.n.a} · ${esc(nr.n.name)}</a></dd></div><div><dt>Distance</dt><dd>${fmtMi(nr.d)}</dd></div></dl>${acts(p.lat,p.lon)}`;}
+function dist(a,b){const la1=a[1]*R,la2=b[1]*R,dl=(b[0]-a[0])*R;return 6371*Math.acos(Math.max(-1,Math.min(1,Math.sin(la1)*Math.sin(la2)+Math.cos(la1)*Math.cos(la2)*Math.cos(dl))));}
+const fmtMi=km=>{const mi=km*0.621371;return mi<10?mi.toFixed(1)+" mi":Math.round(mi).toLocaleString()+" mi";};
+const fmtT=s=>{const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h} h ${m} min`:`${m} min`;};
+pn.addEventListener("click",async e=>{
+ if(e.target.closest(".x")){pn.hidden=true;if(pin)pin.remove();map.getSource("route")?.setData(FC([]));return;}
+ const nd=e.target.closest("[data-node]");if(nd){e.preventDefault();const n=NODES[+nd.dataset.node-1];showNode(n);map.flyTo({center:[n.lon,n.lat],zoom:Math.max(map.getZoom(),9)});return;}
+ if(!e.target.closest("[data-dir]")||!dest)return;
+ const out=document.getElementById("rtOut");
+ const from=me||await new Promise(res=>{out.innerHTML=`<p class="note">Finding where you are…</p>`;navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.longitude,p.coords.latitude];res(me);},()=>res(null),{enableHighAccuracy:true,timeout:15000}):res(null);});
+ if(!from){out.innerHTML=`<p class="note">Directions start from where you are. Location wasn't shared, so there's no start point.</p>`;return;}
+ out.innerHTML=`<p class="note">Routing…</p>`;
+ try{const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${from[0]},${from[1]};${dest.lon},${dest.lat}?overview=full&geometries=geojson&steps=true`).then(r=>r.json());
+  if(r.code!=="Ok"||!r.routes||!r.routes.length){out.innerHTML=`<p class="note">No road route from where you are to ${esc(dest.name)}${dist(from,[dest.lon,dest.lat])>800?" (it may be across water)":""}.</p>`;return;}
+  const rt=r.routes[0];map.getSource("route").setData(FC([F(rt.geometry)]));
+  const b=rt.geometry.coordinates.reduce((b,c)=>b.extend(c),new maplibregl.LngLatBounds(rt.geometry.coordinates[0],rt.geometry.coordinates[0]));map.fitBounds(b,{padding:{top:90,bottom:pn.offsetHeight+30,left:40,right:80}});
+  const st=rt.legs[0].steps.filter(s=>s.maneuver&&s.name!==undefined).slice(0,12);
+  out.innerHTML=`<p class="pk" style="margin-top:12px">Driving · ${fmtMi(rt.distance/1000)} · ${fmtT(rt.duration)}</p><ol class="rt">${st.map(s=>`<li>${esc(cap(s.maneuver.type)+(s.maneuver.modifier?" "+s.maneuver.modifier:""))}${s.name?" onto "+esc(s.name):""} · ${fmtMi(s.distance/1000)}</li>`).join("")}</ol><p class="note">Route by OSRM from OpenStreetMap roads. Your start point is sent to it to work out the route. <a href="https://www.google.com/maps/dir/?api=1&origin=${from[1]},${from[0]}&destination=${dest.lat},${dest.lon}" target="_blank" rel="noopener">Turn-by-turn in Google Maps ↗</a></p>`;
+ }catch(x){out.innerHTML=`<p class="note">The routing service didn't answer. Try again in a moment.</p>`;}});
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):"";
+// Search: the 88 nodes first, then places and businesses from Photon (OpenStreetMap), biased to where the map is.
+const q=document.getElementById("q"),res=document.getElementById("res");let tm=null,seq=0,items=[];
+q.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(search,280);});
+q.addEventListener("keydown",e=>{if(e.key==="Enter"&&items[0]){pick(0);}if(e.key==="Escape"){res.innerHTML="";}});
+async function search(){const t=q.value.trim(),my=++seq;if(t.length<2){res.innerHTML="";items=[];return;}
+ const lt=t.toLowerCase();const nn=NODES.filter(n=>(n.a+" "+n.id+" "+n.name+" "+n.country+" "+n.region).toLowerCase().includes(lt)).slice(0,4).map(n=>({node:n,name:`${n.a} · ${n.name}`,sub:`GATE88 node · ${n.country}`}));
+ items=nn;draw();
+ try{const c=map.getCenter();const r=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(t)}&limit=7&lat=${c.lat}&lon=${c.lng}&lang=en`).then(r=>r.json());if(my!==seq)return;
+  items=nn.concat((r.features||[]).map(f=>{const p=f.properties,[lon,lat]=f.geometry.coordinates;const addr=[p.housenumber&&p.street?p.housenumber+" "+p.street:p.street,p.city||p.town||p.village,p.state,p.country].filter(Boolean).join(", ");
+   return {name:p.name||addr.split(",")[0],sub:addr,kind:(p.osm_value||p.type||"place").replace(/_/g," "),lat,lon,ext:p.extent};}));draw();}catch(x){}}
+function draw(){res.innerHTML=items.map((it,i)=>`<li role="option" data-i="${i}">${it.node?`<span class="k">GATE88 node</span>`:`<span class="k">${esc(it.kind)}</span>`}<b>${esc(it.name)}</b><small>${esc(it.sub)}</small></li>`).join("");}
+res.addEventListener("click",e=>{const li=e.target.closest("li");if(li)pick(+li.dataset.i);});
+function pick(i){const it=items[i];res.innerHTML="";q.blur();
+ if(it.node){showNode(it.node);map.flyTo({center:[it.node.lon,it.node.lat],zoom:11});return;}
+ showPlace(it);if(it.ext)map.fitBounds([[it.ext[0],it.ext[3]],[it.ext[2],it.ext[1]]],{padding:80,maxZoom:17});else map.flyTo({center:[it.lon,it.lat],zoom:16});}
+// Overlay toggles
+document.getElementById("tgG").addEventListener("click",e=>{on.g=!on.g;e.currentTarget.setAttribute("aria-pressed",on.g);document.getElementById("ly").hidden=!on.g;vis();});
+document.getElementById("ly").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(!b)return;on[b.dataset.l]=!on[b.dataset.l];b.setAttribute("aria-pressed",on[b.dataset.l]);vis();});
+document.getElementById("tgGlobe").addEventListener("click",e=>{const g=e.currentTarget.getAttribute("aria-pressed")!=="true";e.currentTarget.setAttribute("aria-pressed",g);map.setProjection({type:g?"globe":"mercator"});if(g&&map.getZoom()>4)map.easeTo({zoom:2.5});});
+window.G88MAP={map,NODES,geo,m2g};
+</script>
+</body>
+</html>
