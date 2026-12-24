@@ -4363,9 +4363,9 @@ html body #d-shine #c98Fit${X}{display:block!important;margin:18px 0 0!important
    - Your heartbeat is the clock and the kick. Beat by beat it plays the intervals your heart gives: live from a strap as they arrive
      (a beat behind, the way Bluetooth sends them), your recording's pace, or, with no sensor, your device's model of you
      (g88-ibi-gen-1.0, the same generator that makes your reading, breath swing included). It sounds like a heartbeat, a kick or a
-     frame drum, tuned to your key.
-   - The music is built on it, bar by bar (four heartbeats a bar): bass on your key's chord roots, then Long listening's drone, pad,
-     nature, instruments (tanpura, harp, cello, singing bowl), harmonics, bowls and brainwave beat. Every one is a channel with a
+     frame drum, tuned to your key, with its body two octaves up so laptop and phone speakers play it too.
+   - The music is built on it (four heartbeats a bar): from the first beat your key's drone, pad and bass swell in under it, then
+     Long listening's nature, instruments (tanpura, harp, cello, singing bowl), harmonics, bowls and brainwave beat. Every one is a channel with a
      fader, mute, solo and a live meter. Add instruments, a reference tone or your own audio files (they can follow your heartbeat).
    - Auto: your signal mixes it. Your key sets the tuning (432 spine, D-180) and chords (D-157); your state picks the track, sounds,
      nature and levels from one fixed table (PRESET below). Touch a channel and it is yours; Auto leaves it alone until you tap Auto.
@@ -4414,7 +4414,7 @@ html body #d-shine #c98Fit${X}{display:block!important;margin:18px 0 0!important
   /* channels: own (made here), L (a Long listening layer), I (one Long listening instrument), V (the guided-session voice), T (your audio) */
   const CHS = [["heart", "Heart", "own"], ["bass", "Bass", "own"], ["drone", "Drone", "L"], ["pad", "Pad", "L"], ["harm", "Harmonics", "L"], ["bowl", "Bowls", "L"],
     ["tanpura", "Tanpura", "I"], ["harp", "Harp", "I"], ["cello", "Cello", "I"], ["sing", "Singing bowl", "I"], ["bed", "Nature", "L"], ["beat", "Brainwave beat", "L"], ["ref", "Tone", "L"], ["voice", "Voice", "V"]];
-  const ENTRY = { heart: 0, bass: 1, drone: 2, pad: 2, bed: 3, tanpura: 4, harp: 4, cello: 4, sing: 4, harm: 5, bowl: 5, beat: 6, ref: 6, voice: 0 };   /* the bar each channel comes in on: it opens on your heartbeat */
+  const ENTRY = { heart: 0, bass: 0, drone: 0, pad: 0, bed: 1, tanpura: 2, harp: 2, cello: 2, sing: 2, harm: 3, bowl: 3, beat: 4, ref: 4, voice: 0 };   /* the bar each channel comes in on: your heartbeat first, your key's drone and pad swelling under it from the first beat (owner Dec 24 20:14 on a Chromebook: "I don't hear anything") */
   const B = { on: false, auto: true, mauto: true, phones: false, style: "heart", timer: 0, timerAt: 0, ch: {}, tracks: [], tid: 0, applied: "", pend: "", pendAt: 0, lastKey: 0, prevStudio: null, trim: 0, msg: "", bar: -1, beat: 0, t0: 0, dlyAt: 0 };
   CHS.forEach(([id]) => B.ch[id] = { lv: 60, mute: false, solo: false, pan: 0, hand: false });
   B.ch.voice.lv = 100;
@@ -4464,7 +4464,7 @@ html body #d-shine #c98Fit${X}{display:block!important;margin:18px 0 0!important
     if (N && N.ctx === A) return N;
     const bm = A.createGain(); bm.gain.value = 0; bm.connect(tin || A.destination);
     /* the heartbeat goes through a soft saturator before its fader, so a phone speaker hears its body; the fader sets the level after it */
-    const mk = (id, sat) => { const g = A.createGain(); g.gain.value = 0; let inn = g; if (sat) { const pre = A.createGain(); pre.gain.value = .5; const w = A.createWaveShaper(), c = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = i / 1024 - 1; c[i] = Math.tanh(2.4 * x) / Math.tanh(2.4); } w.curve = c; w.oversample = "2x"; pre.connect(w).connect(g); inn = pre; }
+    const mk = (id, sat) => { const g = A.createGain(); g.gain.value = 0; let inn = g; if (sat) { const pre = A.createGain(); pre.gain.value = .7; const w = A.createWaveShaper(), c = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = i / 1024 - 1; c[i] = Math.tanh(2.4 * x) / Math.tanh(2.4); } w.curve = c; w.oversample = "2x"; pre.connect(w).connect(g); inn = pre; }
       let p = g; if (A.createStereoPanner) { p = A.createStereoPanner(); g.connect(p); } p.connect(bm); return { g, p: p.pan ? p : null, an: meter(p), in: inn }; };
     const heart = mk("heart", true), bass = mk("bass", false);
     const blp = A.createBiquadFilter(); blp.type = "lowpass"; blp.frequency.value = 380; blp.Q.value = .5; blp.connect(bass.g); bass.in = blp;
@@ -4475,19 +4475,22 @@ html body #d-shine #c98Fit${X}{display:block!important;margin:18px 0 0!important
      drum with a pitch drop. Frame drum: a membrane's first three modes (1, 1.59, 2.14). All tuned to your key, low. */
   function hit(t, rr, vel) {
     const a = yourArc(), f = into(hz(a), 45), dst = N.heart.in, R = rng(Math.round(t * 1000));
-    const thump = (at, f1, f2, dur, lvl, nz) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.setValueAtTime(f1, at); o.frequency.exponentialRampToValueAtTime(f2, at + dur * .55);
+    const thump = (at, f1, f2, dur, lvl, nz, type) => { const o = A.createOscillator(), g = A.createGain(); if (type) o.type = type; o.frequency.setValueAtTime(f1, at); o.frequency.exponentialRampToValueAtTime(f2, at + dur * .55);
       g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(lvl, at + .006); g.gain.exponentialRampToValueAtTime(.0004, at + dur); o.connect(g).connect(dst); o.start(at); o.stop(at + dur + .03);
-      if (nz) { const s = A.createBufferSource(); s.buffer = noise(); const lp = A.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = nz; const ng = A.createGain(); ng.gain.setValueAtTime(lvl * .45, at); ng.gain.exponentialRampToValueAtTime(.0004, at + .06); s.connect(lp).connect(ng).connect(dst); s.start(at, R() * .9, .08); } };
+      if (nz) { const q = Array.isArray(nz) ? nz : [nz]; const s = A.createBufferSource(); s.buffer = noise(); const lp = A.createBiquadFilter(); lp.type = q[1] || "lowpass"; lp.frequency.value = q[0]; if (q[2]) lp.Q.value = q[2]; const ng = A.createGain(); ng.gain.setValueAtTime(lvl * (q[3] || .45), at); ng.gain.exponentialRampToValueAtTime(.0004, at + (q[4] || .06)); s.connect(lp).connect(ng).connect(dst); s.start(at, R() * .9, .08); } };
+    /* laptop and phone speakers play little below 150 Hz, so each sound also carries its body two octaves up and a short knock
+       (a heart valve closing, a beater, a hand on the skin): you hear the beat on any speaker, and the low end still lands on headphones */
+    const knock = (at, m, dur, lvl, bp) => thump(at, f * m * 1.1, f * m, dur, lvl, [bp, "bandpass", 1.2, .5, .025], "triangle");
     const st = B.ch.heart.style || B.style;
-    if (st === "kick") { thump(t, f * 3, f, .42, vel, 0); const s = A.createBufferSource(); s.buffer = noise(); const hp = A.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 2500; const g = A.createGain(); g.gain.setValueAtTime(vel * .18, t); g.gain.exponentialRampToValueAtTime(.0004, t + .012); s.connect(hp).connect(g).connect(dst); s.start(t, R() * .9, .02); }
-    else if (st === "drum") { [[1, .62, 1], [1.59, .36, .5], [2.14, .26, .3]].forEach(([m, d, l]) => thump(t, f * 2 * m * 1.04, f * 2 * m, d, vel * l * .8, 0)); thump(t, f * 1.6, f * .9, .3, vel * .5, 300); }
-    else { const b = 60000 / rr, s2 = clamp(.40 - .0012 * b, .22, .42); thump(t, f * 2.2, f, .17, vel, 160); thump(t + s2, f * 2.8, f * 1.25, .12, vel * .62, 220); }
+    if (st === "kick") { thump(t, f * 3, f, .42, vel, 0); knock(t, 4, .12, vel * .5, 2000); const s = A.createBufferSource(); s.buffer = noise(); const hp = A.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 2500; const g = A.createGain(); g.gain.setValueAtTime(vel * .18, t); g.gain.exponentialRampToValueAtTime(.0004, t + .012); s.connect(hp).connect(g).connect(dst); s.start(t, R() * .9, .02); }
+    else if (st === "drum") { [[1, .62, 1], [1.59, .36, .5], [2.14, .26, .3]].forEach(([m, d, l]) => thump(t, f * 2 * m * 1.04, f * 2 * m, d, vel * l * .8, 0)); thump(t, f * 1.6, f * .9, .3, vel * .5, 300); knock(t, 4.28, .09, vel * .45, 1800); }
+    else { const b = 60000 / rr, s2 = clamp(.40 - .0012 * b, .22, .42); thump(t, f * 2.2, f, .17, vel, 160); thump(t + s2, f * 2.8, f * 1.25, .12, vel * .62, 220); knock(t, 4, .11, vel * .55, 1200); knock(t + s2, 5, .08, vel * .4, 1600); }
   }
   /* the bass: your key's chord root on the bar (the same chord Long listening's pad is on), its fifth softly on beat three */
   function bassNote(t, dur, which, vel) {
     let d = "i"; try { d = SP().state().chord || "i"; } catch (x) { }
     const a = yourArc(), ch = chordsOf(a).find(c => c.d === d) || chordsOf(a)[0], tone = which === 5 && ch.t[2] !== undefined ? ch.t[2] : ch.t[0], f = into(hz(tone), 55);
-    [["sine", 1], ["triangle", .22]].forEach(([ty, l]) => { const o = A.createOscillator(), g = A.createGain(); o.type = ty; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * l * .9, t + .03); g.gain.setValueAtTime(vel * l * .9, t + Math.max(.05, dur - .3)); g.gain.linearRampToValueAtTime(0, t + dur); o.connect(g).connect(N.bass.in); o.start(t); o.stop(t + dur + .05); });
+    [["sine", 1, 1], ["triangle", .22, 1], ["triangle", .32, 2]].forEach(([ty, l, m]) => { const o = A.createOscillator(), g = A.createGain(); o.type = ty; o.frequency.value = f * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * l * .9, t + .03); g.gain.setValueAtTime(vel * l * .9, t + Math.max(.05, dur - .3)); g.gain.linearRampToValueAtTime(0, t + dur); o.connect(g).connect(m > 1 ? N.bass.g : N.bass.in); o.start(t); o.stop(t + dur + .05); });   /* the octave above, past the bass filter, so small speakers carry the line */
     B.bassNow = nameOf(tone) + " · " + d;
   }
 
@@ -4517,7 +4520,7 @@ html body #d-shine #c98Fit${X}{display:block!important;margin:18px 0 0!important
   function mix() {
     if (!B.on || !A || !N) return;
     const sp = SP(), S = sp._S, G = sp._G(), IG = sp._IG || {}, under = sp.under && sp.under.on();
-    ramp(N.heart.g.gain, audible(B.ch.heart, "heart") ? lvG(B.ch.heart.lv) * .4 : 0, .05);   /* about −20 dBFS at the top of a beat, under the limiter's threshold */
+    ramp(N.heart.g.gain, audible(B.ch.heart, "heart") ? lvG(B.ch.heart.lv) * .5 : 0, .05);   /* about −20 dBFS at the top of a beat, under the limiter's threshold */
     ramp(N.bass.g.gain, audible(B.ch.bass, "bass") ? lvG(B.ch.bass.lv) * .5 : 0, .2);
     if (N.heart.p) ramp(N.heart.p.pan, B.ch.heart.pan, .1); if (N.bass.p) ramp(N.bass.p.pan, B.ch.bass.pan, .1);
     if (!under && G) {
@@ -4580,8 +4583,30 @@ html body #d-shine #c98Fit${X}{display:block!important;margin:18px 0 0!important
     if (B.rekeying) return; const P = preset();
     fadeLayers(() => { layersIn(P, true); draw(); });
   }
+  /* ---------- save your mix: record what the board plays, after the mastering chain, to a file on your device ---------- */
+  const REC = { mr: null, chunks: [], t0: 0, dest: null, taps: [], type: "", err: "" };
+  const canRec = () => !!(window.MediaRecorder && A && A.createMediaStreamDestination);
+  function recStart() {
+    if (!B.on || !canRec() || REC.mr) return; const st = window.G88STUDIO && G88STUDIO.studios().find(s => s.ctx === A); if (!st) return;
+    try {
+      const dest = A.createMediaStreamDestination(); dest.channelCount = 2; st.out.connect(dest);           /* the master, as you hear it */
+      const G = SP()._G(), taps = [[st.out, dest]];
+      if (G.beat) { G.beat.connect(dest); taps.push([G.beat, dest]); }                                       /* the brainwave beat skips the chain to keep each ear's tone; it is recorded too */
+      const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg;codecs=opus"].find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (x) { return false; } }) || "";
+      const mr = type ? new MediaRecorder(dest.stream, { mimeType: type, audioBitsPerSecond: 192000 }) : new MediaRecorder(dest.stream);
+      REC.chunks = []; mr.ondataavailable = e => { if (e.data && e.data.size) REC.chunks.push(e.data); };
+      mr.onstop = () => { const t = mr.mimeType || type || "audio/webm", blob = new Blob(REC.chunks, { type: t }), ext = /mp4/.test(t) ? "m4a" : /ogg/.test(t) ? "ogg" : "webm";
+        const d = new Date(), name = `MOONSHINE Studio · arc ${yourArc()} · ${stOf()} · ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}.${String(d.getMinutes()).padStart(2, "0")}.${ext}`;
+        const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = name; a.hidden = true; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(u); }, 60000);
+        REC.last = { name, secs: Math.round((Date.now() - REC.t0) / 1000), size: blob.size }; draw(); };
+      mr.start(1000); REC.mr = mr; REC.dest = dest; REC.taps = taps; REC.t0 = Date.now(); REC.err = "";
+    } catch (x) { REC.err = "This browser can't record here."; REC.mr = null; }
+    draw();
+  }
+  function recStop() { const mr = REC.mr; if (!mr) return; REC.mr = null; try { mr.stop(); } catch (x) { } REC.taps.forEach(([n, d]) => { try { n.disconnect(d); } catch (x) { } }); REC.taps = []; draw(); }
+  const recLine = () => { const s = Math.round((Date.now() - REC.t0) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
   function stop(fade) {
-    if (!B.on) return; B.on = false; const f = fade == null ? 3 : fade;
+    if (!B.on) return; recStop(); B.on = false; const f = fade == null ? 3 : fade;
     try { if (A && N) { const t = A.currentTime; N.bm.gain.cancelScheduledValues(t); N.bm.gain.setValueAtTime(N.bm.gain.value, t); N.bm.gain.linearRampToValueAtTime(0, t + f); } } catch (x) { }
     B.tracks.forEach(T => { try { if (T.src) T.src.stop(A.currentTime + f + .1); } catch (x) { } T.src = null; T.pending = !!T.buf; });
     try { const sp = SP(); if (sp.state().running && !(sp.under && sp.under.on())) sp.stop(f); } catch (x) { }
@@ -4709,6 +4734,7 @@ html body #d-vibe>#c99Studio${X}{order:-2!important;display:block!important;marg
 #c99Studio .c99-adds{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;align-items:center}
 #c99Studio .c99-adds span{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut,#6b6880)}
 #c99Studio .c99-mst{margin:18px 0 0;padding:16px 18px;border-radius:20px;background:color-mix(in srgb,var(--bg,#f3f2f6) 90%,#c552c8);border:1px solid color-mix(in srgb,#c552c8 18%,transparent)}
+#c99Studio .c99-rc{margin:10px 0 0}
 #c99Studio .c99-mst h3{margin:0;font-size:15px;font-weight:800;color:var(--ink,#16131f)}
 #c99Studio .c99-mst p{margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--mut,#6b6880)}
 #c99Studio .c99-lu{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:10px 0 0}
@@ -4735,7 +4761,7 @@ html body #d-vibe>#c99Studio${X}{order:-2!important;display:block!important;marg
     const sp = SP(), S = sp && sp._S, a = yourArc(), P = preset(); if (!S) return "";
     let v = null; try { v = BK().voice(); } catch (x) { }
     const ch = B.ch[id], f = n => `${nameOf(a)} · ${(+into(hz(a), n).toFixed(1))} Hz`;
-    return { heart: `${STY[ch.style || P.heart]} on every heartbeat · ${f(45)}`, bass: `your key's chord roots on the bar${B.bassNow ? " · now " + B.bassNow : ""}`, drone: `your key's note, its octave and fifth · ${nameOf(a)}`,
+    return { heart: `${STY[ch.style || P.heart]} on every heartbeat · ${f(45)}`, bass: `your key's chord roots on the bar, with the octave above${B.bassNow ? " · now " + B.bassNow : ""}`, drone: `your key's note, its octave and fifth · ${nameOf(a)}`,
       pad: `chords i, VI, III, VII, one every eight breaths${(() => { try { const c = sp.state().chord; return c ? " · now " + c : ""; } catch (x) { return ""; } })()}`, harm: "your note's overtones, 2nd to 8th", bowl: "struck bowls on your chord, 5, 8 or 13 breaths apart",
       tanpura: "Pa, Sa, Sa, low Sa, with its bridge's buzz", harp: "your chord, rising and falling", cello: "root and fifth, bowled long", sing: "a rimmed bowl on your chord's root",
       bed: S.bed ? BEDN[S.bed] : "off", beat: `${S.deliver === "binaural" ? "binaural, headphones" : S.deliver === "iso" ? "isochronic, speakers" : "off"} · ${TRK[S.track] || ""}`, ref: S.ref ? `${S.ref} Hz, a Solfeggio tone` : "off",
@@ -4792,6 +4818,8 @@ html body #d-vibe>#c99Studio${X}{order:-2!important;display:block!important;marg
         <p>${B.mauto ? `Set by ${E(st)}: tone ${P.m.high > 0 ? "+" : ""}${P.m.high} dB high, reverb ${P.m.rev}%, delay ${window.G88STUDIO ? G88STUDIO.state().fx.delay.time : "—"} ms (half a heartbeat), stereo width ${P.m.width}%, then the limiter at −1 dBFS.` : "Your own settings in the Studio chain."} Loudness target ${P.lufs} LUFS${B.trim ? `, trimmed ${B.trim} dB to meet it` : ""}.</p>
         <div class="c99-lu"><b data-c99lu="1">${lu != null ? lu.toFixed(1) : "—"}</b><span>LUFS, last 3 seconds${LU.int != null && B.on ? ` · ${LU.int.toFixed(1)} since you pressed play` : ""}</span></div>
         <div class="c99-lb" aria-hidden="true"><i data-c99lb="1" style="width:${lu != null ? pos(lu) : 0}%"></i><u style="left:${pos(P.lufs)}%"></u></div>
+        ${B.on && canRec() ? `<div class="c99-tr c99-rc"><button type="button" class="c99-p" aria-pressed="${REC.mr ? "true" : "false"}" data-c99rec="1">${REC.mr ? "■ Stop and save · <span data-c99rt=\"1\"></span>" : "● Record your mix"}</button></div>` : ""}
+        <p>${REC.err ? E(REC.err) : REC.mr ? "Recording the master as you hear it, the brainwave beat included. Stop to save it to your device." : REC.last ? `Saved ${E(REC.last.name)} · ${Math.floor(REC.last.secs / 60)}:${String(REC.last.secs % 60).padStart(2, "0")} to your downloads.` : B.on && canRec() ? "Record your mix to keep it as a file on your device." : ""}${(() => { try { return REC.mr && BK().state().session ? " The guided voice plays on its own and isn't in the file." : ""; } catch (x) { return ""; } })()}</p>
         <p><button type="button" class="c99-ln" data-c99fx="1">All 20 effects in the Studio chain ↓</button></p></div>
       <p class="c99-note">Your heartbeat is the clock: each beat plays the gap your heart gives, ${B.on ? E(RR.label) : "live from a strap when one is connected (a beat behind), otherwise from your device's model of you"}. Your key tunes every note. MOONSHINE keeps every sound under its hearing limit. For adults; listen sitting or lying down, never while driving. Sound for relaxing and recovering, made on your device, not a medical treatment.</p>`;
     if (html !== sig) { const fa = document.activeElement, fk = fa && root.contains(fa) ? [...fa.attributes].filter(x => x.name.startsWith("data-c99")).map(x => `[${x.name}="${x.value}"]`).join("") : "";
@@ -4805,6 +4833,7 @@ html body #d-vibe>#c99Studio${X}{order:-2!important;display:block!important;marg
       if (id === "voice") { const vn = BK() && BK().voiceNode && BK().voiceNode(); if (!vn) return null; if (!N.vn || N.vn.ctx !== vn) { const an = vn.context.createAnalyser(); an.fftSize = 512; vn.connect(an); N.vn = { ctx: vn, an }; } return N.vn.an; }
       const node = INST[id] ? IG[id] : G[id]; if (!node || node.context !== A) return null; const k = "x" + id; if (!N.an[k] || N.an[k].src !== node) { N.an[k] = { src: node, an: meter(node) }; } return N.an[k].an; };
     root.querySelectorAll("[data-c99mt]").forEach(i => { const an = get(i.dataset.c99mt); const w = an ? lvl(an) : 0; i.style.width = w.toFixed(0) + "%"; });
+    const rt = root.querySelector("[data-c99rt]"); if (rt && REC.mr) rt.textContent = recLine();
     const lu = LU.st, b = root.querySelector("[data-c99lu]"), lb = root.querySelector("[data-c99lb]"); if (b && lu != null && isFinite(lu)) { b.textContent = lu.toFixed(1); if (lb) lb.style.width = clamp((lu + 48) / 40 * 100, 0, 100) + "%"; }
   }
   setInterval(meters, 90);
@@ -4833,6 +4862,7 @@ html body #d-vibe>#c99Studio${X}{order:-2!important;display:block!important;marg
     if (d.c99file) { const f = root.querySelector("#c99File"); if (f) f.click(); return; }
     if (d.c99gs) { if (!B.on) start(); try { BK()._S.under = true; BK().session(d.c99gs); } catch (x) { } draw(); return; }
     if (d.c99ss) { try { BK().sessionStop(); } catch (x) { } draw(); return; }
+    if (d.c99rec) { if (REC.mr) recStop(); else recStart(); return; }
     if (d.c99fx) { const s = document.getElementById("g88Studio"); if (s) s.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     const tid = +(d.c99tm || d.c99ts || d.c99tw || d.c99tx || 0), T = B.tracks.find(t => t.id === tid);
     if (T) { if (d.c99tm) T.mute = !T.mute; if (d.c99ts) T.solo = !T.solo; if (d.c99tw) { T.follow = !T.follow; if (T.src) T.src.playbackRate.setTargetAtTime(T.follow ? trackRate(T) || 1 : 1, A.currentTime, .5); } if (d.c99tx) return dropTrack(tid); mix(); draw(); }
@@ -4860,7 +4890,7 @@ html body #d-vibe>#c99Studio${X}{order:-2!important;display:block!important;marg
   if (document.readyState === "complete") setTimeout(go, 700); else addEventListener("load", () => setTimeout(go, 700));
 
   window.G88BOARD = { start, stop, open, on: () => B.on, state: () => ({ on: B.on, auto: B.auto, mauto: B.mauto, bar: B.bar, beat: B.beat, bpm: bpm(), source: RR.kind, label: RR.label, last: RR.last, key: B.applied, state: stOf(), trim: B.trim, lufs: LU.st, lufsInt: LU.int, tracks: B.tracks.map(t => ({ name: t.name, bpm: t.bpm, playing: !!t.src, rate: t.src ? t.src.playbackRate.value : null })), ch: JSON.parse(JSON.stringify(B.ch)) }),
-    preset: () => JSON.parse(JSON.stringify(PRESET)), addFiles, _B: B, _N: () => N, _RR: RR, _LU: LU, _kcoef: kcoef, _tempoOf: tempoOf };
+    preset: () => JSON.parse(JSON.stringify(PRESET)), addFiles, rec: { start: () => recStart(), stop: () => recStop(), on: () => !!REC.mr, last: () => REC.last || null }, _B: B, _N: () => N, _RR: RR, _LU: LU, _kcoef: kcoef, _tempoOf: tempoOf };
 })();
 
 </script>
