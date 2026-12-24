@@ -1,0 +1,113 @@
+{
+ "model": "Kokoro v1.0 (free, open, Apache-2.0)",
+ "voices": [
+  {
+   "id": "af_heart",
+   "name": "Heart",
+   "accent": "US English",
+   "f0": 205.1,
+   "lift": 7.8,
+   "bright": 3400,
+   "wpm": 194
+  },
+  {
+   "id": "af_bella",
+   "name": "Bella",
+   "accent": "US English",
+   "f0": 203.4,
+   "lift": 6.7,
+   "bright": 3657,
+   "wpm": 198
+  },
+  {
+   "id": "af_nicole",
+   "name": "Nicole",
+   "accent": "US English",
+   "f0": 157.9,
+   "lift": 4.7,
+   "bright": 3142,
+   "wpm": 171
+  },
+  {
+   "id": "af_sarah",
+   "name": "Sarah",
+   "accent": "US English",
+   "f0": 206.9,
+   "lift": 11.4,
+   "bright": 3001,
+   "wpm": 197
+  },
+  {
+   "id": "bf_emma",
+   "name": "Emma",
+   "accent": "UK English",
+   "f0": 180.5,
+   "lift": 5.6,
+   "bright": 3412,
+   "wpm": 172
+  },
+  {
+   "id": "bf_isabella",
+   "name": "Isabella",
+   "accent": "UK English",
+   "f0": 208.7,
+   "lift": 5.9,
+   "bright": 3583,
+   "wpm": 174
+  },
+  {
+   "id": "am_michael",
+   "name": "Michael",
+   "accent": "US English",
+   "f0": 123.1,
+   "lift": 8.2,
+   "bright": 2568,
+   "wpm": 183
+  },
+  {
+   "id": "am_fenrir",
+   "name": "Fenrir",
+   "accent": "US English",
+   "f0": 150.0,
+   "lift": 11.1,
+   "bright": 2290,
+   "wpm": 211
+  },
+  {
+   "id": "am_onyx",
+   "name": "Onyx",
+   "accent": "US English",
+   "f0": 93.4,
+   "lift": 5.9,
+   "bright": 1287,
+   "wpm": 186
+  },
+  {
+   "id": "bm_george",
+   "name": "George",
+   "accent": "UK English",
+   "f0": 149.1,
+   "lift": 11.2,
+   "bright": 2218,
+   "wpm": 140
+  },
+  {
+   "id": "bm_fable",
+   "name": "Fable",
+   "accent": "UK English",
+   "f0": 132.6,
+   "lift": 12.3,
+   "bright": 3781,
+   "wpm": 195
+  },
+  {
+   "id": "bm_lewis",
+   "name": "Lewis",
+   "accent": "UK English",
+   "f0": 114.3,
+   "lift": 8.2,
+   "bright": 2401,
+   "wpm": 189
+  }
+ ]
+}
