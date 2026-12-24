@@ -4415,7 +4415,7 @@ html body #d-shine #c98Fit${X}{display:block!important;margin:18px 0 0!important
   const CHS = [["heart", "Heart", "own"], ["bass", "Bass", "own"], ["drone", "Drone", "L"], ["pad", "Pad", "L"], ["harm", "Harmonics", "L"], ["bowl", "Bowls", "L"],
     ["tanpura", "Tanpura", "I"], ["harp", "Harp", "I"], ["cello", "Cello", "I"], ["sing", "Singing bowl", "I"], ["bed", "Nature", "L"], ["beat", "Brainwave beat", "L"], ["ref", "Tone", "L"], ["voice", "Voice", "V"]];
   const ENTRY = { heart: 0, bass: 0, drone: 0, pad: 0, bed: 1, tanpura: 2, harp: 2, cello: 2, sing: 2, harm: 3, bowl: 3, beat: 4, ref: 4, voice: 0 };   /* the bar each channel comes in on: your heartbeat first, your key's drone and pad swelling under it from the first beat (owner Dec 24 20:14 on a Chromebook: "I don't hear anything") */
-  const B = { on: false, auto: true, mauto: true, phones: false, style: "heart", timer: 0, timerAt: 0, ch: {}, tracks: [], tid: 0, applied: "", pend: "", pendAt: 0, lastKey: 0, prevStudio: null, trim: 0, msg: "", bar: -1, beat: 0, t0: 0, dlyAt: 0 };
+  const B = { on: false, auto: true, mlev: "full", phones: false, style: "heart", timer: 0, timerAt: 0, ch: {}, tracks: [], tid: 0, applied: "", pend: "", pendAt: 0, lastKey: 0, prevStudio: null, trim: 0, msg: "", bar: -1, beat: 0, t0: 0, dlyAt: 0 };
   CHS.forEach(([id]) => B.ch[id] = { lv: 60, mute: false, solo: false, pan: 0, hand: false });
   B.ch.voice.lv = 100;
   let A = null, N = null, NEXT = 0;          /* the Long listening audio context, the board's own nodes, the next beat time */
@@ -4441,7 +4441,7 @@ html body #d-shine #c98Fit${X}{display:block!important;margin:18px 0 0!important
     try { if (window.G88YOU && G88YOU.on() && window.G88P16) {
       const slot = Math.floor(Date.now() / 900000);
       if (slot !== RR.slot || !RR.model) { RR.model = G88P16.generate(G88YOU.params(slot * 900000)); RR.mi = 0; RR.slot = slot; }
-      return { kind: "model", label: "from your device's model of you" }; } } catch (x) { }
+      return { kind: "model", label: "your heartbeat as your device reads it" }; } } catch (x) { }
     return { kind: "fixed", rr: 1000, label: "60 bpm until your device reads you" };
   }
   function takeRR() {
@@ -4545,11 +4545,17 @@ html body #d-shine #c98Fit${X}{display:block!important;margin:18px 0 0!important
     if (!B.ch.ref.hand && (B.auto || force)) S.ref = null;
     S.lv.inst = 55;
   }
-  function master(P) {           /* mastering: the Studio chain set by your state, the delay on your heartbeat */
-    const st = window.G88STUDIO; if (!st || !B.mauto) return;
-    const s = st.state(), m = P.m, rr = RR.last || 1000;
-    Object.assign(s.fx.eq, { on: true, high: m.high, low: m.low, gain: B.trim }); s.fx.comp.on = true; Object.assign(s.fx.saturation, { on: true, mix: m.sat });
-    Object.assign(s.fx.delay, { on: true, time: clamp(Math.round(rr / 2 / 5) * 5, 20, 1500), mix: m.dly }); Object.assign(s.fx.reverb, { on: true, mix: m.rev, size: m.size }); Object.assign(s.fx.widener, { on: true, width: m.width }); s.fx.limiter.on = true; s.bypass = false;
+  /* mastering, three ways (owner, Dec 24 22:44: one clean Flat / Middle / Full control):
+     Flat: no mastering, the raw mix with only the -1 dBFS safety ceiling. Middle: your state's mastering at about half strength.
+     Full: your state's mastering in full. In Middle and Full the delay sits on half a heartbeat. GATE88 tuning is never touched. */
+  const MLEV = { flat: "Flat", middle: "Middle", full: "Full" };
+  function master(P) {
+    const st = window.G88STUDIO; if (!st) return;
+    const s = st.state(), rr = RR.last || 1000;
+    if (B.mlev === "flat") { s.bypass = true; st.set(s); B.dlyAt = Date.now(); B.dlyRR = rr; return; }
+    const k = B.mlev === "middle" ? .5 : 1, m = P.m;
+    Object.assign(s.fx.eq, { on: true, high: m.high * k, low: m.low * k, gain: B.trim }); Object.assign(s.fx.comp, { on: true, ratio: k < 1 ? 1.8 : 2.5 }); Object.assign(s.fx.saturation, { on: true, mix: Math.round(m.sat * k) });
+    Object.assign(s.fx.delay, { on: true, time: clamp(Math.round(rr / 2 / 5) * 5, 20, 1500), mix: Math.round(m.dly * k) }); Object.assign(s.fx.reverb, { on: true, mix: Math.round(m.rev * (k < 1 ? .6 : 1)), size: m.size }); Object.assign(s.fx.widener, { on: true, width: Math.round(100 + (m.width - 100) * k) }); s.fx.limiter.on = true; s.bypass = false;
     st.set(s); B.dlyAt = Date.now(); B.dlyRR = rr;
   }
   function keyNow() { return yourArc() + "|" + stOf(); }
@@ -4624,7 +4630,7 @@ html body #d-shine #c98Fit${X}{display:block!important;margin:18px 0 0!important
     if (sess || under) { B.sessEnded = true; return; }
     if (B.auto) { const k = keyNow(); if (k !== B.applied) { if (k !== B.pend) { B.pend = k; B.pendAt = Date.now(); }
       else if (Date.now() - B.pendAt > 20000 && (Date.now() - B.lastKey > 300000 || nowR().status !== B.appliedSt)) rekey(); } else B.pend = ""; }   /* a new key or state holds 20 s, at most every 5 minutes; a first live or recorded reading moves it at once */
-    if (B.mauto && window.G88STUDIO && Date.now() - B.dlyAt > 4000 && Math.abs((RR.last || 1000) - (B.dlyRR || 0)) / (B.dlyRR || 1000) > .04) master(preset());
+    if (B.mlev !== "flat" && window.G88STUDIO && Date.now() - B.dlyAt > 4000 && Math.abs((RR.last || 1000) - (B.dlyRR || 0)) / (B.dlyRR || 1000) > .04) master(preset());
   }, 1000);
 
   /* ---------- loudness (ITU-R BS.1770 K-weighting) on the master, after the Studio chain ---------- */
@@ -4650,7 +4656,7 @@ html body #d-shine #c98Fit${X}{display:block!important;margin:18px 0 0!important
     const abs = LU.blocks.filter(x => lufs(x) > -70); if (abs.length) { const g = lufs(abs.reduce((a, x) => a + x, 0) / abs.length) - 10, rel = abs.filter(x => lufs(x) > g); LU.int = rel.length ? lufs(rel.reduce((a, x) => a + x, 0) / rel.length) : null; }
   }, 100);
   setInterval(() => {            /* trim toward the target, never above 0 dB: the chain does not boost */
-    if (!B.on || !B.mauto || !window.G88STUDIO || LU.st == null || !isFinite(LU.st) || LU.blocks.length < 30) return;
+    if (!B.on || B.mlev === "flat" || !window.G88STUDIO || LU.st == null || !isFinite(LU.st) || LU.blocks.length < 30) return;
     const tg = preset().lufs; let nt = B.trim;
     if (LU.st > tg + 1) nt = Math.max(-12, B.trim - .5); else if (LU.st < tg - 1 && B.trim < 0) nt = Math.min(0, B.trim + .5);
     if (nt !== B.trim) { B.trim = nt; const s = G88STUDIO.state(); s.fx.eq.gain = nt; G88STUDIO.set(s); }
@@ -4735,6 +4741,7 @@ html body #d-vibe>#c99Studio${X}{order:-2!important;display:block!important;marg
 #c99Studio .c99-adds span{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut,#6b6880)}
 #c99Studio .c99-mst{margin:18px 0 0;padding:16px 18px;border-radius:20px;background:color-mix(in srgb,var(--bg,#f3f2f6) 90%,#c552c8);border:1px solid color-mix(in srgb,#c552c8 18%,transparent)}
 #c99Studio .c99-rc{margin:10px 0 0}
+#c99Studio .c99-ml{margin:12px 0 0}
 #c99Studio .c99-mst h3{margin:0;font-size:15px;font-weight:800;color:var(--ink,#16131f)}
 #c99Studio .c99-mst p{margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--mut,#6b6880)}
 #c99Studio .c99-lu{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:10px 0 0}
@@ -4809,19 +4816,20 @@ html body #d-vibe>#c99Studio${X}{order:-2!important;display:block!important;marg
         <button type="button" class="c99-go" data-c99go="1"><i aria-hidden="true">${B.on ? "■" : "▶"}</i>${B.on ? "Stop" : "Play your heartbeat"}</button>
         <div class="c99-hr" aria-live="off"><span class="c99-dot" aria-hidden="true"></span><b>${h ? Math.round(h) : "—"}</b><span>bpm · ${E(src)}</span></div>
         <p class="c99-ky">Arc ${a} · ${nameOf(a)} · ${(+hz(a).toFixed(2))} Hz · ${E(st)}${n.status === "SIMULATED" ? " · from your numbers" : n.status === "LIVE" ? (n.rec ? " · from your recording" : " · live") : ""}</p>
-        <div class="c99-tr">${PL(B.auto, "Auto mix", 'data-c99auto="1"', "c99-pl")}${PL(B.mauto, "Auto master", 'data-c99ma="1"', "c99-pl")}${PL(B.phones, "Headphones", 'data-c99ph="1"', "c99-pl")}${[[0, "No timer"], [15, "15 min"], [30, "30 min"], [60, "60 min"]].map(([m, l]) => PL(B.timer === m, l, `data-c99tm2="${m}"`, "c99-pl")).join("")}</div>
+        <div class="c99-tr">${PL(B.auto, "Auto mix", 'data-c99auto="1"', "c99-pl")}${PL(B.phones, "Headphones", 'data-c99ph="1"', "c99-pl")}${[[0, "No timer"], [15, "15 min"], [30, "30 min"], [60, "60 min"]].map(([m, l]) => PL(B.timer === m, l, `data-c99tm2="${m}"`, "c99-pl")).join("")}</div>
       </div>
       <p class="c99-why">${B.msg ? E(B.msg) : `<b>${B.auto ? "Auto" : "Hands on"} · ${E(st)}:</b> ${E(P.why)}. Track: ${E(TRK[S ? S.track : P.track] || "")}.${B.auto ? " A new reading moves it to your new key or state, at most every five minutes." : " Tap Auto mix to hand it back to your signal."}`}</p>
       <div class="c99-bd" role="group" aria-label="Channels">${shown().map(([id, nm, k]) => row(id, nm, k)).join("")}${B.tracks.map(trow).join("")}</div>
       <div class="c99-adds"><span>Add</span>${free.map(k => `<button type="button" class="c99-ad" data-c99add="${k}">+ ${INST[k]}</button>`).join("")}${S && !S.ref ? `<button type="button" class="c99-ad" data-c99add="ref">+ Tone</button>` : ""}<button type="button" class="c99-ad" data-c99file="1">+ Your audio file</button><input type="file" id="c99File" accept="audio/*" multiple></div>
       <div class="c99-mst" role="group" aria-label="Master"><h3>Master · mastered in the app</h3>
-        <p>${B.mauto ? `Set by ${E(st)}: tone ${P.m.high > 0 ? "+" : ""}${P.m.high} dB high, reverb ${P.m.rev}%, delay ${window.G88STUDIO ? G88STUDIO.state().fx.delay.time : "—"} ms (half a heartbeat), stereo width ${P.m.width}%, then the limiter at −1 dBFS.` : "Your own settings in the Studio chain."} Loudness target ${P.lufs} LUFS${B.trim ? `, trimmed ${B.trim} dB to meet it` : ""}.</p>
+        <div class="c99-tr c99-ml" role="group" aria-label="Mastering">${Object.keys(MLEV).map(k => PL(B.mlev === k, MLEV[k], `data-c99ml="${k}"`)).join("")}</div>
+        <p>${B.mlev === "flat" ? "Flat: your mix as it is, no mastering, only the −1 dBFS safety ceiling." : `${B.mlev === "middle" ? "Middle: half strength" : "Full"}, set by ${E(st)}: tone ${P.m.high * (B.mlev === "middle" ? .5 : 1) > 0 ? "+" : ""}${P.m.high * (B.mlev === "middle" ? .5 : 1)} dB high, reverb ${Math.round(P.m.rev * (B.mlev === "middle" ? .6 : 1))}%, delay ${window.G88STUDIO ? G88STUDIO.state().fx.delay.time : "—"} ms (half a heartbeat), width ${Math.round(100 + (P.m.width - 100) * (B.mlev === "middle" ? .5 : 1))}%, limiter at −1 dBFS. Loudness target ${P.lufs} LUFS${B.trim ? `, trimmed ${B.trim} dB to meet it` : ""}.`}</p>
         <div class="c99-lu"><b data-c99lu="1">${lu != null ? lu.toFixed(1) : "—"}</b><span>LUFS, last 3 seconds${LU.int != null && B.on ? ` · ${LU.int.toFixed(1)} since you pressed play` : ""}</span></div>
         <div class="c99-lb" aria-hidden="true"><i data-c99lb="1" style="width:${lu != null ? pos(lu) : 0}%"></i><u style="left:${pos(P.lufs)}%"></u></div>
         ${B.on && canRec() ? `<div class="c99-tr c99-rc"><button type="button" class="c99-p" aria-pressed="${REC.mr ? "true" : "false"}" data-c99rec="1">${REC.mr ? "■ Stop and save · <span data-c99rt=\"1\"></span>" : "● Record your mix"}</button></div>` : ""}
         <p>${REC.err ? E(REC.err) : REC.mr ? "Recording the master as you hear it, the brainwave beat included. Stop to save it to your device." : REC.last ? `Saved ${E(REC.last.name)} · ${Math.floor(REC.last.secs / 60)}:${String(REC.last.secs % 60).padStart(2, "0")} to your downloads.` : B.on && canRec() ? "Record your mix to keep it as a file on your device." : ""}${(() => { try { return REC.mr && BK().state().session ? " The guided voice plays on its own and isn't in the file." : ""; } catch (x) { return ""; } })()}</p>
         <p><button type="button" class="c99-ln" data-c99fx="1">All 20 effects in the Studio chain ↓</button></p></div>
-      <p class="c99-note">Your heartbeat is the clock: each beat plays the gap your heart gives, ${B.on ? E(RR.label) : "live from a strap when one is connected (a beat behind), otherwise from your device's model of you"}. Your key tunes every note. MOONSHINE keeps every sound under its hearing limit. For adults; listen sitting or lying down, never while driving. Sound for relaxing and recovering, made on your device, not a medical treatment.</p>`;
+      <p class="c99-note">Your heartbeat is the clock: each beat plays the gap your heart gives, ${B.on ? E(RR.label) : "live from a strap when one is connected (a beat behind), otherwise your heartbeat as your device reads it"}. Your key tunes every note. MOONSHINE keeps every sound under its hearing limit. For adults; listen sitting or lying down, never while driving. Sound for relaxing and recovering, made on your device, not a medical treatment.</p>`;
     if (html !== sig) { const fa = document.activeElement, fk = fa && root.contains(fa) ? [...fa.attributes].filter(x => x.name.startsWith("data-c99")).map(x => `[${x.name}="${x.value}"]`).join("") : "";
       if (!(fa && fa.type === "range" && root.contains(fa))) { sig = html; root.innerHTML = html; if (fk) { const n2 = root.querySelector(fk); if (n2) n2.focus(); } } }
     mini();
@@ -4848,7 +4856,7 @@ html body #d-vibe>#c99Studio${X}{order:-2!important;display:block!important;marg
     const b = e.target.closest("button"); if (!b) return; const d = b.dataset, sp = SP(), S = sp && sp._S;
     if (d.c99go) { if (B.on) stop(3); else start(); return; }
     if (d.c99auto) { B.auto = !B.auto; if (B.auto) { CHS.forEach(([id]) => B.ch[id].hand = false); if (B.on) rekey(); } draw(); return; }
-    if (d.c99ma) { B.mauto = !B.mauto; if (B.on) { if (B.mauto) master(preset()); else if (B.prevStudio && window.G88STUDIO) { G88STUDIO.set(B.prevStudio); B.trim = 0; } } draw(); return; }
+    if (d.c99ml) { B.mlev = d.c99ml; if (B.mlev === "flat") B.trim = 0; if (B.on) master(preset()); draw(); return; }
     if (d.c99ph) { B.phones = !B.phones; if (S) { S.deliver = B.phones ? "binaural" : "iso"; relayer("beat"); } draw(); return; }
     if (d.c99tm2 !== undefined) { B.timer = +d.c99tm2; if (B.on) armTimer(); draw(); return; }
     if (d.c99m) { const c = B.ch[d.c99m]; c.mute = !c.mute; mix(); draw(); return; }
@@ -4889,7 +4897,7 @@ html body #d-vibe>#c99Studio${X}{order:-2!important;display:block!important;marg
   const go = () => { tick(); setInterval(tick, 1000); deep(); };
   if (document.readyState === "complete") setTimeout(go, 700); else addEventListener("load", () => setTimeout(go, 700));
 
-  window.G88BOARD = { start, stop, open, on: () => B.on, state: () => ({ on: B.on, auto: B.auto, mauto: B.mauto, bar: B.bar, beat: B.beat, bpm: bpm(), source: RR.kind, label: RR.label, last: RR.last, key: B.applied, state: stOf(), trim: B.trim, lufs: LU.st, lufsInt: LU.int, tracks: B.tracks.map(t => ({ name: t.name, bpm: t.bpm, playing: !!t.src, rate: t.src ? t.src.playbackRate.value : null })), ch: JSON.parse(JSON.stringify(B.ch)) }),
+  window.G88BOARD = { start, stop, open, on: () => B.on, state: () => ({ on: B.on, auto: B.auto, master: B.mlev, bar: B.bar, beat: B.beat, bpm: bpm(), source: RR.kind, label: RR.label, last: RR.last, key: B.applied, state: stOf(), trim: B.trim, lufs: LU.st, lufsInt: LU.int, tracks: B.tracks.map(t => ({ name: t.name, bpm: t.bpm, playing: !!t.src, rate: t.src ? t.src.playbackRate.value : null })), ch: JSON.parse(JSON.stringify(B.ch)) }),
     preset: () => JSON.parse(JSON.stringify(PRESET)), addFiles, rec: { start: () => recStart(), stop: () => recStop(), on: () => !!REC.mr, last: () => REC.last || null }, _B: B, _N: () => N, _RR: RR, _LU: LU, _kcoef: kcoef, _tempoOf: tempoOf };
 })();
 
