@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b12">
+<title>MOONSHINE · Ring reader</title>
+<style>
+:root{--bg:#0b0b12;--panel:#14141c;--ink:#f4f4f8;--mut:#9a9aab;--hair:rgba(255,255,255,.14);--g:linear-gradient(90deg,#9b5de5,#ef5186 55%,#f4a32f);--font:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,"Helvetica Neue",Roboto,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+main{max-width:720px;margin:0 auto;padding:28px 18px 60px}
+.k{margin:0;font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{margin:6px 0 6px;font-size:clamp(34px,8vw,52px);line-height:1;letter-spacing:-.035em;font-weight:800}
+h1 i{font-style:normal;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin:0 0 22px;max-width:56ch}
+.card{background:var(--panel);border:1px solid var(--hair);border-radius:22px;padding:18px 18px 16px;margin:0 0 14px}
+.card h2{margin:0 0 6px;font-size:17px}
+button{font:inherit;cursor:pointer}
+.big{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px 0 10px;border-radius:99px;background:var(--g);color:#fff;font-weight:800;font-size:16px;box-shadow:0 14px 30px -14px rgba(239,81,134,.8)}
+.big i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:rgba(255,255,255,.22)}
+.big[disabled]{opacity:.45;cursor:not-allowed}
+.ghost{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--g) border-box;font-weight:700;font-size:14px}
+.ghost[disabled]{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 4px}
+.stats div{background:#1b1b26;border:1px solid var(--hair);border-radius:16px;padding:10px 12px}
+.stats small{display:block;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.stats b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+@media (max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bar{height:6px;border-radius:6px;background:#1b1b26;overflow:hidden;margin:10px 0 2px}.bar>i{display:block;height:100%;width:0;background:var(--g);transition:width .4s}
+.msg{margin:10px 0 0;font-size:14px}.msg.warn{color:#f4a32f}
+.beat{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ef5186;margin-right:8px;vertical-align:-1px;opacity:.25;transition:opacity .08s}
+.beat.on{opacity:1;box-shadow:0 0 14px #ef5186}
+pre{margin:10px 0 0;max-height:280px;overflow:auto;padding:12px;border-radius:14px;background:#08080d;border:1px solid var(--hair);font:12px/1.45 var(--mono);color:#c9cad8;white-space:pre-wrap}
+ol{margin:6px 0 0;padding-left:20px}li{margin:4px 0}
+a{color:var(--ink)}
+.mut{color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<p class="k">MOONSHINE · Signal</p>
+<h1>Ring <i>reader.</i></h1>
+<p class="sub">Connects your ring with your computer's own Bluetooth, no dongle. It reads the time between your heartbeats, the beat intervals GATE88 needs, and saves them as a file MOONSHINE opens. Nothing leaves this page unless you save it.</p>
+
+<div class="card" id="cConnect">
+ <h2>1 · Connect</h2>
+ <p class="mut" id="support">Works in Chrome or Edge on a Mac, Windows PC, Chromebook or Android phone. Not in Safari or Firefox. Take the ring out of its phone app first (close the app, or turn the phone's Bluetooth off), because a ring talks to one device at a time.</p>
+ <div class="row"><button class="big" id="go" type="button"><i>◎</i>Find my ring</button><button class="ghost" id="stop" type="button" disabled>Disconnect</button></div>
+ <p class="msg" id="m1" aria-live="polite"></p>
+</div>
+
+<div class="card" id="cBeats" hidden>
+ <h2><span class="beat" id="dot"></span>2 · Your heartbeat</h2>
+ <p class="mut">Sit still with the ring snug. GATE88 needs 64 seconds of beats in one go; 2 minutes is better.</p>
+ <div class="stats"><div><small>Pulse</small><b id="sHr">–</b></div><div><small>Beats</small><b id="sN">0</b></div><div><small>Seconds</small><b id="sT">0</b></div><div><small>RMSSD ms</small><b id="sR">–</b></div></div>
+ <div class="bar"><i id="prog"></i></div>
+ <p class="msg" id="m2" aria-live="polite"></p>
+ <div class="row"><button class="big" id="save" type="button" disabled><i>↓</i>Save for MOONSHINE</button><button class="ghost" id="reset" type="button">Start over</button></div>
+</div>
+
+<div class="card" id="cNext" hidden>
+ <h2>3 · Open it in MOONSHINE</h2>
+ <ol><li>Open MOONSHINE and go to <b>SIGNAL</b>.</li><li>Press <b>Import a file</b> and choose the file you just saved (it starts with <code>moonring-beats</code>).</li><li>GATE88 reads your key and state, and VIBE readies your healing session with one button.</li></ol>
+</div>
+
+<div class="card" id="cScan" hidden>
+ <h2>What your ring sends</h2>
+ <p class="mut" id="scanWhy">Every service and channel the ring opened to this page. If it has no standard heart rate service, press Listen: it records what each channel sends for 30 seconds so the ring's own format can be read and added.</p>
+ <div class="row"><button class="ghost" id="listen" type="button">Listen 30 seconds</button><button class="ghost" id="copy" type="button">Copy the list</button><button class="ghost" id="dl" type="button">Save the list</button></div>
+ <pre id="scan"></pre>
+</div>
+<p class="mut">Read in this page only. Beat intervals come from the ring's standard Bluetooth Heart Rate service (RR intervals, 1/1024 s). A ring that sends only pulse, without the time between beats, can't start GATE88, and this page says so instead of guessing.</p>
+</main>
+<script>
+(function(){"use strict";
+const $=s=>document.querySelector(s);
+const NAMES={"0000180d-0000-1000-8000-00805f9b34fb":"Heart Rate","0000180f-0000-1000-8000-00805f9b34fb":"Battery","0000180a-0000-1000-8000-00805f9b34fb":"Device information","00001800-0000-1000-8000-00805f9b34fb":"Generic access","00001801-0000-1000-8000-00805f9b34fb":"Generic attribute","6e400001-b5a3-f393-e0a9-e50e24dcca9e":"Nordic UART (vendor data)","0000fee7-0000-1000-8000-00805f9b34fb":"Vendor FEE7","0000fff0-0000-1000-8000-00805f9b34fb":"Vendor FFF0","0000ffe0-0000-1000-8000-00805f9b34fb":"Vendor FFE0","0000fee0-0000-1000-8000-00805f9b34fb":"Vendor FEE0","0000fe59-0000-1000-8000-00805f9b34fb":"Nordic DFU (firmware)","0000fd00-0000-1000-8000-00805f9b34fb":"Vendor FD00","de5bf728-d711-4e47-af26-65e3012a5dc7":"Vendor ring service","0000feaa-0000-1000-8000-00805f9b34fb":"Vendor FEAA","00002a37-0000-1000-8000-00805f9b34fb":"Heart Rate Measurement","00002a38-0000-1000-8000-00805f9b34fb":"Body sensor location","00002a19-0000-1000-8000-00805f9b34fb":"Battery level","00002a29-0000-1000-8000-00805f9b34fb":"Manufacturer","00002a24-0000-1000-8000-00805f9b34fb":"Model number","00002a26-0000-1000-8000-00805f9b34fb":"Firmware"};
+const OPT=["heart_rate","battery_service","device_information",0xfee7,0xfff0,0xffe0,0xfee0,0xfe59,0xfd00,0xfeaa,0xfff6,0xffd0,0xff00,0x1530,"6e400001-b5a3-f393-e0a9-e50e24dcca9e","de5bf728-d711-4e47-af26-65e3012a5dc7","0000fff0-0000-1000-8000-00805f9b34fb"];
+let dev=null,server=null,hrChar=null,beats=[],t0=0,lastBeatAt=0,scan={device:"",services:[],listen:[]};
+const nm=u=>NAMES[u]||"";
+function m1(t,w){const e=$("#m1");e.textContent=t||"";e.className="msg"+(w?" warn":"");}
+function m2(t,w){const e=$("#m2");e.textContent=t||"";e.className="msg"+(w?" warn":"");}
+if(!navigator.bluetooth){$("#go").disabled=true;m1("This browser can't use Bluetooth. Open this page in Chrome or Edge (Mac, Windows, Chromebook or Android).",true);}
+else if(navigator.bluetooth.getAvailability)navigator.bluetooth.getAvailability().then(a=>{if(!a)m1("Bluetooth looks off on this computer. Turn it on, then press Find my ring.",true);});
+function props(c){const p=c.properties,o=[];for(const k of ["read","write","writeWithoutResponse","notify","indicate"])if(p[k])o.push(k);return o.join(" ");}
+function paintScan(){const L=[`Device: ${scan.device}`];for(const s of scan.services){L.push(`\nService ${s.uuid}${nm(s.uuid)?" · "+nm(s.uuid):""}`);for(const c of s.chars)L.push(`  ${c.uuid}${nm(c.uuid)?" · "+nm(c.uuid):""} [${c.props}]${c.value?"  value: "+c.value:""}`);}
+ if(scan.listen.length){L.push("\nHeard:");for(const x of scan.listen.slice(-200))L.push(`  +${x.t}s ${x.c.slice(4,8)} ${x.hex}`);}
+ $("#scan").textContent=L.join("\n");$("#cScan").hidden=false;}
+const hex=dv=>[...new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)].map(b=>b.toString(16).padStart(2,"0")).join(" ");
+async function go(){
+ try{m1("Choose your ring in the list Chrome shows…");
+  dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:OPT});
+  scan={device:dev.name||"(no name)",services:[],listen:[]};
+  dev.addEventListener("gattserverdisconnected",()=>{m1("The ring disconnected. Press Find my ring to connect again; your beats so far are kept.",true);$("#stop").disabled=true;});
+  m1(`Connecting to ${dev.name||"your ring"}…`);server=await dev.gatt.connect();$("#stop").disabled=false;
+  const svcs=await server.getPrimaryServices();
+  for(const s of svcs){const e={uuid:s.uuid,chars:[]};try{for(const c of await s.getCharacteristics()){const x={uuid:c.uuid,props:props(c),ref:c};
+     if(c.properties.read&&/^0000(2a19|2a29|2a24|2a26)/.test(c.uuid)){try{const v=await c.readValue();x.value=c.uuid.startsWith("00002a19")?v.getUint8(0)+" %":new TextDecoder().decode(v);}catch(_){}}e.chars.push(x);}}catch(_){}
+   scan.services.push(e);}
+  paintScan();
+  const hs=scan.services.find(s=>s.uuid.startsWith("0000180d")),hc=hs&&hs.chars.find(c=>c.uuid.startsWith("00002a37"));
+  if(hc){hrChar=hc.ref;await hrChar.startNotifications();hrChar.addEventListener("characteristicvaluechanged",onHr);
+   $("#cBeats").hidden=false;m1(`Connected to ${dev.name||"your ring"}. Reading your heartbeat now.`);m2("Waiting for the first beats…");}
+  else{m1(`Connected to ${dev.name||"your ring"}, but it doesn't open the standard heart rate service to other apps. Press Listen 30 seconds below, then Save the list and send it to Claude: the ring's own format can be read from it.`,true);}
+ }catch(e){if(e&&e.name==="NotFoundError")m1("No ring chosen. Press Find my ring again; if your ring isn't in the list, close its phone app or turn the phone's Bluetooth off, then try again.",true);
+  else m1("Couldn't connect: "+(e&&e.message||e)+". Close the ring's phone app (it holds the connection), move the ring near the computer and try again.",true);}
+}
+function onHr(ev){const dv=ev.target.value,f=dv.getUint8(0);let i=1;const hr=(f&1)?dv.getUint16(i,true):dv.getUint8(i);i+=(f&1)?2:1;if(f&8)i+=2;
+ const now=Date.now();if(!t0)t0=now;let got=0;
+ if(f&16){for(;i+1<dv.byteLength;i+=2){const rr=Math.round(dv.getUint16(i,true)/1024*1000);if(rr>250&&rr<2200){beats.push({t:now,rr});got++;}}}
+ $("#sHr").textContent=hr||"–";
+ if(got){lastBeatAt=now;const d=$("#dot");d.classList.add("on");setTimeout(()=>d.classList.remove("on"),120);}
+ paintBeats(hr,f&16);}
+function rmssd(a){if(a.length<3)return null;let s=0;for(let k=1;k<a.length;k++){const d=a[k]-a[k-1];s+=d*d;}return Math.sqrt(s/(a.length-1));}
+function paintBeats(hr,hasRR){const rr=beats.map(b=>b.rr),secs=rr.reduce((a,b)=>a+b,0)/1000;
+ $("#sN").textContent=beats.length;$("#sT").textContent=Math.round(secs);const r=rmssd(rr.slice(-120));$("#sR").textContent=r?r.toFixed(0):"–";
+ $("#prog").style.width=Math.min(100,secs/120*100)+"%";
+ if(!hasRR&&!beats.length){m2(`Your ring sends your pulse (${hr} bpm) but not the time between beats, so GATE88 can't start from it. Press Listen 30 seconds and Save the list, and send it to Claude.`,true);$("#save").disabled=true;return;}
+ const ok=secs>=64&&beats.length>=60;$("#save").disabled=!ok;
+ m2(ok?(secs>=120?"Two minutes of beats. Save it for MOONSHINE whenever you're ready.":"Enough for GATE88. Keep still a little longer for a steadier reading, or save now."):`${Math.max(0,Math.ceil(64-secs))} seconds to go. Stay still.`);}
+function stamp(t){const d=new Date(t),o=-d.getTimezoneOffset(),p=n=>String(Math.abs(n)).padStart(2,"0");
+ return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3,"0")}${o>=0?"+":"-"}${p(Math.floor(Math.abs(o)/60))}:${p(Math.abs(o)%60)}`;}
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+function save(){if(!beats.length)return;const dn=(scan.device||"ring").replace(/,/g," ");
+ /* one beat time per interval: the interval ends at its beat; times are rebuilt backwards from the last beat so they stay evenly spaced by the intervals themselves */
+ const out=["time,kind,value,unit,device"];let t=beats[beats.length-1].t;const times=[];for(let k=beats.length-1;k>=0;k--){times[k]=t;t-=beats[k].rr;}
+ beats.forEach((b,k)=>out.push(`${stamp(times[k])},IBI,${b.rr},ms,${dn}`));
+ const d=new Date(),p=n=>String(n).padStart(2,"0");download(`moonring-beats-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.csv`,out.join("\n")+"\n","text/csv");
+ $("#cNext").hidden=false;m2(`Saved ${beats.length} beats (${Math.round(beats.reduce((a,b)=>a+b.rr,0)/1000)} seconds).`);}
+async function listen(){const chans=[];for(const s of scan.services)for(const c of s.chars)if(/notify|indicate/.test(c.props))chans.push(c.ref);
+ if(!chans.length){m1("The ring opened no channels that send data on their own.",true);return;}
+ const st=Date.now(),h=e=>{scan.listen.push({t:((Date.now()-st)/1000).toFixed(1),c:e.target.uuid,hex:hex(e.target.value)});paintScan();};
+ for(const c of chans){try{c.addEventListener("characteristicvaluechanged",h);await c.startNotifications();}catch(_){}}
+ const b=$("#listen");b.disabled=true;let n=30;b.textContent=`Listening… ${n}`;const iv=setInterval(()=>{n--;b.textContent=n>0?`Listening… ${n}`:"Listen 30 seconds";if(n<=0){clearInterval(iv);b.disabled=false;for(const c of chans){try{c.removeEventListener("characteristicvaluechanged",h);if(c!==hrChar)c.stopNotifications();}catch(_){}}
+   m1(scan.listen.length?`Heard ${scan.listen.length} messages. Save the list and send it to Claude.`:"Nothing came through in 30 seconds. Some rings only send data after their app asks; save the list and send it to Claude anyway.",!scan.listen.length);}},1000);}
+function listText(){return $("#scan").textContent;}
+$("#go").onclick=go;
+$("#stop").onclick=()=>{try{dev&&dev.gatt.disconnect();}catch(_){}};
+$("#save").onclick=save;
+$("#reset").onclick=()=>{beats=[];t0=0;paintBeats(0,true);$("#cNext").hidden=true;};
+$("#listen").onclick=listen;
+$("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(listText());m1("Copied. Paste it to Claude.");}catch(_){m1("Couldn't copy here; use Save the list.",true);}};
+$("#dl").onclick=()=>download("moonring-scan.txt",listText(),"text/plain");
+})();
+</script>
+</body>
+</html>
