@@ -1,0 +1,44 @@
+# Puts the MOONSHINE site (the site/ folder on this branch) live on the existing
+# Cloudflare Pages project "moonshine-app" every time this branch changes.
+# Needs two repository secrets: CLOUDFLARE_API_TOKEN (Cloudflare Pages: Edit only)
+# and CLOUDFLARE_ACCOUNT_ID. Free plans only. The voice files on main and its
+# GitHub Pages site are not touched.
+name: Deploy MOONSHINE to Cloudflare Pages
+
+on:
+  push:
+    branches: [moonshine-site]
+    paths: ["site/**", ".github/workflows/deploy-moonshine.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: moonshine-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the Cloudflare secrets are in place
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CF_TOKEN" ] || [ -z "$CF_ACCOUNT" ]; then
+            echo "::error::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in Settings > Secrets and variables > Actions, then re-run."
+            exit 1
+          fi
+          test -f site/index.html
+          echo "Files to deploy: $(find site -type f | wc -l)"
+
+      - name: Deploy site/ to moonshine-app
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=moonshine-app --branch=main --commit-dirty=true

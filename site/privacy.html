@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b12">
+<meta name="robots" content="noindex">
+<title>MOONSHINE · Privacy</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0b0b12; color: #e9e6f2; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 40px 22px 64px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; background: linear-gradient(90deg, #9b5de5, #c552c8, #ef5186, #f4a32f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h2 { font-size: 17px; letter-spacing: .04em; text-transform: uppercase; margin: 36px 0 8px; padding-bottom: 6px; border-bottom: 1px solid; border-image: linear-gradient(90deg, #9b5de5, #f4a32f) 1; }
+  p, li { color: #cfcadd; }
+  ul { padding-left: 20px; }
+  li { margin: 6px 0; }
+  b { color: #fff; }
+  a { color: #f4a32f; }
+  .date { color: #8d88a0; font-size: 14px; margin: 0 0 24px; }
+  .lead { font-size: 18px; color: #e9e6f2; }
+  footer { margin-top: 44px; color: #8d88a0; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Privacy</h1>
+  <p class="date">Draft · December 20, 2026</p>
+
+  <p class="lead">MOONSHINE has no accounts and no server of its own. What you do in it stays on your device. Nothing is sold.</p>
+
+  <h2>What stays on your device</h2>
+  <ul>
+    <li>Your readings, birth details, music library, journeys, practice and settings live in your browser's own storage on this device, and only when you turn on <b>Keep my data on this device</b> in Settings.</li>
+    <li>With keeping off, they last only while the page is open. Turning keeping off erases what was kept.</li>
+    <li>Records you download are saved to your device.</li>
+    <li>Kept records are not encrypted, so anyone using your unlocked device and browser could open them.</li>
+  </ul>
+
+  <h2>Your device's sensors, only when you tap</h2>
+  <ul>
+    <li><b>Location:</b> for the sky where you are on TWINKL and for tracking a walk or run on ATLAS. It stays on your device. The one exception: when you ask the street map for directions, your position and the place you picked go to OSRM to work out the route.</li>
+    <li><b>Motion:</b> to count steps while you track on ATLAS.</li>
+    <li><b>Heart strap (Bluetooth):</b> your browser asks you to choose the strap first. Beat timing is worked out on your device.</li>
+    <li><b>Microphone:</b> to measure the sound level around you on ATLAS. Sound is never recorded or sent.</li>
+    <li><b>Camera:</b> to read a TRIBE QR code. Nothing is recorded.</li>
+  </ul>
+
+  <h2>What other services see</h2>
+  <ul>
+    <li><b>Cloudflare</b> hosts this site. Like any host, it sees your device's internet address and which files load. <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare's privacy policy</a></li>
+    <li><b>Open-Meteo</b> provides the weather. When the weather loads, your browser sends it the town (the one you type, or the city of your time zone) and that place's map position, and it sees your internet address. When you tap <b>Read the air</b> in Climate zone, it gets the map position of the node you picked. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></li>
+    <li><b>NOAA's Space Weather Prediction Center</b> provides the Kp forecast. Your browser asks it directly, so it sees your internet address.</li>
+    <li><b>The street map</b> loads only when you ask for it, in ATLAS or as its own page. GitHub hosts it and sees your internet address. jsDelivr serves the map's program. OpenFreeMap serves the streets, or OpenStreetMap if OpenFreeMap can't load, and sees the area you look at. A search goes to Photon, from Komoot, with the area you are looking at. Directions go to OSRM, with your position and the place you picked. Street View and Google Maps links open Google's own site.</li>
+  </ul>
+
+  <h2>Sharing</h2>
+  <ul>
+    <li>A TRIBE share code leaves your device only when you copy or send it yourself.</li>
+    <li>Global Resonance's shared totals are not available on this site.</li>
+  </ul>
+
+  <h2>What MOONSHINE never does</h2>
+  <ul>
+    <li>No ads, no trackers, no analytics.</li>
+    <li>No selling or sharing of your data.</li>
+    <li>No AI on your readings. Every number comes from fixed formulas.</li>
+  </ul>
+
+  <h2>Questions</h2>
+  <p>Contact: <a href="mailto:support@gate88.com">support@gate88.com</a></p>
+
+  <footer>Not a medical device. Not intended to diagnose, treat, cure, or prevent any disease.</footer>
+</main>
+</body>
+</html>
