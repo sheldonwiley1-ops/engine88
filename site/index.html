@@ -6668,7 +6668,10 @@ html body .me-qr${X}{background:#fff!important}`;
 html body #pgAt #atOv${X}{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;z-index:1!important;width:auto!important;max-height:none!important;overflow:visible!important;margin:12px 0 0!important;padding:16px 2px 4px!important;border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:${VOICE} top/100% 1px no-repeat!important}
 html body #pgAt #atOv[hidden]${X}{display:none!important}
 html body #pgAt .at-wrap.ats-on #atOv${X}{display:none!important}
-html body #pgAt #atOv .pg-ln p span${X}{display:inline!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+html body #pgAt #atOv .pg-ln${X}{display:grid!important;grid-template-columns:1fr 1fr!important;gap:16px 20px!important;align-items:start}
+html body #pgAt #atOv .pg-ln p${X}{margin:0!important;min-width:0}
+html body #pgAt #atOv .pg-ln p span${X}{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;margin-top:2px;line-height:1.35}
+html body #pgAt #atOv .pg-ln p:last-child${X}{grid-column:1/-1}
 html body #pgAt #atOv .pg-ln p b${X}{font-size:20px!important}
 html body #pgAt #atOv .ak-gk${X}{font-size:10.5px!important;letter-spacing:.14em!important;margin:0 0 8px!important}
 html body #pgAt #atOv .ev-act button${X},html body #pgAt #atOv .ev-act label${X}{font-size:11px!important}
@@ -6676,7 +6679,7 @@ html body #pgAt #atOv .ev-c${X},html body #pgAt #atOv .ev-w${X},html body #pgAt 
 html body #pgAt #atOv .hn-gap${X}{margin-top:14px!important}
 `;
   (document.head || document.documentElement).appendChild(css);
-  window.G88C108 = { v: 1 };
+  window.G88C108 = { v: 2 };
 })();
 
 </script>
