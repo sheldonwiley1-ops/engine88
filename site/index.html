@@ -6095,7 +6095,7 @@ Gel, flow, beautifully blend"): the five pages are five chords in your key, in t
   const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
   const css = document.createElement("style"); css.id = "c105css";
   css.textContent = `
-html body #g88Chord${X}{position:relative;left:50%;transform:translateX(-50%);margin:6px 0 0!important;width:100vw!important;max-width:none!important;background:transparent;color:var(--ink,#16131f);cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+html body #g88Chord${X}{position:relative;left:50%;transform:translateX(-50%);margin:6px 0 18px!important;width:100vw!important;max-width:none!important;background:transparent;color:var(--ink,#16131f);cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
 html{overflow-x:clip}
 html body #g88Chord .gc-top${X}{position:absolute;left:0;right:0;top:12px;display:flex;flex-direction:column;align-items:center;pointer-events:none}
 html body #g88Chord .gc-k${X}{font-size:10.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;background:linear-gradient(90deg,#b28cff,#ff5fa2 55%,#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -6214,7 +6214,9 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
   function mount() {
     const row = document.getElementById("g88Row"); if (!row || !row.parentNode) return false;
     if (!EL) { EL = build(); cv = EL.querySelector("canvas"); ctx = cv.getContext("2d"); }
-    if (row.nextElementSibling !== EL) row.after(EL);
+    /* SHINE puts "How your numbers fit" right under the banner (c98); the line follows it there instead of trading places with it */
+    const nx = row.nextElementSibling, at0 = nx && nx.id === "c98Fit" ? nx : row;
+    if (at0.nextElementSibling !== EL) at0.after(EL);
     EL.hidden = row.hidden || !model;
     return true;
   }
@@ -6326,7 +6328,7 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
     const nh = cur.map((m, v) => `<span style="color:${COL[v]}">${nm(m)}</span>`).join(""); if (notesEl.innerHTML !== nh) notesEl.innerHTML = nh;
     const lh = `<span title="Your pulse sets the tempo"><b style="transform:scale(${1 + .25 * bp})">♥</b> ${Math.round(VIT.bpm)} bpm</span><span title="Your breath sets the swell">${br > 0 ? "breathe in" : "breathe out"}</span><span title="Your signal sets the tension: smooth lines are harmony, ripples are tension">H ${VIT.h.toFixed(2)}</span>${VIT.live ? '<span class="gc-lv">live</span>' : ""}`;
     if (draw.n % 6 === 1 || !liveEl.innerHTML) liveEl.innerHTML = lh;
-    if (JR) EL.setAttribute("aria-label", `${C.label}: ${C.name}, ${C.roman}.`); else EL.setAttribute("aria-label", `Your chord line, moving at your pulse, ${Math.round(VIT.bpm)} beats a minute. Now ${C.name}, the ${C.roman} of your key, on ${LABEL[C.page]}. ${PLAY ? "Playing along. Tap to stop." : "Tap to play along."}`);
+    if (JR) EL.setAttribute("aria-label", `${C.label}: ${C.name}, ${C.roman}.`); else EL.setAttribute("aria-label", `Your chord line, moving at your pulse, ${Math.round(VIT.bpm)} beats a minute. Now ${C.name}, the ${C.roman} of your key, on ${LABEL[C.page]}. Tap to hear this chord.`);
     EL.querySelectorAll(".gc-pg button").forEach((b, i) => { let c = i; while (c < at - 2.5) c += 5; while (c > at + 2.5) c -= 5; const x = xOf(c + .275); b.style.left = x + "px"; b.style.display = x < 10 || x > W - 10 ? "none" : ""; b.classList.toggle("on", i === aim); });
     const pa = EL.querySelector(".gc-pa"); if (pa) { pa.classList.toggle("on", PLAY); pa.setAttribute("aria-pressed", String(PLAY)); const sp = pa.querySelector("span"); if (sp.textContent !== (PLAY ? "Stop" : "Play along")) sp.textContent = PLAY ? "Stop" : "Play along"; }
     if (!rm || Math.abs(tg - at) > .0005) raf = requestAnimationFrame(draw);
