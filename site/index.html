@@ -6948,7 +6948,7 @@ html{--st:#3dc1a2}
     let lv = {}; try { lv = C.live() || {}; } catch (x) { }
     mini.querySelector(".m-ch").textContent = ch.name;
     const br = lv.breath == null ? "" : (lv.breath >= 0 ? "breathe in" : "breathe out");
-    mini.querySelector(".m-t").innerHTML = `<b>${LABEL[ch.page]} · ${ch.roman}</b> · ♥ ${lv.bpm ? Math.round(lv.bpm) : "—"} bpm${br ? " · " + br : ""}` + (location.search.includes("dbg") ? ` DBG b=${mini.style.bottom} top=${Math.round(mini.getBoundingClientRect().top)}` : "");
+    mini.querySelector(".m-t").innerHTML = `<b>${LABEL[ch.page]} · ${ch.roman}</b> · ♥ ${lv.bpm ? Math.round(lv.bpm) : "—"} bpm${br ? " · " + br : ""}`;
     const pu = RM() ? 0 : (lv.pulse || 0);
     mini.querySelectorAll(".m-v i").forEach((d, i) => { d.style.transform = `scale(${1 + .45 * pu * (i === 0 ? 1 : .55)})`; });
     const b = mini.querySelector("button"), on = !!lv.playing; b.classList.toggle("on", on); b.setAttribute("aria-label", on ? "Stop playing along" : "Play along");
