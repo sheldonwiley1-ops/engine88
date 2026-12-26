@@ -6941,7 +6941,8 @@ html{--st:#3dc1a2}
     const show = !!(g && !g.hidden && m && m.C && !chordSeen);
     mini.classList.toggle("on", show); mini.setAttribute("aria-hidden", show ? "false" : "true");
     if (!show) return;
-    let top = innerHeight; document.querySelectorAll("nav, [role=navigation], .dock").forEach(n => { if (!n.offsetHeight || mini.contains(n)) return; const r = n.getBoundingClientRect(); if (r.bottom >= innerHeight - 2 && r.top > innerHeight * .55 && r.top < top && r.width > innerWidth * .5) top = r.top; });
+    let top = innerHeight;
+    try { (document.elementsFromPoint(innerWidth / 2, innerHeight - 12) || []).some(el => { if (mini.contains(el) || el === document.documentElement || el === document.body) return false; let e = el; while (e && e !== document.body) { const cs = getComputedStyle(e); if (cs.position === "fixed" || cs.position === "sticky") { const r = e.getBoundingClientRect(); if (r.top > innerHeight * .5 && r.height < innerHeight * .4) { top = Math.min(top, r.top); return true; } } e = e.parentElement; } return false; }); } catch (x) { }
     mini.style.bottom = (innerHeight - top + 10) + "px";
     const p = page(), ch = m.C.find(c => c.page === p) || m.C[0];
     let lv = {}; try { lv = C.live() || {}; } catch (x) { }
