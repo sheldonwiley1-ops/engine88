@@ -6012,6 +6012,139 @@ ${T}.bl-gold #g88TrMe{background:linear-gradient(140deg,rgba(242,194,50,.18),rgb
   tick(); setInterval(tick, 1000);
   window.G88BLOOM = { clarity, earned, EARN, MULT, state: () => ({ bloom: live.bloom, full: live.full, since: live.since }), on, capOf };
 })();
+</script><script id="c99veil">/* c99veil · T10 · TRIBE PROFILE PICTURES · THE PIXELATED VEIL (owner, flow thread 26 Dec 21:49: "TRIBE - everyone has a picture
+   for a Profile Pic. That are 'pixleated' and become more CLEAR as they become more coherent and/or OTHERS reviel ONLY when
+   ALIGNED (formally, per GATE88 rules)."). Built on c99bloom's clarity engine, with his picks (25 Dec): wording "in tune".
+   clarity = self_ceiling(H) × reveal_multiplier(relationship), clamped 0–1; below H 0.30 re-veiled for everyone.
+     self_ceiling: RECOVERY .15 · STABILIZE .40 · OPTIMIZE .70 · PEAK .90 · SOVEREIGN 1.00
+     reveal: stranger .5 · PI Circle .8 · Core Resonance 1.0 · DATE88 match 1.0
+   Every TRIBE face is veiled: circle rings, the RELATE88 map and member card, My Spacial's Top Core, DATE88 discovery.
+   The reveal: a member who enters your Core resolves over ~2 s; one whose H drops below 0.30 re-pixelates over ~1 s.
+   Honesty: strangers see "Not aligned. Clarity limited." and never a number; aligned see "Aligned. X% clarity". Members are
+   sample arcs until TRIBE opens, so each wears a sample portrait drawn from its arc (deterministic). Nothing is sent anywhere.
+   Hero, H formula and GATE88 math untouched. No scores out of 100 (D-156): clarity is how clearly a face shows, not a rank. */
+(function () {
+  "use strict";
+  if (window.G88VEIL) return;
+  const EARN = { RECOVERY: .15, STABILIZE: .40, OPTIMIZE: .70, PEAK: .90, SOVEREIGN: 1 }, MULT = { core: 1, pi: .8, date: 1, stranger: .5 };
+  const REL = { core: "Core Resonance", pi: "PI Circle", date: "DATE88 match", stranger: "Not aligned" };
+  function ceil(code, h) { if (isFinite(+h) && +h >= .95) return 1; const c = String(code || "").toUpperCase(); return EARN[c] !== undefined ? EARN[c] : EARN.STABILIZE; }
+  function clarity(code, h, rel) { if (isFinite(+h) && +h < .30) return 0; return Math.max(0, Math.min(1, ceil(code, h) * (MULT[rel] || .5))); }
+  function label(rel, c) { return rel === "stranger" ? "Not aligned. Clarity limited." : c <= 0 ? "Aligned. Clarity held." : `Aligned. ${Math.round(c * 100)}% clarity · ${REL[rel]}`; }
+  /* ── colour per arc (the same fixed rule as c99bloom) and a seeded sample portrait per arc ── */
+  function hue(a) { return Math.round(((+a || 1) - 1) / 88 * 330 + 270) % 360; }
+  function rnd(seed) { let s = (seed * 2654435761) >>> 0; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return (s % 10000) / 10000; }; }
+  const SRC = new Map();
+  function portrait(a) {
+    if (SRC.has(a)) return SRC.get(a);
+    const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext && c.getContext("2d"); if (!x) return null;
+    const r = rnd(+a || 1), h = hue(a), skin = [[28, 46, 82], [24, 40, 66], [22, 36, 52], [30, 52, 74], [20, 30, 38], [34, 56, 88]][Math.floor(r() * 6)];
+    const bg = x.createLinearGradient(0, 0, 128, 128); bg.addColorStop(0, `hsl(${h},70%,72%)`); bg.addColorStop(1, `hsl(${(h + 40) % 360},65%,48%)`); x.fillStyle = bg; x.fillRect(0, 0, 128, 128);
+    x.fillStyle = `hsl(${(h + 180 + r() * 60) % 360},45%,${30 + r() * 25}%)`; x.beginPath(); x.ellipse(64, 132, 50 + r() * 8, 40, 0, Math.PI, 0); x.fill();               /* shoulders */
+    x.fillStyle = `hsl(${skin[0]},${skin[1]}%,${skin[2]}%)`; x.fillRect(56, 76, 16, 18); x.beginPath(); x.ellipse(64, 58, 24 + r() * 4, 29 + r() * 4, 0, 0, 6.2832); x.fill();   /* neck, face */
+    const hc = `hsl(${Math.floor(r() * 40)},${30 + r() * 40}%,${10 + r() * 30}%)`, style = Math.floor(r() * 3); x.fillStyle = hc; x.beginPath();
+    if (style === 0) { x.ellipse(64, 40, 27, 18, 0, Math.PI, 0); x.fill(); }
+    else if (style === 1) { x.ellipse(64, 44, 31, 24, 0, Math.PI * .95, Math.PI * 2.05); x.fill(); x.fillRect(33, 44, 9, 34); x.fillRect(86, 44, 9, 34); }
+    else { x.arc(64, 40, 28, Math.PI, 0); x.fill(); x.beginPath(); x.arc(50, 30, 12, 0, 6.2832); x.arc(78, 30, 12, 0, 6.2832); x.fill(); }
+    x.fillStyle = "rgba(20,16,30,.85)"; x.beginPath(); x.arc(55, 60, 2.6, 0, 6.2832); x.arc(73, 60, 2.6, 0, 6.2832); x.fill();                                        /* eyes */
+    x.strokeStyle = "rgba(120,40,50,.7)"; x.lineWidth = 2; x.beginPath(); x.arc(64, 70, 7, .2 * Math.PI, .8 * Math.PI); x.stroke();                                     /* smile */
+    SRC.set(a, c); return c; }
+  /* ── the renderer: deterministic mosaic of round "note" tiles, tinted toward the arc's hue as it veils ── */
+  function draw(cv, a, c) {
+    const x = cv && cv.getContext && cv.getContext("2d"); if (!x) return; const W = cv.width, H = cv.height, h = hue(a);
+    x.clearRect(0, 0, W, H); x.save(); x.beginPath(); x.arc(W / 2, H / 2, W / 2, 0, 6.2832); x.clip();
+    const src = portrait(a);
+    if (!src || c <= 0) { const g = x.createRadialGradient(W * .38, H * .34, W * .05, W / 2, H / 2, W * .55); g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(.35, `hsl(${h},72%,58%)`); g.addColorStop(1, `hsl(${h},72%,28%)`); x.fillStyle = g; x.fillRect(0, 0, W, H); x.restore(); return; }
+    if (c >= .999) { x.drawImage(src, 0, 0, W, H); x.restore(); return; }
+    const N = Math.max(5, Math.round(6 + 58 * c)), cell = W / N, o = document.createElement("canvas"); o.width = o.height = N; const ox = o.getContext("2d"); ox.drawImage(src, 0, 0, N, N);
+    let d = null; try { d = ox.getImageData(0, 0, N, N).data; } catch (e) { }
+    x.fillStyle = `hsl(${h},72%,58%)`; x.fillRect(0, 0, W, H);
+    const t = .45 * (1 - c), [tr, tg, tb] = hslRgb(h / 360, .72, .58), rad = cell * .32;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = (j * N + i) * 4; const pr = d ? d[k] : tr, pg = d ? d[k + 1] : tg, pb = d ? d[k + 2] : tb;
+      x.fillStyle = `rgb(${Math.round(pr + (tr - pr) * t)},${Math.round(pg + (tg - pg) * t)},${Math.round(pb + (tb - pb) * t)})`; const px = i * cell + .4, py = j * cell + .4, s = cell - .8;
+      x.beginPath(); if (x.roundRect) x.roundRect(px, py, s, s, rad); else x.rect(px, py, s, s); x.fill(); }
+    x.restore(); }
+  function hslRgb(h, s, l) { const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q, f = t => { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+    return [f(h + 1 / 3), f(h), f(h - 1 / 3)].map(v => Math.round(v * 255)); }
+  /* ── per-face state: the shown clarity eases toward the target (2 s up, 1 s down) ── */
+  const FACE = new Map();   /* key → { a, shown, to, t0, from, dur } */
+  const reduce = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  function aim(key, a, target) { let f = FACE.get(key); const now = performance.now();
+    if (!f) { f = { a, shown: target, to: target, t0: now, from: target, dur: 0 }; FACE.set(key, f); return f; }
+    if (Math.abs(f.to - target) > .004) { f.from = f.shown; f.to = target; f.t0 = now; f.dur = reduce() ? 0 : (target > f.shown ? 2000 : 1000); }
+    if (f.dur) { const p = Math.min(1, (now - f.t0) / f.dur); f.shown = f.from + (f.to - f.from) * (1 - Math.pow(1 - p, 3)); if (p >= 1) f.dur = 0; } else f.shown = f.to;
+    return f; }
+  const URLS = new Map();
+  function url(a, c) { const k = a + ":" + Math.round(c * 50); if (URLS.has(k)) return URLS.get(k); const cv = document.createElement("canvas"); cv.width = cv.height = 64; draw(cv, a, c);
+    let u = ""; try { u = cv.toDataURL("image/png"); } catch (e) { } if (URLS.size > 1500) URLS.clear(); URLS.set(k, u); return u; }
+  /* ── the app (read only) ── */
+  function me() { try { return window.G88NOW && G88NOW.get(); } catch (x) { return null; } }
+  function members() { try { return (window.G88TRIBE && G88TRIBE.members()) || []; } catch (x) { return []; } }
+  function coreOf(a) { try { return (window.G88TRIBE && G88TRIBE.coreOf(a)) || []; } catch (x) { return []; } }
+  /* ── css ── */
+  const T = "html body #d-tribe";
+  const st = document.createElement("style"); st.id = "c99veilcss"; st.textContent = `
+${T} #g88TrStories button[data-a] .rg>span{position:relative;overflow:hidden}
+${T} #g88TrStories button[data-a] .rg>span>canvas.vl{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+${T} #g88TrStories button[data-a] .rg>span>b{position:relative;z-index:1;text-shadow:0 1px 3px rgba(0,0,0,.55);color:#fff}
+${T} #g88TrStories button[data-a] .vl-l{display:block;font-size:10px;opacity:.72;margin-top:1px}
+${T} #trb .rl-sheet .vl-face{display:flex;gap:12px;align-items:center;margin:4px 0 8px}
+${T} #trb .rl-sheet .vl-face canvas{width:72px;height:72px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 3px var(--vl-c,#9b5de5)}
+${T} #trb .rl-sheet .vl-face small{font-size:12px;opacity:.8}
+${T} #trb .r11-core .rl-dot.vl-on{width:26px;height:26px;border-radius:50%;background-size:cover!important;background-position:center;flex:0 0 auto}
+${T} #trb .d9av.vl-on{background-size:cover!important;background-position:center;color:transparent!important}
+${T} #trb .d9card .vl-l{display:block;font-size:11px;opacity:.75;margin-top:2px}
+${T} svg image.vl-img{pointer-events:none}`;
+  document.head.appendChild(st);
+  /* ── paint every face in TRIBE ── */
+  function relOf(a, core) { return core.includes(+a) ? "core" : "pi"; }
+  function paint() {
+    const n = me(); if (!n || !n.arc) return;
+    const M = members(), core = coreOf(n.arc), byA = new Map(M.map(x => [+x.a, x])), anim = [];
+    /* entering your Core raises the reveal multiplier, so the face resolves over ~2 s by itself (aim) */
+    /* 1 · circle rings */
+    document.querySelectorAll("#g88TrStories button[data-a]").forEach(b => {
+      const a = +b.dataset.a, m = byA.get(a); if (!m) return; const rel = relOf(a, core), c = clarity(m.s, m.h, rel), f = aim("ring:" + a, a, c);
+      const inner = b.querySelector(".rg>span"); if (!inner) return; let cv = inner.querySelector("canvas.vl");
+      if (!cv) { cv = document.createElement("canvas"); cv.className = "vl"; cv.width = cv.height = 96; cv.setAttribute("aria-hidden", "true"); inner.insertBefore(cv, inner.firstChild); cv.dataset.k = ""; }
+      const k = a + ":" + f.shown.toFixed(3); if (cv.dataset.k !== k) { cv.dataset.k = k; draw(cv, a, f.shown); }
+      let l = b.querySelector(".vl-l"); if (!l) { l = document.createElement("span"); l.className = "vl-l"; b.appendChild(l); } const lt = c <= 0 ? "clarity held" : `${Math.round(c * 100)}% clarity`; if (l.textContent !== lt) l.textContent = lt;
+      if (f.dur) anim.push(1); });
+    /* 2 · the RELATE88 map: each node wears its veiled face */
+    document.querySelectorAll("#d-tribe svg").forEach(svg => {
+      if (!svg.querySelector("g[data-a] circle.n")) return;
+      let defs = svg.querySelector("defs.vl-defs"); if (!defs) { defs = document.createElementNS("http://www.w3.org/2000/svg", "defs"); defs.setAttribute("class", "vl-defs"); svg.insertBefore(defs, svg.firstChild); }
+      svg.querySelectorAll("g[data-a]").forEach(g => { const a = +g.dataset.a, m = byA.get(a), dot = g.querySelector("circle.n"); if (!m || !dot) return;
+        const rel = relOf(a, core), c = clarity(m.s, m.h, rel), f = aim("ring:" + a, a, c), cx = +dot.getAttribute("cx"), cy = +dot.getAttribute("cy"), r = +dot.getAttribute("r") || 15;
+        const id = "vlc" + a + "_" + (svg.dataset.vl || (svg.dataset.vl = String(Math.floor(Math.random() * 1e6))));
+        let cp = defs.querySelector("#" + id); if (!cp) { cp = document.createElementNS("http://www.w3.org/2000/svg", "clipPath"); cp.id = id; cp.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "circle")); defs.appendChild(cp); }
+        const cc = cp.firstChild; if (cc.getAttribute("cx") != cx || cc.getAttribute("cy") != cy || cc.getAttribute("r") != r) { cc.setAttribute("cx", cx); cc.setAttribute("cy", cy); cc.setAttribute("r", r); }
+        let im = g.querySelector("image.vl-img"); if (!im) { im = document.createElementNS("http://www.w3.org/2000/svg", "image"); im.setAttribute("class", "vl-img"); dot.after(im); }
+        if (im.getAttribute("clip-path") !== `url(#${id})`) im.setAttribute("clip-path", `url(#${id})`);
+        im.setAttribute("x", cx - r); im.setAttribute("y", cy - r); im.setAttribute("width", 2 * r); im.setAttribute("height", 2 * r);
+        const u = url(a, f.shown); if (im.getAttribute("href") !== u) im.setAttribute("href", u);
+        const al = `${rel === "core" ? "In your core" : "In your circle"} · ${label(rel, c)}`; if (g.dataset.vlt !== al) { g.dataset.vlt = al; g.setAttribute("aria-label", (g.getAttribute("aria-label") || "").replace(/ · (In your core|In your circle) · .*$/, "") + " · " + al); }
+        if (f.dur) anim.push(1); }); });
+    /* 3 · the member card */
+    const sh = document.querySelector("#trb .rl-sheet"); if (sh) { const mm = (sh.getAttribute("aria-label") || "").match(/arc\s+(\d+)/i), a = mm ? +mm[1] : 0, m = byA.get(a);
+      if (m) { const rel = relOf(a, core), c = clarity(m.s, m.h, rel), f = aim("ring:" + a, a, c); let box = sh.querySelector(".vl-face");
+        if (!box) { box = document.createElement("div"); box.className = "vl-face"; box.innerHTML = `<canvas width="144" height="144" aria-hidden="true"></canvas><div><b></b><br><small>Sample portrait. The face emerges when the math says you're in tune.</small></div>`; const h4 = sh.querySelector("h4"); if (h4) h4.after(box); else sh.appendChild(box); }
+        box.style.setProperty("--vl-c", `hsl(${hue(a)},72%,58%)`); const cv = box.querySelector("canvas"), k = a + ":" + f.shown.toFixed(3); if (cv.dataset.k !== k) { cv.dataset.k = k; draw(cv, a, f.shown); }
+        const t = `Arc ${a} · ${label(rel, c)}`; const bb = box.querySelector("b"); if (bb.textContent !== t) bb.textContent = t; if (f.dur) anim.push(1); } }
+    /* 4 · My Spacial: Top Core */
+    document.querySelectorAll("#trb .r11-core li").forEach(li => { const inp = li.querySelector("[data-rlcn]"), dot = li.querySelector(".rl-dot"); if (!inp || !dot) return; const a = +inp.dataset.rlcn, m = byA.get(a); if (!m) return;
+      const rel = relOf(a, core), c = clarity(m.s, m.h, rel), u = url(a, c), v = `url("${u}")`; if (dot.dataset.vl !== u) { dot.dataset.vl = u; dot.classList.add("vl-on"); dot.style.background = v; dot.title = `Arc ${a} · ${label(rel, c)}`; } });
+    /* 5 · DATE88 discovery: sample profiles carry no reading, so nothing is earned: the veil holds, and no number shows */
+    document.querySelectorAll("#trb article.d9card").forEach((card, i) => { const av = card.querySelector(".d9av"); if (!av) return; const seed = 200 + (parseInt(((card.querySelector("[data-tint]") || {}).dataset || {}).tint, 10) || i);
+      if (!av.classList.contains("vl-on")) { av.classList.add("vl-on"); av.style.background = `url("${url(seed, 0)}")`; }
+      let l = card.querySelector(".vl-l"); if (!l) { l = document.createElement("span"); l.className = "vl-l"; const tg = card.querySelector(".d9tag"); (tg ? tg.parentElement : card).appendChild(l); } const lt = "Not aligned. Clarity limited."; if (l.textContent !== lt) l.textContent = lt; });
+    return anim.length; }
+  let busy = false;
+  function frame() { let a = 0; try { a = paint(); } catch (x) { } if (a) requestAnimationFrame(frame); else busy = false; }
+  function tick() { if (document.body.dataset.dest !== "tribe") return; if (!busy) { busy = true; frame(); } }
+  setInterval(tick, 600); tick();
+  window.G88VEIL = { clarity, ceil, label, EARN, MULT, face: k => FACE.get(k) };
+})();
 </script>
 <script>
 /* c104 · calm (owner, Dec 25 22:53 UTC: "KEEP working on cleaning this app. UX/UI upgrade immediately. Take it to another level.
