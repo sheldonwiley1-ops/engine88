@@ -6071,7 +6071,21 @@ Gel, flow, beautifully blend"): the five pages are five chords in your key, in t
      SHINE  I   home          VIBE  IV          TWINKL  vi          ATLAS  ii          TRIBE  V7  → leads home to SHINE
    Key = your signal's arc (arc n = piano key n, 432 Hz tuning). RECOVERY and STABILIZE play the minor form (i iv VI ii° V7),
    OPTIMIZE, PEAK and SOVEREIGN the major form. Tap the strip to hear the chord; tap a page name to go there.
-   Fixed rules, no AI, no score. Reads the app's own values; the hero is untouched. Sound only when tapped. */
+   Fixed rules, no AI, no score. Reads the app's own values; the hero is untouched. Sound only when tapped.
+   v5 · live (owner, Dec 26 21:26 UTC: "The chords at moving and playing and making musical and mathematical sense based on
+   EVERYTHING!!!!!!!!! This should HELP the user see what there experiencing IN REAL TIME. This is not Belz and fucking whistles.
+   This is an illustrated expression of how a person feels beautifully choreographed digitally. It could be a fucking baseline"):
+     tempo   = your pulse (one chord a bar of four beats; each beat a heartbeat, lub-dub)
+     swell   = your breath (the lines widen and lift on the in-breath, settle on the out-breath; the sound swells with it)
+     tension = your signal H (low harmony ripples the lines and keeps the bass simple; high harmony smooths and brightens them
+               and lets the bass walk)
+     light   = your SHINE (how much light drifts along the lines)
+     bass    = a walking bassline under the chords: root, chord tone, fifth, then a step into the next chord's root
+   The line keeps moving through your five chords at your tempo, starting from the page you are on; changing page glides
+   it to that page's chord. Tap to play along (bass, heartbeat and the chords, softly, at your tempo); tap again to stop.
+   Keeps D-337 (owner Dec 26 13:58: "automate so the chords go through the journey / vice versa"; "pick the best or both"):
+   while a VIBE Harmonic Journey runs, the line becomes that journey, stage by stage; "Play the journey" carries you through the
+   five pages and home, one chord each; moving page to page yourself sounds that page's chord once sound is on. */
 (function () {
   "use strict";
   if (window.G88CHORD) return;
@@ -6088,12 +6102,23 @@ html body #g88Chord .gc-k${X}{font-size:10.5px;font-weight:800;letter-spacing:.1
 html body #g88Chord .gc-name${X}{font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.01em;margin-top:2px}
 html body #g88Chord .gc-notes${X}{display:flex;gap:14px;margin-top:3px;font-size:13px;font-weight:800;letter-spacing:.04em}
 html body #g88Chord canvas${X}{display:block;width:100%;height:auto}
-html body #g88Chord .gc-pg${X}{position:absolute;left:0;right:0;bottom:48px;height:28px}
+html body #g88Chord .gc-pg${X}{position:absolute;left:0;right:0;bottom:84px;height:28px}
 html body #g88Chord .gc-pg button${X}{all:unset;position:absolute;transform:translateX(-50%);padding:4px 8px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.14em;color:color-mix(in srgb,currentColor 45%,transparent);cursor:pointer;white-space:nowrap;transition:color .3s,background .3s}
 html body #g88Chord .gc-pg button.on${X}{color:var(--ink,#16131f);background:color-mix(in srgb,var(--ink,#16131f) 8%,transparent)}
 html body #g88Chord .gc-pg button:focus-visible${X}{outline:2px solid #ff5fa2;outline-offset:2px}
-html body #g88Chord .gc-hint${X}{position:absolute;right:14px;bottom:12px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:color-mix(in srgb,var(--ink,#16131f) 40%,transparent);pointer-events:none}
-html body #g88Chord:focus-visible${X}{outline:2px solid #ff5fa2;outline-offset:3px}`;
+html body #g88Chord .gc-live${X}{display:flex;gap:12px;margin-top:6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:color-mix(in srgb,var(--ink,#16131f) 62%,transparent);white-space:nowrap}
+html body #g88Chord .gc-live b${X}{display:inline-block;color:#ff4f9a;font-weight:800;transition:transform .08s}
+html body #g88Chord .gc-live .gc-lv${X}{color:#fff;background:#ff4f9a;border-radius:99px;padding:0 7px;letter-spacing:.12em;text-transform:uppercase;font-size:9.5px;line-height:16px}
+html body #g88Chord:focus-visible${X}{outline:2px solid #ff5fa2;outline-offset:3px}
+html body #g88Chord .gc-btns${X}{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:10px}
+html body #g88Chord .gc-btns button${X}{all:unset;display:flex;align-items:center;gap:7px;padding:6px 13px 6px 11px;border-radius:99px;font-size:10.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;cursor:pointer;color:var(--ink,#16131f);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#ff5fa2 45%,transparent);white-space:nowrap}
+html body #g88Chord .gc-btns button.on${X}{color:#fff;background:linear-gradient(90deg,#9b5de5,#ef4f8c 55%,#f59b2e);box-shadow:none}
+html body #g88Chord .gc-btns button:focus-visible${X}{outline:2px solid #ff5fa2;outline-offset:2px}
+html body #g88Chord .gc-btns i${X}{width:0;height:0;border-left:7px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+html body #g88Chord .gc-btns button.on i${X}{width:7px;height:7px;border:0;background:currentColor;border-radius:1.5px}
+html body #g88Chord.jr .gc-pg${X},html body #g88Chord.jr .gc-btns${X}{display:none}
+html body main>#d-shine${X}{margin-top:4px!important;padding-top:0!important;border-top:0!important;background-image:none!important}
+html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!important}`;
   document.head.appendChild(css);
 
   const RM = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (x) { return false; } };
@@ -6117,8 +6142,8 @@ html body #g88Chord:focus-visible${X}{outline:2px solid #ff5fa2;outline-offset:3
     });
   }
   function perms(a) { if (a.length <= 1) return [a]; const o = []; a.forEach((x, i) => perms(a.slice(0, i).concat(a.slice(i + 1))).forEach(p => o.push([x].concat(p)))); return o; }
-  function voice(C) {
-    const out = []; let prev = null;
+  function voice(C, seed) {
+    const out = []; let prev = seed || null;
     C.concat([C[0]]).forEach((c, ci) => {          /* the sixth column is SHINE again, where TRIBE's V7 leads */
       const up = c.pcs.length > 3 ? [c.pcs[1], c.pcs[2], c.pcs[3]] : [c.pcs[0], c.pcs[1], c.pcs[2]];
       let bass = 36 + ((c.rootPc - 0 + 12) % 12); if (bass < 40) bass += 12;
@@ -6135,17 +6160,51 @@ html body #g88Chord:focus-visible${X}{outline:2px solid #ff5fa2;outline-offset:3
     });
     return out;
   }
+  /* a loop with no seam: voice the cycle again from where TRIBE's V7 left it, until SHINE comes round the same */
+  function loopVoice(C) { let V = voice(C); for (let k = 0; k < 4; k++) { if (V[5].every((m, j) => m === V[0][j])) break; V = voice(C, V[4]); } return V.slice(0, 5); }
+
+  /* ── your body's numbers, as the app shows them ── */
+  const num = (t, re) => { const m = (t || "").match(re); return m ? +m[1] : NaN; };
+  function vitals() {
+    const n = now(), t = ((document.getElementById("oscSlot") || {}).innerText || "") + " " + ((document.getElementById("hov") || {}).innerText || "");
+    let bpm = num(t, /Pulse\s+([\d.]+)\s*bpm/i), br = num(t, /Breath\s+([\d.]+)\s*\/\s*min/i), live = false;
+    try { const r = G88NOW.reading && G88NOW.reading(); if (n.status === "LIVE" && r) { const b = +(r.bpm || r.hr || (r.ibi_ms ? 60000 / r.ibi_ms : 0)); if (b > 30 && b < 220) { bpm = b; live = true; } } } catch (x) { }
+    let shine = NaN; try { const s = document.querySelector('[aria-label^="SHINE score"]'); if (s) shine = num(s.getAttribute("aria-label"), /([\d.]+)/); } catch (x) { }
+    if (!(shine >= 0)) shine = num(t, /SHINE\s*([\d.]+)/);
+    const h = +n.h;
+    return { bpm: bpm > 30 && bpm < 220 ? bpm : 60, br: br > 2 && br < 40 ? br : 12, h: h >= 0 && h <= 1 ? h : .45, shine: shine >= 0 && shine <= 100 ? shine : 50, live };
+  }
+  let VIT = { bpm: 60, br: 12, h: .45, shine: 50, live: false };
+
+  /* ── the clock: beats at your pulse, breath at your breath ── */
+  let beats = 0, breathT = 0, lastClk = 0;
+  function clk() { const t = performance.now(); if (lastClk) { const dt = Math.min(.25, (t - lastClk) / 1000); beats += dt * VIT.bpm / 60; breathT += dt * VIT.br / 60; } lastClk = t; }
+  const breath = () => Math.sin(breathT * 2 * Math.PI - Math.PI / 2);          /* −1 empty … +1 full, starting on the in-breath */
+  const beatPulse = () => { const f = beats - Math.floor(beats); return Math.max(Math.exp(-f * 9), .55 * Math.exp(-Math.max(0, f - .18) * 12) * (f > .18 ? 1 : 0)); };   /* lub, then dub */
+
+  /* ── the bassline: root, a chord tone, the fifth, then a step into the next root; simpler when harmony is low ── */
+  function bassBar(c) {
+    const V = model.V, C = model.C, n = V.length, i = ((c % n) + n) % n, j = (i + 1) % n;
+    const R = V[i][0], N = V[j][0], pcs = C[i].pcs, third = R + ((pcs[1] - pcs[0] + 12) % 12), f5 = R + ((pcs[2] - pcs[0] + 12) % 12);
+    const fifth = Math.abs(f5 - 12 - N) < Math.abs(f5 - N) && f5 - 12 >= 33 ? f5 - 12 : f5;          /* the fifth on the side of the next root */
+    const app = Math.abs(N - 1 - fifth) <= Math.abs(N + 1 - fifth) ? N - 1 : N + 1, h = VIT.h;      /* a half step into it */
+    if (h < .3) return [R, R, fifth, fifth];          /* calm: root and fifth, two each */
+    if (h < .6) return [R, third, fifth, app];        /* walking */
+    return [R, fifth, R + 12 <= 60 ? R + 12 : third, app];   /* open: up to the octave, then the step home */
+  }
 
   /* ── the strip ── */
-  let EL = null, cv = null, ctx = null, W = 0, H = 0, DPR = 1, model = null, at = 0, aim = 0, sparks = [], raf = 0, lastKey = "";
+  let EL = null, cv = null, ctx = null, W = 0, H = 0, DPR = 1, model = null, at = 0, aim = 0, anchor = 0, b0 = 0, sparks = [], raf = 0, lastKey = "", lastAim = -1;
   function build() {
     const el = document.createElement("div"); el.id = "g88Chord"; el.tabIndex = 0; el.setAttribute("role", "button");
-    el.innerHTML = `<div class="gc-top"><span class="gc-k">your chord line</span><span class="gc-name"></span><span class="gc-notes"></span></div><canvas aria-hidden="true"></canvas><div class="gc-pg"></div><span class="gc-hint">tap to hear</span>`;
+    el.innerHTML = `<div class="gc-top"><span class="gc-k">your chord line</span><span class="gc-name"></span><span class="gc-notes"></span><span class="gc-live"></span></div><canvas aria-hidden="true"></canvas><div class="gc-pg"></div><div class="gc-btns"><button type="button" class="gc-pa" aria-pressed="false"><i></i><span>Play along</span></button><button type="button" class="gc-play" aria-pressed="false"><i></i><span>Play the journey</span></button></div>`;
     const pg = el.querySelector(".gc-pg");
     PAGES.forEach(p => { const b = document.createElement("button"); b.type = "button"; b.dataset.p = p; b.textContent = LABEL[p];
       b.addEventListener("click", e => { e.stopPropagation(); go(p); }); pg.appendChild(b); });
-    el.addEventListener("click", () => play());
-    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); play(); } });
+    el.querySelector(".gc-pa").addEventListener("click", e => { e.stopPropagation(); toggle(); });
+    el.querySelector(".gc-play").addEventListener("click", e => { e.stopPropagation(); auto ? autoStop() : autoGo(); });
+    el.addEventListener("click", () => { if (JR) return; hit(); });
+    el.addEventListener("keydown", e => { if (e.target === el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if (!JR) hit(); } });
     return el;
   }
   function go(p) {
@@ -6160,107 +6219,198 @@ html body #g88Chord:focus-visible${X}{outline:2px solid #ff5fa2;outline-offset:3
     return true;
   }
   function size() {
-    const w = Math.round(EL.clientWidth || 360), h = w < 520 ? 360 : 380, d = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.round(EL.clientWidth || 360), h = w < 520 ? 446 : 466, d = Math.min(2, window.devicePixelRatio || 1);
     if (w === W && h === H && d === DPR) return; W = w; H = h; DPR = d; cv.width = w * d; cv.height = h * d; cv.style.height = h + "px";
   }
+  /* D-337: while a VIBE Harmonic Journey runs, the line becomes that journey */
+  let JR = null;
+  function jr() { try { const J = window.G88VX && G88VX.S && G88VX.S.j; if (!J || !J.running || !J.st || !G88VX.ac) return null; const el = G88VX.ac().currentTime - J.t0, f = Math.max(0, el / J.D), i = Math.max(0, Math.min(J.st.length - 1, Math.floor(f)));
+    const lab = (J.intent || "").replace(/^./, c => c.toUpperCase()) + " journey"; return { J, i, f: Math.min(f, J.st.length - 1), n: J.st.length, lab }; } catch (x) { return null; } }
+  function jModel(R0) { const st = R0.J.st, C = st.slice(0, Math.max(1, st.length - 1)).map(s => { const m = s.t.map(a => a + 20).sort((p, q) => p - q), pcs = m.map(x => ((x % 12) + 12) % 12), r = pcs[0], third = ((pcs[1] - r) + 12) % 12;
+      const q = third === 3 ? "m" : ""; return { page: null, label: R0.lab, q, rootPc: r, pcs, name: nm(r) + q, roman: (s.name || "").split(" · ")[0] }; });
+    const V = voice(C).slice(0, C.length), mean = [0, 1, 2, 3].map(v => V.reduce((s, c) => s + c[v], 0) / V.length); return { C, V, mean, arc: R0.J.arc, code: "journey" }; }
   function refresh() {
-    const n = now(), a = +n.arc; if (!(a >= 1 && a <= 88)) { model = null; return; }
-    const key = a + "|" + n.code; if (key !== lastKey) { lastKey = key; const C = chords(a, n.code); const V = voice(C), mean = [0, 1, 2, 3].map(v => V.reduce((s, c) => s + c[v], 0) / V.length); model = { C, V, mean, arc: a, code: n.code }; }
-    const d = document.body.dataset.dest, i = PAGES.indexOf(d); if (i >= 0) aim = i;
+    const n = now(), a = +n.arc;
+    VIT = vitals();
+    const R0 = jr(); JR = R0; if (EL) EL.classList.toggle("jr", !!R0);
+    if (R0) { if (PLAY) stop(); const key = "J|" + R0.J.intent + "|" + R0.J.t0; if (key !== lastKey) { lastKey = key; model = jModel(R0); at = 0; anchor = 0; b0 = Math.floor(beats); } aim = R0.i;
+      const k = EL && EL.querySelector(".gc-k"), tx = `${R0.lab} · stage ${R0.i + 1} of ${R0.n}`; if (k && k.textContent !== tx) k.textContent = tx; return; }
+    if (EL) { const k = EL.querySelector(".gc-k"); if (k && k.textContent !== "your chord line") k.textContent = "your chord line"; }
+    if (lastKey.startsWith("J|")) { lastKey = ""; lastAim = -1; }
+    if (!(a >= 1 && a <= 88)) { model = null; return; }
+    const key = a + "|" + n.code; if (key !== lastKey) { lastKey = key; const C = chords(a, n.code); const V = loopVoice(C), mean = [0, 1, 2, 3].map(v => V.reduce((s, c) => s + c[v], 0) / V.length); model = { C, V, mean, arc: a, code: n.code }; }
+    const d = document.body.dataset.dest, i = PAGES.indexOf(d);
+    if (i >= 0 && i !== lastAim) {      /* a new page: glide to its chord by the short way round, and start the bar there */
+      const first = lastAim < 0; lastAim = i; clk(); let k = Math.round(at); const r = ((k % 5) + 5) % 5; let dlt = i - r; if (dlt > 2) dlt -= 5; if (dlt < -2) dlt += 5;
+      anchor = k + dlt; b0 = Math.floor(beats); aim = i; if (first) at = anchor;
+    }
   }
   /* the page's own ink, so the line sits in MOONSHINE's light or dark look */
   let INK = [22, 19, 31];
   function ink(a) { return `rgba(${INK[0]},${INK[1]},${INK[2]},${a})`; }
   function readInk() { try { const m = getComputedStyle(EL).color.match(/\d+(\.\d+)?/g); if (m && m.length >= 3) INK = m.slice(0, 3).map(Number); } catch (x) { } }
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  /* each voice keeps its own lane, evenly spaced like a staff, and moves within it: 5 px a semitone, so every step shows */
-  function yV(v, m) { const top = 128, bot = H - 128, lane = bot - (bot - top) * v / 3; return lane - (m - model.mean[v]) * 5; }
+  const mod = (c, n) => ((c % n) + n) % n;
+  /* where the music is, in chords: the page's chord, plus one chord a bar since you arrived */
+  const target = () => { if (JR) { const R0 = jr(); return R0 ? R0.f : at; } return anchor + Math.max(0, beats - b0) / 4; };
+  /* each voice keeps its own lane, evenly spaced like a staff; the breath opens the staff a little on the in-breath */
+  function yV(v, m) { const top = 168, bot = H - 164, mid = (top + bot) / 2, sp = 1 + .05 * breath(), lane = mid + ((bot - (bot - top) * v / 3) - mid) * sp; return lane - (m - model.mean[v]) * 5 - 3 * breath(); }
+  /* one upper voice's pitch at a point in chords: hold, then glide into the next chord */
+  function pitch(v, c) { const V = model.V, n = V.length, i = Math.floor(c), u = c - i, k = u < .55 ? 0 : ease((u - .55) / .45); const a = V[mod(i, n)][v], b = V[mod(i + 1, n)][v]; return a + (b - a) * k; }
+  /* the bass at a point in chords: four beats a chord, each note held, with a quick slide into the next */
+  function bassAt(c) { const i = Math.floor(c), u = (c - i) * 4, b = Math.floor(u), f = u - b, bar = bassBar(i), nx = b < 3 ? bar[b + 1] : bassBar(i + 1)[0], k = f < .8 ? 0 : (f - .8) / .2; return bar[b] + (nx - bar[b]) * k; }
   function draw(ts) {
     raf = 0; if (!EL || EL.hidden || !model || !EL.isConnected || document.hidden) return;
-    size(); draw.n = (draw.n || 0) + 1; if (draw.n % 30 === 1) readInk(); const g = ctx; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
-    const step = Math.max(110, W * .42), cx = W / 2;
-    at += (aim - at) * (RM() ? 1 : .085); if (Math.abs(aim - at) < .001) at = aim;
-    const xOf = c => cx + (c - at) * step;
+    clk(); size(); draw.n = (draw.n || 0) + 1; if (draw.n % 30 === 1) readInk(); const g = ctx; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
+    const step = Math.max(130, W * .46), cx = W / 2, rm = RM();
+    const tg = rm && !JR ? anchor : target(); at += (tg - at) * (rm ? 1 : .12); if (Math.abs(tg - at) < .0005) at = tg;
+    const xOf = c => cx + (c - at) * step, cAt = x => at + (x - cx) / step;
+    const h = VIT.h, tense = 1 - h, bp = rm ? 0 : beatPulse(), br = breath(), t = (ts || 0) / 1000;
     /* faint staff */
     g.strokeStyle = ink(.05); g.lineWidth = 1;
     for (let v = 0; v < 4; v++) { const y = yV(v, model.mean[v]); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-    /* playhead */
-    const ph = g.createLinearGradient(0, 88, 0, H - 104); ph.addColorStop(0, ink(0)); ph.addColorStop(.5, ink(.22)); ph.addColorStop(1, ink(0));
-    g.strokeStyle = ph; g.beginPath(); g.moveTo(cx, 88); g.lineTo(cx, H - 104); g.stroke();
-    /* the four voices: hold, then glide into the next chord */
-    const V = model.V, n = V.length, t = (ts || 0) / 1000;
+    /* playhead, with your heartbeat rippling out of it */
+    const ph = g.createLinearGradient(0, 132, 0, H - 140); ph.addColorStop(0, ink(0)); ph.addColorStop(.5, ink(.22 + .25 * bp)); ph.addColorStop(1, ink(0));
+    g.strokeStyle = ph; g.lineWidth = 1 + bp; g.beginPath(); g.moveTo(cx, 132); g.lineTo(cx, H - 140); g.stroke(); g.lineWidth = 1;
+    if (!rm) { const f = beats - Math.floor(beats), r = 10 + f * 70; g.strokeStyle = `rgba(255,95,162,${.35 * (1 - f)})`; g.beginPath(); g.ellipse(cx, (168 + H - 164) / 2, r, r * .8, 0, 0, 7); g.stroke(); }
+    /* the four voices; tension ripples them, harmony smooths them; the breath swells them */
     for (let v = 0; v < 4; v++) {
       const pts = [];
-      for (let c = -1; c < n; c++) {
-        const m0 = V[(c + n) % n][v], m1 = V[Math.min(c + 1, n - 1)][v] , xa = xOf(c), xb = xOf(c + 1);
-        for (let s = 0; s <= 24; s++) { const u = s / 24, k = u < .55 ? 0 : ease((u - .55) / .45); pts.push([xa + (xb - xa) * u, yV(v, m0 + (m1 - m0) * k)]); }
+      for (let x = -30; x <= W + 30; x += 4) {
+        const c = cAt(x), m = v === 0 ? bassAt(c) : pitch(v, c);
+        const rip = rm ? 0 : tense * tense * 3.2 * Math.sin(x * .09 + t * (3 + v) + v * 1.7) * Math.sin(x * .021 - t * .9);
+        pts.push([x, yV(v, m) + rip]);
       }
-      const vis = pts.filter(p => p[0] > -40 && p[0] < W + 40);
-      if (vis.length < 2) continue;
       for (let pass = 0; pass < 2; pass++) {
-        g.beginPath(); vis.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
-        if (pass === 0) { g.strokeStyle = COL[v]; g.globalAlpha = .22; g.lineWidth = 9; g.shadowBlur = 0; g.stroke(); }
-        else { g.globalAlpha = 1; g.lineWidth = 2.4; g.shadowColor = COL[v]; g.shadowBlur = 14; g.strokeStyle = COL[v]; g.stroke(); }
+        g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
+        if (pass === 0) { g.strokeStyle = COL[v]; g.globalAlpha = .14 + .1 * (br + 1) / 2 + .08 * bp; g.lineWidth = 7 + 4 * (br + 1) / 2; g.shadowBlur = 0; g.stroke(); }
+        else { g.globalAlpha = .75 + .25 * h; g.lineWidth = v === 0 ? 2.8 : 2.2 + .6 * h; g.shadowColor = COL[v]; g.shadowBlur = 8 + 12 * h + 8 * bp; g.strokeStyle = COL[v]; g.stroke(); }
       }
       g.shadowBlur = 0; g.globalAlpha = 1;
     }
-    /* drifting light along the lines */
-    if (!RM()) {
-      if (sparks.length < 70 && Math.random() < .9) { const v = Math.floor(Math.random() * 4), c = Math.round(at); sparks.push({ v, x: cx - Math.random() * W * .5, life: 1, dy: (Math.random() - .5) * 10 }); }
+    /* the bass notes as beats: a dot on each, the one sounding now lit */
+    const nb = Math.floor(beats - b0);
+    for (let k = -14; k <= 14; k++) {
+      const c = Math.floor(at * 4) / 4 + k / 4, x = xOf(c); if (x < -10 || x > W + 10) continue;
+      const y = yV(0, bassAt(c + .01)), on = Math.abs(c - (anchor + (nb) / 4)) < .01 && !rm;
+      g.fillStyle = on ? "#fff" : COL[0]; g.globalAlpha = on ? 1 : .55; g.beginPath(); g.arc(x, y, on ? 4 + 3 * bp : 2.6, 0, 7); g.fill();
+      if (on) { g.strokeStyle = COL[0]; g.lineWidth = 2; g.stroke(); }
+    }
+    g.globalAlpha = 1;
+    /* light drifting along the lines: more of it the higher your SHINE */
+    if (!rm) {
+      const cap = 20 + Math.round(VIT.shine * .9);
+      if (sparks.length < cap && Math.random() < .5 + VIT.shine / 200) { const v = Math.floor(Math.random() * 4); sparks.push({ v, x: cx - Math.random() * W * .5, life: 1, dy: (Math.random() - .5) * 10 }); }
       sparks = sparks.filter(s => (s.life -= .012) > 0);
-      sparks.forEach(s => { s.x += .35; const c = at + (s.x - cx) / step, ci = Math.floor(c), u = c - ci, k = u < .55 ? 0 : ease((u - .55) / .45);
-        const a0 = V[((ci % n) + n) % n][s.v], a1 = V[Math.min(Math.max(ci + 1, 0), n - 1)][s.v], y = yV(s.v, a0 + (a1 - a0) * k) + s.dy * (1 - s.life);
-        g.fillStyle = COL[s.v]; g.globalAlpha = s.life * .55; g.beginPath(); g.arc(s.x, y, 1.1, 0, 7); g.fill(); });
+      sparks.forEach(s => { s.x += .35 + VIT.bpm / 400; const c = cAt(s.x), y = yV(s.v, s.v === 0 ? bassAt(c) : pitch(s.v, c)) + s.dy * (1 - s.life);
+        g.fillStyle = COL[s.v]; g.globalAlpha = s.life * .6; g.beginPath(); g.arc(s.x, y, 1.2, 0, 7); g.fill(); });
       g.globalAlpha = 1;
     }
-    /* the chord under the playhead */
-    const ci = Math.round(at), cur = V[((ci % n) + n) % n];
-    cur.forEach((m, v) => { const y = yV(v, m), pulse = RM() ? 0 : Math.sin(t * 2.2 + v) * .6;
-      g.fillStyle = "#fff"; g.shadowColor = COL[v]; g.shadowBlur = 16; g.beginPath(); g.arc(cx, y, 7.5 + pulse, 0, 7); g.fill();
-      g.shadowBlur = 0; g.lineWidth = 3; g.strokeStyle = COL[v]; g.beginPath(); g.arc(cx, y, 8.5 + pulse, 0, 7); g.stroke(); });
+    /* the chord under the playhead; the notes beat with your heart */
+    const NC = model.V.length, ci = Math.floor(at + .001), cur = [Math.round(bassAt(at)), model.V[mod(ci, NC)][1], model.V[mod(ci, NC)][2], model.V[mod(ci, NC)][3]];
+    for (let v = 1; v < 4; v++) { const m = pitch(v, at), y = yV(v, m), r = 7 + 2.5 * bp;
+      g.fillStyle = "#fff"; g.shadowColor = COL[v]; g.shadowBlur = 14 + 10 * bp; g.beginPath(); g.arc(cx, y, r, 0, 7); g.fill();
+      g.shadowBlur = 0; g.lineWidth = 3; g.strokeStyle = COL[v]; g.beginPath(); g.arc(cx, y, r + 1, 0, 7); g.stroke(); }
     /* top voice tag */
-    const ty = yV(3, cur[3]) - 26, lab = nm(cur[3]); g.font = "800 13px system-ui,-apple-system,Segoe UI,Roboto,sans-serif"; const tw = Math.max(30, g.measureText(lab).width + 18);
+    const ty = yV(3, pitch(3, at)) - 26, lab = nm(cur[3]); g.font = "800 13px system-ui,-apple-system,Segoe UI,Roboto,sans-serif"; const tw = Math.max(30, g.measureText(lab).width + 18);
     g.fillStyle = COL[3]; roundRect(g, cx - tw / 2, ty - 12, tw, 22, 8); g.fill(); g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(lab, cx, ty - 1);
-    /* chord names under each column */
+    /* chord names under each bar */
     g.font = "700 12px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
-    for (let c = 0; c < n; c++) { const x = xOf(c); if (x < -30 || x > W + 30) continue; const C = model.C[c % model.C.length];
-      g.globalAlpha = Math.max(.25, 1 - Math.abs(c - at) * .55); g.fillStyle = ink(.85); g.fillText(C.name, x, H - 92); }
+    for (let c = Math.floor(at) - 3; c <= Math.floor(at) + 3; c++) { const x = xOf(c + .275); if (x < -30 || x > W + 30) continue; const C = model.C[mod(c, model.C.length)];
+      g.globalAlpha = Math.max(.25, 1 - Math.abs(c + .275 - at) * .55); g.fillStyle = ink(.85); g.fillText(C.name, x, H - 138); }
     g.globalAlpha = 1;
-    keys(g, cur);
+    keys(g, cur, bp);
     /* labels in the DOM, so they read crisply and screen readers have them */
-    const C = model.C[((ci % 5) + 5) % 5], nameEl = EL.querySelector(".gc-name"), notesEl = EL.querySelector(".gc-notes");
+    const C = model.C[mod(ci, NC)], nameEl = EL.querySelector(".gc-name"), notesEl = EL.querySelector(".gc-notes"), liveEl = EL.querySelector(".gc-live");
     if (nameEl.textContent !== C.name) nameEl.textContent = C.name;
     const nh = cur.map((m, v) => `<span style="color:${COL[v]}">${nm(m)}</span>`).join(""); if (notesEl.innerHTML !== nh) notesEl.innerHTML = nh;
-    EL.setAttribute("aria-label", `Your chord line. ${LABEL[C.page]} is ${C.name}, the ${C.roman} of your key. Tap to hear it.`);
-    EL.querySelectorAll(".gc-pg button").forEach((b, i) => { const x = xOf(i); b.style.left = x + "px"; b.style.display = x < 10 || x > W - 10 ? "none" : ""; b.classList.toggle("on", i === Math.round(aim)); });
-    if (!RM() || Math.abs(aim - at) > .001) raf = requestAnimationFrame(draw);
+    const lh = `<span title="Your pulse sets the tempo"><b style="transform:scale(${1 + .25 * bp})">♥</b> ${Math.round(VIT.bpm)} bpm</span><span title="Your breath sets the swell">${br > 0 ? "breathe in" : "breathe out"}</span><span title="Your signal sets the tension: smooth lines are harmony, ripples are tension">H ${VIT.h.toFixed(2)}</span>${VIT.live ? '<span class="gc-lv">live</span>' : ""}`;
+    if (draw.n % 6 === 1 || !liveEl.innerHTML) liveEl.innerHTML = lh;
+    if (JR) EL.setAttribute("aria-label", `${C.label}: ${C.name}, ${C.roman}.`); else EL.setAttribute("aria-label", `Your chord line, moving at your pulse, ${Math.round(VIT.bpm)} beats a minute. Now ${C.name}, the ${C.roman} of your key, on ${LABEL[C.page]}. ${PLAY ? "Playing along. Tap to stop." : "Tap to play along."}`);
+    EL.querySelectorAll(".gc-pg button").forEach((b, i) => { let c = i; while (c < at - 2.5) c += 5; while (c > at + 2.5) c -= 5; const x = xOf(c + .275); b.style.left = x + "px"; b.style.display = x < 10 || x > W - 10 ? "none" : ""; b.classList.toggle("on", i === aim); });
+    const pa = EL.querySelector(".gc-pa"); if (pa) { pa.classList.toggle("on", PLAY); pa.setAttribute("aria-pressed", String(PLAY)); const sp = pa.querySelector("span"); if (sp.textContent !== (PLAY ? "Stop" : "Play along")) sp.textContent = PLAY ? "Stop" : "Play along"; }
+    if (!rm || Math.abs(tg - at) > .0005) raf = requestAnimationFrame(draw);
   }
   function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-  function keys(g, cur) {
+  function keys(g, cur, bp) {
     const lo = 36, hi = 84, white = []; for (let m = lo; m <= hi; m++) if (![1, 3, 6, 8, 10].includes(m % 12)) white.push(m);
-    const kw = Math.min(14, (W - 40) / white.length), x0 = (W - kw * white.length) / 2, y0 = H - 40, kh = 26;
+    const kw = Math.min(14, (W - 40) / white.length), x0 = (W - kw * white.length) / 2, y0 = H - 76, kh = 26;
     const hit = {}; cur.forEach((m, v) => hit[m] = COL[v]);
-    white.forEach((m, i) => { g.fillStyle = hit[m] || ink(.08); roundRect(g, x0 + i * kw + .8, y0, kw - 1.6, kh, 2.5); g.fill(); });
+    white.forEach((m, i) => { g.fillStyle = hit[m] || ink(.08); roundRect(g, x0 + i * kw + .8, y0 + (hit[m] ? 1.5 * bp : 0), kw - 1.6, kh, 2.5); g.fill(); });
     let wi = 0; for (let m = lo; m <= hi; m++) { if (![1, 3, 6, 8, 10].includes(m % 12)) { wi++; continue; }
       g.fillStyle = hit[m] || ink(.32); roundRect(g, x0 + wi * kw - kw * .32, y0, kw * .64, kh * .62, 2); g.fill(); }
   }
-  /* ── sound: a soft chord, only when tapped ── */
-  let AC = null;
-  function play() {
+
+  /* ── sound: play along at your tempo, only when you tap; tap again to stop ── */
+  let AC = null, OUT = null, LFO = null, PLAY = false, nextBeat = 0, sched = 0;
+  function toggle() { PLAY ? stop() : start(); }
+  function start() {
     if (!model) return;
     try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (x) { return; }
-    const cur = model.V[((Math.round(at) % 5) + 5) % 5], t0 = AC.currentTime + .02, out = AC.createGain(); out.gain.value = .0001; out.connect(AC.destination);
-    out.gain.exponentialRampToValueAtTime(.22, t0 + .06); out.gain.exponentialRampToValueAtTime(.0001, t0 + 2.6);
+    OUT = AC.createGain(); OUT.gain.value = .0001; OUT.connect(AC.destination); OUT.gain.exponentialRampToValueAtTime(.16, AC.currentTime + .6);
+    /* the breath swells the whole sound: ±30% at your breathing rate */
+    const sw = AC.createGain(); sw.gain.value = 1; sw.connect(OUT); LFO = AC.createOscillator(); const dep = AC.createGain(); dep.gain.value = .3;
+    LFO.frequency.value = VIT.br / 60; LFO.connect(dep); dep.connect(sw.gain); LFO.start(); OUT._in = sw;
+    clk(); nextBeat = Math.ceil(beats); PLAY = true; sched = setInterval(schedule, 50); schedule();
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (x) { }
+    if (!raf) raf = requestAnimationFrame(draw);
+  }
+  function stop() {
+    PLAY = false; clearInterval(sched); sched = 0;
+    if (OUT && AC) { const o = OUT, l = LFO; o.gain.cancelScheduledValues(AC.currentTime); o.gain.setValueAtTime(Math.max(.0001, o.gain.value), AC.currentTime); o.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + .4); setTimeout(() => { try { o.disconnect(); l && l.stop(); } catch (x) { } }, 600); }
+    OUT = null; LFO = null;
+  }
+  function tone(f, type, t0, dur, peak, att) { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.value = .0001;
+    g.gain.exponentialRampToValueAtTime(peak, t0 + att); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g); g.connect(OUT._in); o.start(t0); o.stop(t0 + dur + .05); return o; }
+  function thump(t0, peak) { const o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.setValueAtTime(92, t0); o.frequency.exponentialRampToValueAtTime(42, t0 + .12);
+    g.gain.value = .0001; g.gain.exponentialRampToValueAtTime(peak, t0 + .008); g.gain.exponentialRampToValueAtTime(.0001, t0 + .22); o.connect(g); g.connect(OUT._in); o.start(t0); o.stop(t0 + .25); }
+  function schedule() {
+    if (!PLAY || !AC || !OUT) return; if (document.hidden) { stop(); return; }
+    clk(); const spb = 60 / VIT.bpm; if (LFO) LFO.frequency.value = VIT.br / 60;
+    if (nextBeat < beats - 1) nextBeat = Math.ceil(beats);
+    while ((nextBeat - beats) * spb < .25) {
+      const t0 = AC.currentTime + Math.max(0, (nextBeat - beats) * spb) + .02, k = nextBeat - b0, c = anchor + Math.floor(k / 4), b = mod(k, 4);
+      if (k >= 0) {
+        const bar = bassBar(c); tone(hzOf(bar[b]), "triangle", t0, spb * .92, .5, .012); tone(hzOf(bar[b]) / 2, "sine", t0, spb * .9, .35, .02);
+        thump(t0, .38); thump(t0 + Math.min(.2, spb * .28), .2);                       /* your heartbeat: lub, dub */
+        if (b === 0) { const V = model.V[mod(c, model.V.length)]; [1, 2, 3].forEach((v, j) => tone(hzOf(V[v]), "triangle", t0 + j * .03, spb * 4 * .95, .11, Math.min(.6, spb))); }
+      }
+      nextBeat++;
+    }
+  }
+  /* one chord, softly: a tap on the line, or a page you move to (D-337) */
+  function hit(idx, soft) {
+    if (!model) return;
+    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (x) { return; }
+    const NV = model.V.length, ix = typeof idx === "number" ? idx : Math.floor(at + .001), cur = model.V[mod(ix, NV)], t0 = AC.currentTime + .02, out = AC.createGain(); out.gain.value = .0001; out.connect(AC.destination);
+    out.gain.exponentialRampToValueAtTime(soft ? .12 : .22, t0 + .06); out.gain.exponentialRampToValueAtTime(.0001, t0 + 2.6);
     cur.forEach((m, v) => { const o = AC.createOscillator(), gg = AC.createGain(); o.type = v === 0 ? "sine" : "triangle"; o.frequency.value = hzOf(m);
       gg.gain.value = v === 0 ? .55 : .32; o.connect(gg); gg.connect(out); o.start(t0 + v * .045); o.stop(t0 + 2.7); });
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (x) { }
-    EL.animate && !RM() && EL.animate([{ boxShadow: "0 0 0 0 rgba(255,95,162,.0)" }, { boxShadow: "0 0 0 6px rgba(255,95,162,.25)" }, { boxShadow: "0 0 0 0 rgba(255,95,162,0)" }], { duration: 700 });
   }
+  function play(idx, soft) { if (PLAY) return; hit(idx, soft); }
+  /* D-337: the page journey, automated: SHINE → VIBE → TWINKL → ATLAS → TRIBE → home, one chord each */
+  let auto = null, ours = 0;
+  function autoBtn() { const b = EL && EL.querySelector(".gc-play"); if (b) { b.classList.toggle("on", !!auto); b.setAttribute("aria-pressed", auto ? "true" : "false"); b.querySelector("span").textContent = auto ? "Stop the journey" : "Play the journey"; } }
+  function autoGo() { autoStop(); const steps = [0, 1, 2, 3, 4, 0]; let k = 0; auto = {};
+    const next = () => { if (!auto) return; if (k >= steps.length) { autoStop(); return; } const i = steps[k++]; ours = performance.now();
+      if (document.body.dataset.dest !== PAGES[i]) go(PAGES[i]); setTimeout(() => { if (auto) play(i, false); }, 380); auto.t = setTimeout(next, 3600); };
+    next(); autoBtn(); }
+  function autoStop() { if (auto && auto.t) clearTimeout(auto.t); auto = null; autoBtn(); }
+  let lastDest = document.body.dataset.dest;
+  new MutationObserver(() => { const d = document.body.dataset.dest; if (d === lastDest) return; lastDest = d; onDest(d); }).observe(document.body, { attributes: true, attributeFilter: ["data-dest"] });
+  function onDest(d) { const i = PAGES.indexOf(d); if (i < 0) return;
+    if (auto && performance.now() - ours > 2500) autoStop();   /* you took the wheel */
+    if (auto || JR || PLAY || !window.__g88gest) return;
+    let busy = 0; try { busy = window.G88HEROSOUND ? G88HEROSOUND.energy() : 0; } catch (x) { } if (busy > .03) return;
+    setTimeout(() => { if (!JR) play(i, true); }, 320); }
   function tick() { try { refresh(); if (mount() && !EL.hidden && !raf) raf = requestAnimationFrame(draw); } catch (x) { } }
-  window.G88CHORD = { chords, voice, get: () => model, play };
+  window.G88CHORD = { chords, voice, get: () => model, play, start, stop, toggle, auto: () => !!auto,
+    live: () => ({ pos: at, beats, bpm: VIT.bpm, breath: breath(), pulse: RM() ? 0 : beatPulse(), h: VIT.h, shine: VIT.shine, playing: PLAY, aim, live: VIT.live }) };
   tick(); setInterval(tick, 600);
   addEventListener("hashchange", () => setTimeout(tick, 60));
   addEventListener("resize", () => { W = 0; tick(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && PLAY) stop(); lastClk = 0; tick(); });
 })();
 
 </script>
@@ -6336,6 +6486,9 @@ html body #g88Chord:focus-visible${X}{outline:2px solid #ff5fa2;outline-offset:3
      glides them to that page's chord. They fade out over the hero, so the hero stays exactly as it is.
    - The bottom bar rides the lines: a thin band of the four voices runs along its top edge, and the node glows over the page
      you're on.
+   v3 (owner, Dec 26 21:26: "This should HELP the user see what there experiencing IN REAL TIME"): the lines behind the page
+   move with your chord line's clock: they flow at your pulse, lift and settle with your breath, brighten on each heartbeat,
+   and ripple when your harmony is low; the bottom bar's light travels the five pages at your tempo.
    Reads your chord line's own harmony (G88CHORD); computes nothing new. Fixed rules, no AI. Still when the device asks for
    reduced motion; paused when the app is in the background. */
 (function () {
@@ -6353,7 +6506,8 @@ html body #c106dk${X}{position:absolute;left:0;right:0;top:0;width:100%;height:1
   const RM = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (x) { return false; } };
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const M = () => { try { return window.G88CHORD && G88CHORD.get(); } catch (x) { return null; } };
-  let bg = null, dk = null, at = 0, last = 0, raf = 0;
+  const L = () => { try { return (G88CHORD.live && G88CHORD.live()) || null; } catch (x) { return null; } };
+  let bg = null, dk = null, at = 0, flow = 0, last = 0, raf = 0;
   /* one voice's pitch at a point on the progression, holding then gliding like the chord line */
   function pitch(V, v, c) { const n = V.length, i = Math.floor(c), u = c - i, k = u < .55 ? 0 : ease((u - .55) / .45);
     const a = V[((i % n) + n) % n][v], b = V[(((i + 1) % n) + n) % n][v]; return a + (b - a) * k; }
@@ -6373,18 +6527,19 @@ html body #c106dk${X}{position:absolute;left:0;right:0;top:0;width:100%;height:1
     const g = bg.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
     const hv = document.getElementById("hov"), hb = hv ? Math.max(0, hv.getBoundingClientRect().bottom) : 0;
     const step = Math.max(260, w * .8), drift = (scrollY || 0) / Math.max(600, h * 1.1), t = (ts || 0) / 1000;
-    const pos = at + drift, lanes = [.86, .64, .42, .2];
+    const lv = L() || { breath: 0, pulse: 0, h: .6 }, br = lv.breath, bp = lv.pulse, tense = 1 - lv.h;
+    const pos = flow + drift, lanes = [.86, .64, .42, .2];
     g.save();
     /* the lines live below the hero and step aside where your chord line draws them up close */
     const sr = (document.getElementById("g88Chord") || { getBoundingClientRect: () => ({ top: 0, bottom: 0 }) }).getBoundingClientRect();
     g.beginPath(); g.rect(0, Math.max(0, hb - 30), w, h); if (sr.bottom > sr.top) g.rect(w, sr.top, -w, sr.bottom - sr.top); g.clip("evenodd");
     for (let v = 0; v < 4; v++) {
-      const mv = mean(m.V, v), base = h * lanes[v] + Math.sin(t * .15 + v) * 6;
+      const mv = mean(m.V, v), base = h * .53 + (h * lanes[v] - h * .53) * (1 + .04 * br) - 6 * br;
       g.beginPath();
-      for (let x = -20; x <= w + 20; x += 8) { const c = pos + (x - w / 2) / step, y = base - (pitch(m.V, v, c) - mv) * 9; x === -20 ? g.moveTo(x, y) : g.lineTo(x, y); }
+      for (let x = -20; x <= w + 20; x += 8) { const c = pos + (x - w / 2) / step, rip = RM() ? 0 : tense * tense * 5 * Math.sin(x * .05 + t * (2 + v)) * Math.sin(x * .013 - t * .6), y = base - (pitch(m.V, v, c) - mv) * 9 + rip; x === -20 ? g.moveTo(x, y) : g.lineTo(x, y); }
       g.strokeStyle = COL[v]; g.lineCap = "round";
-      g.globalAlpha = .07; g.lineWidth = 16; g.stroke();
-      g.globalAlpha = .26; g.lineWidth = 1.6; g.shadowColor = COL[v]; g.shadowBlur = 10; g.stroke(); g.shadowBlur = 0;
+      g.globalAlpha = .06 + .03 * (br + 1) / 2; g.lineWidth = 14 + 6 * (br + 1) / 2; g.stroke();
+      g.globalAlpha = .22 + .16 * bp; g.lineWidth = 1.6; g.shadowColor = COL[v]; g.shadowBlur = 10 + 8 * bp; g.stroke(); g.shadowBlur = 0;
     }
     if (hb > 0) { /* soften the edge under the hero */
       const gr = g.createLinearGradient(0, hb - 30, 0, hb + 120), n = (getComputedStyle(document.documentElement).backgroundColor.match(/\d+(\.\d+)?/g) || [243, 242, 246]).slice(0, 3).join(",");
@@ -6406,6 +6561,8 @@ html body #c106dk${X}{position:absolute;left:0;right:0;top:0;width:100%;height:1
       for (let s = 0; s <= 80; s++) { const c = s / 80 * 4, x = xAt(c), y = 3 + v * 4 - (pitch(m.V, v, c) - mv) * .5; s ? g.lineTo(x, y) : g.moveTo(x, y); }
       g.strokeStyle = COL[v]; g.globalAlpha = .55; g.lineWidth = 1.2; g.stroke();
     }
+    const lv = L(); if (lv && !RM()) { const p = ((lv.pos % 5) + 5) % 5; let tx = p <= 4 ? xAt(p) : xAt(4) + (p - 4) * (w - xAt(4) + xAt(0)); if (tx > w) tx -= w;
+      g.globalAlpha = .35 + .5 * lv.pulse; g.fillStyle = "#ff4f9a"; g.shadowColor = "#ff4f9a"; g.shadowBlur = 10; g.beginPath(); g.arc(tx, 9, 2 + 2 * lv.pulse, 0, 7); g.fill(); g.shadowBlur = 0; }
     const x = xAt(Math.max(0, Math.min(4, at))); g.globalAlpha = 1;
     for (let v = 0; v < 4; v++) { const y = 3 + v * 4 - (pitch(m.V, v, at) - mean(m.V, v)) * .5; g.fillStyle = COL[v]; g.shadowColor = COL[v]; g.shadowBlur = 8; g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); }
     g.shadowBlur = 0;
@@ -6415,6 +6572,7 @@ html body #c106dk${X}{position:absolute;left:0;right:0;top:0;width:100%;height:1
     if (ts - last < 33 && !RM()) { raf = requestAnimationFrame(frame); return; } last = ts;   /* about 30 frames a second */
     const i = PAGES.indexOf(document.body.dataset.dest); const aim = i >= 0 ? i : at;
     at += (aim - at) * (RM() ? 1 : .07); if (Math.abs(aim - at) < .001) at = aim;
+    const lv = L(); flow = lv && !RM() ? lv.pos : at;
     try { ensure(); drawBg(m, ts); drawDock(m); } catch (x) { }
     if (!RM()) raf = requestAnimationFrame(frame);
   }
