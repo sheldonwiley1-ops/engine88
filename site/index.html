@@ -6651,5 +6651,34 @@ html body .me-qr${X}{background:#fff!important}`;
   window.G88ONE = { css };
 })();
 </script>
+<script>
+/* c108 · ATLAS "Here and now" joins the page (owner, Dec 26 22:11 UTC: "To much sepation of cards and NOT ENOUGH COHESIAN!...
+   ALL IS ONE!!!"; Dec 19: "CLEAN SEMETRY thruoaht ALL page").
+   On a phone the Here-and-now readings sat in a small frosted box over the bottom of the ATLAS map, cut off after the first line
+   and covering the map. They now sit right under the map, on the same surface as the rest of the page, with the voice-colour
+   hairline above them, every line readable. The map is left whole. Nothing is removed and no wording, value or behaviour changes;
+   Streets still hides them, as before. */
+(function () {
+  "use strict";
+  if (window.G88C108) return;
+  const X = ":not(#c108a):not(#c108b):not(#c108c):not(#c108d):not(#c108e):not(#c108f):not(#c108g):not(#c108h):not(#c108i):not(#c108j):not(#c108k):not(#c108l):not(#c108m):not(#c108n):not(#c108o)";
+  const VOICE = "linear-gradient(90deg,rgba(155,123,255,.42),rgba(70,210,240,.36) 35%,rgba(246,178,60,.36) 65%,rgba(255,79,154,.42))";
+  const css = document.createElement("style"); css.id = "c108css";
+  css.textContent = `
+html body #pgAt #atOv${X}{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;z-index:1!important;width:auto!important;max-height:none!important;overflow:visible!important;margin:12px 0 0!important;padding:16px 2px 4px!important;border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:${VOICE} top/100% 1px no-repeat!important}
+html body #pgAt #atOv[hidden]${X}{display:none!important}
+html body #pgAt .at-wrap.ats-on #atOv${X}{display:none!important}
+html body #pgAt #atOv .pg-ln p span${X}{display:inline!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+html body #pgAt #atOv .pg-ln p b${X}{font-size:20px!important}
+html body #pgAt #atOv .ak-gk${X}{font-size:10.5px!important;letter-spacing:.14em!important;margin:0 0 8px!important}
+html body #pgAt #atOv .ev-act button${X},html body #pgAt #atOv .ev-act label${X}{font-size:11px!important}
+html body #pgAt #atOv .ev-c${X},html body #pgAt #atOv .ev-w${X},html body #pgAt #atOv .hn-s${X},html body #pgAt #atOv .ak-now${X},html body #pgAt #atOv .ev-n${X}{font-size:13px!important}
+html body #pgAt #atOv .hn-gap${X}{margin-top:14px!important}
+`;
+  (document.head || document.documentElement).appendChild(css);
+  window.G88C108 = { v: 1 };
+})();
+
+</script>
 </body>
 </html>
