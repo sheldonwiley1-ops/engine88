@@ -6590,5 +6590,66 @@ html body #c106dk${X}{position:absolute;left:0;right:0;top:0;width:100%;height:1
 })();
 
 </script>
+<script>
+/* c107 · one surface (owner, Dec 26 22:11 UTC: "KEEP FUCKING GOING ON THIS!!! NOT FINISHED! WHERE IS THE EXPERIENCE>>???? To much
+   sepation of cards and NOT ENOUGH COHESIAN! COLLABORATION! ALL IS ONE!!!!!!!!!"; with Dec 26 20:23: "Make the entire app merge into
+   this expression in our brand look and feel... NOT just another card! Gel, flow, beautifully blend.")
+   The pages stop being stacks of boxes. Everything sits on one surface, the same one your chord line runs across:
+   - the readings banner opens your chord line, centred, with no box around it;
+   - the rows that open a deeper layer are lines on that surface, separated by a hairline in the four voice colours;
+   - VIBE's sound spaces are a menu, each with its voice colour at its edge, not tiles; the one ready session keeps its one
+     coloured button and loses its box;
+   - other cards inside the pages lose their fill, border and shadow, so the lines behind show through.
+   Only looks: no markup, wording, values or behaviour change. The hero, the QR code (it must stay scannable), the play
+   transport and TRIBE's own Bloom card are left as they are. */
+(function () {
+  "use strict";
+  if (window.G88ONE) return;
+  const X = ":not(#c107a):not(#c107b):not(#c107c):not(#c107d):not(#c107e):not(#c107f):not(#c107g):not(#c107h):not(#c107i):not(#c107j):not(#c107k):not(#c107l):not(#c107m):not(#c107n)";
+  const VOICE = "linear-gradient(90deg,rgba(155,123,255,.42),rgba(70,210,240,.36) 35%,rgba(246,178,60,.36) 65%,rgba(255,79,154,.42))";
+  const G = "linear-gradient(90deg,#9b5de5,#ef5186 50%,#f4a32f)";
+  const C = ["#9b7bff", "#46d2f0", "#f6b23c", "#ff4f9a"];
+  const css = document.createElement("style"); css.id = "c107css";
+  css.textContent = `
+/* the readings banner opens the chord line */
+html body #g88Row${X}{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:4px 0 0!important;margin-top:22px!important;text-align:center}
+html body #g88Row .gr-top${X}{justify-content:center}
+html body #g88Row .c104-g${X}{text-align:center}
+html body #g88Row details${X},html body #g88Row summary${X}{text-align:center}
+html body #g88Row .gr-go${X}{margin-left:0!important}
+/* rows that open a deeper layer: lines on the surface */
+html body .flw-r${X}{background:${VOICE} top/100% 1px no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:16px 2px!important;min-height:58px}
+html body .flw-r${X}:hover,html body .flw-r${X}:focus-visible{background:${VOICE} top/100% 1px no-repeat,linear-gradient(90deg,transparent,rgba(197,82,200,.06),transparent)!important}
+html body .flw-r${X}+.flw-r${X}{margin-top:0!important}
+/* VIBE: the sound spaces as a menu */
+html body #c98Snd .c98-g${X}{gap:2px 18px!important}
+html body #c98Snd .c98-t${X}{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:0!important;padding:12px 4px 12px 14px!important;border-left:2px solid ${C[0]}!important;transform:none!important}
+html body #c98Snd .c98-t${X}:nth-child(4n+2){border-left-color:${C[1]}!important}
+html body #c98Snd .c98-t${X}:nth-child(4n+3){border-left-color:${C[2]}!important}
+html body #c98Snd .c98-t${X}:nth-child(4n+4){border-left-color:${C[3]}!important}
+html body #c98Snd .c98-t.c98-hi${X}{background:none!important}
+html body #c98Snd .c98-t.c98-hi b${X}{color:var(--ink,#16131f)!important}
+html body #c98Snd .c98-t.c98-hi span${X}{color:var(--mut,#6b6880)!important}
+html body #c98Snd .c98-t.c98-hi i${X}{background:${G}!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+/* VIBE: the ready session keeps its button, loses its box */
+html body #c98Snd .c98-rd${X}{background:none!important;color:var(--ink,#16131f)!important;padding:6px 0 16px!important;border-radius:0!important;margin:0 0 6px!important}
+html body #c98Snd .c98-rd .c98-rk${X}{background:${G};-webkit-background-clip:text;background-clip:text;color:transparent!important;opacity:1!important}
+html body #c98Snd .c98-rd b${X}{color:var(--ink,#16131f)!important}
+html body #c98Snd .c98-rd p${X}:not(.c98-rk){color:var(--mut,#6b6880)!important}
+html body #c98Snd .c98-rd .c98-big${X}{background:${G}!important;color:#fff!important;box-shadow:0 8px 24px -10px rgba(239,81,134,.55)}
+html body #c98Snd .c98-rd .c98-big i${X}{background:rgba(255,255,255,.25)!important;color:#fff!important}
+html body #c98Snd .c98-rd .c98-alt${X}{color:var(--ink,#16131f)!important}
+html body #c98Snd .c98-rd button:focus-visible${X}{outline-color:#c552c8!important}
+/* the studio's master panel sits on the surface too (the play transport keeps its colour) */
+html body #c99Studio .c99-mst${X}{background:${VOICE} top/100% 1px no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:16px 0 0!important}
+/* any other card inside a page: no fill, border or shadow */
+html body main .dest .card${X}:not(.me-qr):not(#g88Bl){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding-left:0!important;padding-right:0!important}
+html body main .dest .card${X}:not(.me-qr):not(#g88Bl)::before,html body main .dest .card${X}:not(.me-qr):not(#g88Bl)::after{box-shadow:none!important}
+/* the QR stays scannable */
+html body .me-qr${X}{background:#fff!important}`;
+  document.head.appendChild(css);
+  window.G88ONE = { css };
+})();
+</script>
 </body>
 </html>
