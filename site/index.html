@@ -6065,7 +6065,8 @@ html body[data-dest="vibe"] #g88Row .gr-go${X},html body[data-dest="tribe"] #g88
 /* c105 · your chord line (owner, Dec 26 05:12 UTC, with a screen recording of voice lines moving through chords: "this is the
    chord consideration that pulls all pages together as one unified expression, makes it musical, comes to life on many levels
    and can act as a unique one of a kind visualization masterpiece not offered elsewhere... Make it so pretty please").
-   Under the banner on every page, one strip: the five pages are five chords in your key, in the order of the dock, and four
+   Under the banner on every page, across the full width with no box around it (owner, Dec 26 20:23: "NOT just another card!
+Gel, flow, beautifully blend"): the five pages are five chords in your key, in the order of the dock, and four
    voices flow from page to page by the smallest steps. The page you are on is where the line stands.
      SHINE  I   home          VIBE  IV          TWINKL  vi          ATLAS  ii          TRIBE  V7  → leads home to SHINE
    Key = your signal's arc (arc n = piano key n, 432 Hz tuning). RECOVERY and STABILIZE play the minor form (i iv VI ii° V7),
@@ -6080,17 +6081,18 @@ html body[data-dest="vibe"] #g88Row .gr-go${X},html body[data-dest="tribe"] #g88
   const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
   const css = document.createElement("style"); css.id = "c105css";
   css.textContent = `
-html body #g88Chord${X}{position:relative;margin:14px 0 0;border-radius:22px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1d1636 0%,#0d0b18 62%,#09080f 100%);box-shadow:0 18px 40px -22px rgba(80,40,140,.65),inset 0 0 0 1px rgba(255,255,255,.06);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+html body #g88Chord${X}{position:relative;margin:6px calc(50% - 50vw) 0;width:auto;background:transparent;color:var(--ink,#16131f);cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+html{overflow-x:clip}
 html body #g88Chord .gc-top${X}{position:absolute;left:0;right:0;top:12px;display:flex;flex-direction:column;align-items:center;pointer-events:none}
 html body #g88Chord .gc-k${X}{font-size:10.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;background:linear-gradient(90deg,#b28cff,#ff5fa2 55%,#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent}
-html body #g88Chord .gc-name${X}{font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.01em;margin-top:2px;text-shadow:0 0 22px rgba(255,255,255,.18)}
+html body #g88Chord .gc-name${X}{font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.01em;margin-top:2px}
 html body #g88Chord .gc-notes${X}{display:flex;gap:14px;margin-top:3px;font-size:13px;font-weight:800;letter-spacing:.04em}
 html body #g88Chord canvas${X}{display:block;width:100%;height:auto}
 html body #g88Chord .gc-pg${X}{position:absolute;left:0;right:0;bottom:48px;height:28px}
-html body #g88Chord .gc-pg button${X}{all:unset;position:absolute;transform:translateX(-50%);padding:4px 8px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.14em;color:rgba(255,255,255,.45);cursor:pointer;white-space:nowrap;transition:color .3s,background .3s}
-html body #g88Chord .gc-pg button.on${X}{color:#fff;background:rgba(255,255,255,.1)}
+html body #g88Chord .gc-pg button${X}{all:unset;position:absolute;transform:translateX(-50%);padding:4px 8px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.14em;color:color-mix(in srgb,currentColor 45%,transparent);cursor:pointer;white-space:nowrap;transition:color .3s,background .3s}
+html body #g88Chord .gc-pg button.on${X}{color:var(--ink,#16131f);background:color-mix(in srgb,var(--ink,#16131f) 8%,transparent)}
 html body #g88Chord .gc-pg button:focus-visible${X}{outline:2px solid #ff5fa2;outline-offset:2px}
-html body #g88Chord .gc-hint${X}{position:absolute;right:14px;bottom:12px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.38);pointer-events:none}
+html body #g88Chord .gc-hint${X}{position:absolute;right:14px;bottom:12px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:color-mix(in srgb,var(--ink,#16131f) 40%,transparent);pointer-events:none}
 html body #g88Chord:focus-visible${X}{outline:2px solid #ff5fa2;outline-offset:3px}`;
   document.head.appendChild(css);
 
@@ -6166,20 +6168,24 @@ html body #g88Chord:focus-visible${X}{outline:2px solid #ff5fa2;outline-offset:3
     const key = a + "|" + n.code; if (key !== lastKey) { lastKey = key; const C = chords(a, n.code); const V = voice(C), mean = [0, 1, 2, 3].map(v => V.reduce((s, c) => s + c[v], 0) / V.length); model = { C, V, mean, arc: a, code: n.code }; }
     const d = document.body.dataset.dest, i = PAGES.indexOf(d); if (i >= 0) aim = i;
   }
+  /* the page's own ink, so the line sits in MOONSHINE's light or dark look */
+  let INK = [22, 19, 31];
+  function ink(a) { return `rgba(${INK[0]},${INK[1]},${INK[2]},${a})`; }
+  function readInk() { try { const m = getComputedStyle(EL).color.match(/\d+(\.\d+)?/g); if (m && m.length >= 3) INK = m.slice(0, 3).map(Number); } catch (x) { } }
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   /* each voice keeps its own lane, evenly spaced like a staff, and moves within it: 5 px a semitone, so every step shows */
   function yV(v, m) { const top = 128, bot = H - 128, lane = bot - (bot - top) * v / 3; return lane - (m - model.mean[v]) * 5; }
   function draw(ts) {
     raf = 0; if (!EL || EL.hidden || !model || !EL.isConnected || document.hidden) return;
-    size(); const g = ctx; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
+    size(); draw.n = (draw.n || 0) + 1; if (draw.n % 30 === 1) readInk(); const g = ctx; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
     const step = Math.max(110, W * .42), cx = W / 2;
     at += (aim - at) * (RM() ? 1 : .085); if (Math.abs(aim - at) < .001) at = aim;
     const xOf = c => cx + (c - at) * step;
     /* faint staff */
-    g.strokeStyle = "rgba(255,255,255,.045)"; g.lineWidth = 1;
+    g.strokeStyle = ink(.05); g.lineWidth = 1;
     for (let v = 0; v < 4; v++) { const y = yV(v, model.mean[v]); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
     /* playhead */
-    const ph = g.createLinearGradient(0, 88, 0, H - 104); ph.addColorStop(0, "rgba(255,255,255,0)"); ph.addColorStop(.5, "rgba(255,255,255,.28)"); ph.addColorStop(1, "rgba(255,255,255,0)");
+    const ph = g.createLinearGradient(0, 88, 0, H - 104); ph.addColorStop(0, ink(0)); ph.addColorStop(.5, ink(.22)); ph.addColorStop(1, ink(0));
     g.strokeStyle = ph; g.beginPath(); g.moveTo(cx, 88); g.lineTo(cx, H - 104); g.stroke();
     /* the four voices: hold, then glide into the next chord */
     const V = model.V, n = V.length, t = (ts || 0) / 1000;
@@ -6218,7 +6224,7 @@ html body #g88Chord:focus-visible${X}{outline:2px solid #ff5fa2;outline-offset:3
     /* chord names under each column */
     g.font = "700 12px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
     for (let c = 0; c < n; c++) { const x = xOf(c); if (x < -30 || x > W + 30) continue; const C = model.C[c % model.C.length];
-      g.globalAlpha = Math.max(.25, 1 - Math.abs(c - at) * .55); g.fillStyle = "#fff"; g.fillText(C.name, x, H - 92); }
+      g.globalAlpha = Math.max(.25, 1 - Math.abs(c - at) * .55); g.fillStyle = ink(.85); g.fillText(C.name, x, H - 92); }
     g.globalAlpha = 1;
     keys(g, cur);
     /* labels in the DOM, so they read crisply and screen readers have them */
@@ -6234,9 +6240,9 @@ html body #g88Chord:focus-visible${X}{outline:2px solid #ff5fa2;outline-offset:3
     const lo = 36, hi = 84, white = []; for (let m = lo; m <= hi; m++) if (![1, 3, 6, 8, 10].includes(m % 12)) white.push(m);
     const kw = Math.min(14, (W - 40) / white.length), x0 = (W - kw * white.length) / 2, y0 = H - 40, kh = 26;
     const hit = {}; cur.forEach((m, v) => hit[m] = COL[v]);
-    white.forEach((m, i) => { g.fillStyle = hit[m] || "rgba(255,255,255,.13)"; roundRect(g, x0 + i * kw + .8, y0, kw - 1.6, kh, 2.5); g.fill(); });
+    white.forEach((m, i) => { g.fillStyle = hit[m] || ink(.08); roundRect(g, x0 + i * kw + .8, y0, kw - 1.6, kh, 2.5); g.fill(); });
     let wi = 0; for (let m = lo; m <= hi; m++) { if (![1, 3, 6, 8, 10].includes(m % 12)) { wi++; continue; }
-      g.fillStyle = hit[m] || "#211c33"; roundRect(g, x0 + wi * kw - kw * .32, y0, kw * .64, kh * .62, 2); g.fill(); }
+      g.fillStyle = hit[m] || ink(.32); roundRect(g, x0 + wi * kw - kw * .32, y0, kw * .64, kh * .62, 2); g.fill(); }
   }
   /* ── sound: a soft chord, only when tapped ── */
   let AC = null;
@@ -6321,5 +6327,101 @@ html body #g88Chord:focus-visible${X}{outline:2px solid #ff5fa2;outline-offset:3
   function label() { const n = notes.slice(0, 4).map(nameOf); return ["LIVE SOUND", n.length ? n.join(" · ") : "LISTENING"]; }
   W.G88HEROSOUND = { rest, draw, label, on: () => m > .5, notes: () => notes.slice(), energy: () => energy };
 })();</script>
+<script>
+/* c106 · the bridge (owner, Dec 26 20:23 UTC, with the same screen recording: "Make the entire app merge into this expression in
+   our brand look and feel. It's the bridge that brings it all together. NOT just another card! Gel, flow, beautifully blend").
+   Your chord line is no longer a box: it runs the full width under the banner, and the same four voices now run softly behind
+   every page, in your key's five chords, so every card sits on the lines.
+   - Behind the page: the four voices, faint and wide. Scrolling walks them forward through the progression; changing page
+     glides them to that page's chord. They fade out over the hero, so the hero stays exactly as it is.
+   - The bottom bar rides the lines: a thin band of the four voices runs along its top edge, and the node glows over the page
+     you're on.
+   Reads your chord line's own harmony (G88CHORD); computes nothing new. Fixed rules, no AI. Still when the device asks for
+   reduced motion; paused when the app is in the background. */
+(function () {
+  "use strict";
+  if (window.G88BRIDGE) return;
+  const X = ":not(#c106a):not(#c106b):not(#c106c):not(#c106d):not(#c106e):not(#c106f):not(#c106g):not(#c106h):not(#c106i):not(#c106j)";
+  const COL = ["#9b7bff", "#46d2f0", "#f6b23c", "#ff4f9a"];
+  const PAGES = ["shine", "vibe", "twinkl", "atlas", "tribe"];
+  const css = document.createElement("style"); css.id = "c106css";
+  css.textContent = `
+html body${X}{background:transparent!important}
+html body #c106bg${X}{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:block}
+html body nav.dock #c106dk${X}{position:absolute;left:0;right:0;top:-9px;width:100%;height:18px;pointer-events:none;display:block}`;
+  document.head.appendChild(css);
+  const RM = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (x) { return false; } };
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const M = () => { try { return window.G88CHORD && G88CHORD.get(); } catch (x) { return null; } };
+  let bg = null, dk = null, at = 0, last = 0, raf = 0;
+  /* one voice's pitch at a point on the progression, holding then gliding like the chord line */
+  function pitch(V, v, c) { const n = V.length, i = Math.floor(c), u = c - i, k = u < .55 ? 0 : ease((u - .55) / .45);
+    const a = V[((i % n) + n) % n][v], b = V[(((i + 1) % n) + n) % n][v]; return a + (b - a) * k; }
+  function mean(V, v) { return V.reduce((s, c) => s + c[v], 0) / V.length; }
+  function fit(cv, w, h, d) { if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } }
+  function ensure() {
+    if (!bg) { bg = document.createElement("canvas"); bg.id = "c106bg"; bg.setAttribute("aria-hidden", "true"); }
+    if (bg.parentNode !== document.body) document.body.prepend(bg);
+    const nav = document.querySelector("nav.dock");
+    if (nav) { if (!dk) { dk = document.createElement("canvas"); dk.id = "c106dk"; dk.setAttribute("aria-hidden", "true"); } if (dk.parentNode !== nav) nav.appendChild(dk); }
+  }
+  function drawBg(m, ts) {
+    const w = innerWidth, h = innerHeight, d = Math.min(1.5, devicePixelRatio || 1); fit(bg, w, h, d);
+    const g = bg.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+    const hv = document.getElementById("hov"), hb = hv ? Math.max(0, hv.getBoundingClientRect().bottom) : 0;
+    const step = Math.max(260, w * .8), drift = (scrollY || 0) / Math.max(600, h * 1.1), t = (ts || 0) / 1000;
+    const pos = at + drift, lanes = [.86, .64, .42, .2];
+    g.save();
+    /* the lines live below the hero and step aside where your chord line draws them up close */
+    const sr = (document.getElementById("g88Chord") || { getBoundingClientRect: () => ({ top: 0, bottom: 0 }) }).getBoundingClientRect();
+    g.beginPath(); g.rect(0, Math.max(0, hb - 30), w, h); if (sr.bottom > sr.top) g.rect(w, sr.top, -w, sr.bottom - sr.top); g.clip("evenodd");
+    for (let v = 0; v < 4; v++) {
+      const mv = mean(m.V, v), base = h * lanes[v] + Math.sin(t * .15 + v) * 6;
+      g.beginPath();
+      for (let x = -20; x <= w + 20; x += 8) { const c = pos + (x - w / 2) / step, y = base - (pitch(m.V, v, c) - mv) * 9; x === -20 ? g.moveTo(x, y) : g.lineTo(x, y); }
+      g.strokeStyle = COL[v]; g.lineCap = "round";
+      g.globalAlpha = .07; g.lineWidth = 16; g.stroke();
+      g.globalAlpha = .26; g.lineWidth = 1.6; g.shadowColor = COL[v]; g.shadowBlur = 10; g.stroke(); g.shadowBlur = 0;
+    }
+    if (hb > 0) { /* soften the edge under the hero */
+      const gr = g.createLinearGradient(0, hb - 30, 0, hb + 120), n = (getComputedStyle(document.documentElement).backgroundColor.match(/\d+(\.\d+)?/g) || [243, 242, 246]).slice(0, 3).join(",");
+      gr.addColorStop(0, `rgba(${n},1)`); gr.addColorStop(1, `rgba(${n},0)`);
+      g.globalAlpha = 1; g.fillStyle = gr; g.fillRect(0, hb - 30, w, 150);
+    }
+    g.restore(); g.globalAlpha = 1;
+  }
+  function drawDock(m) {
+    if (!dk || !dk.isConnected) return;
+    const nav = dk.parentNode, w = nav.clientWidth || innerWidth, h = 18, d = Math.min(2, devicePixelRatio || 1); fit(dk, w, h, d);
+    const g = dk.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+    /* the page buttons' centres are the five chords */
+    const btn = PAGES.map(p => [...nav.querySelectorAll("button, a")].find(b => new RegExp("^\\s*" + p + "\\s*$", "i").test(b.textContent.trim())));
+    const nr = nav.getBoundingClientRect(), xs = btn.map((b, i) => b ? b.getBoundingClientRect().left + b.getBoundingClientRect().width / 2 - nr.left : w * (i + .5) / 5);
+    const xAt = c => { const i = Math.max(0, Math.min(3, Math.floor(c))), u = c - i; return xs[i] + (xs[i + 1] - xs[i]) * u; };
+    for (let v = 0; v < 4; v++) {
+      const mv = mean(m.V, v); g.beginPath();
+      for (let s = 0; s <= 80; s++) { const c = s / 80 * 4, x = xAt(c), y = 3 + v * 4 - (pitch(m.V, v, c) - mv) * .5; s ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.strokeStyle = COL[v]; g.globalAlpha = .55; g.lineWidth = 1.2; g.stroke();
+    }
+    const x = xAt(Math.max(0, Math.min(4, at))); g.globalAlpha = 1;
+    for (let v = 0; v < 4; v++) { const y = 3 + v * 4 - (pitch(m.V, v, at) - mean(m.V, v)) * .5; g.fillStyle = COL[v]; g.shadowColor = COL[v]; g.shadowBlur = 8; g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); }
+    g.shadowBlur = 0;
+  }
+  function frame(ts) {
+    raf = 0; const m = M(); if (!m || document.hidden) return;
+    if (ts - last < 33 && !RM()) { raf = requestAnimationFrame(frame); return; } last = ts;   /* about 30 frames a second */
+    const i = PAGES.indexOf(document.body.dataset.dest); const aim = i >= 0 ? i : at;
+    at += (aim - at) * (RM() ? 1 : .07); if (Math.abs(aim - at) < .001) at = aim;
+    try { ensure(); drawBg(m, ts); drawDock(m); } catch (x) { }
+    if (!RM()) raf = requestAnimationFrame(frame);
+  }
+  function kick() { try { if (M()) ensure(); } catch (x) { } if (!raf) raf = requestAnimationFrame(frame); }
+  window.G88BRIDGE = { kick };
+  kick(); setInterval(kick, 800);
+  addEventListener("scroll", kick, { passive: true }); addEventListener("resize", kick); addEventListener("hashchange", kick);
+  document.addEventListener("visibilitychange", kick);
+})();
+
+</script>
 </body>
 </html>
