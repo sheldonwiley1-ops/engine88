@@ -6256,7 +6256,7 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
   /* where the music is, in chords: the page's chord, plus one chord a bar since you arrived */
   const target = () => { if (JR) { const R0 = jr(); return R0 ? R0.f : at; } return anchor + Math.max(0, beats - b0) / 4; };
   /* each voice keeps its own lane, evenly spaced like a staff; the breath opens the staff a little on the in-breath */
-  function yV(v, m) { const top = 168, bot = H - 164, mid = (top + bot) / 2, sp = 1 + .05 * breath(), lane = mid + ((bot - (bot - top) * v / 3) - mid) * sp; return lane - (m - model.mean[v]) * 5 - 3 * breath(); }
+  function yV(v, m) { const top = 168, bot = H - 176, mid = (top + bot) / 2, sp = 1 + .05 * breath(), lane = mid + ((bot - (bot - top) * v / 3) - mid) * sp; return lane - (m - model.mean[v]) * (v === 0 ? 3.4 : 5) - 3 * breath(); }
   /* one upper voice's pitch at a point in chords: hold, then glide into the next chord */
   function pitch(v, c) { const V = model.V, n = V.length, i = Math.floor(c), u = c - i, k = u < .55 ? 0 : ease((u - .55) / .45); const a = V[mod(i, n)][v], b = V[mod(i + 1, n)][v]; return a + (b - a) * k; }
   /* the bass at a point in chords: four beats a chord, each note held, with a quick slide into the next */
@@ -6274,7 +6274,7 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
     /* playhead, with your heartbeat rippling out of it */
     const ph = g.createLinearGradient(0, 132, 0, H - 140); ph.addColorStop(0, ink(0)); ph.addColorStop(.5, ink(.22 + .25 * bp)); ph.addColorStop(1, ink(0));
     g.strokeStyle = ph; g.lineWidth = 1 + bp; g.beginPath(); g.moveTo(cx, 132); g.lineTo(cx, H - 140); g.stroke(); g.lineWidth = 1;
-    if (!rm) { const f = beats - Math.floor(beats), r = 10 + f * 70; g.strokeStyle = `rgba(255,95,162,${.35 * (1 - f)})`; g.beginPath(); g.ellipse(cx, (168 + H - 164) / 2, r, r * .8, 0, 0, 7); g.stroke(); }
+    if (!rm) { const f = beats - Math.floor(beats), r = 10 + f * 70; g.strokeStyle = `rgba(255,95,162,${.35 * (1 - f)})`; g.beginPath(); g.ellipse(cx, (168 + H - 176) / 2, r, r * .8, 0, 0, 7); g.stroke(); }
     /* the four voices; tension ripples them, harmony smooths them; the breath swells them */
     for (let v = 0; v < 4; v++) {
       const pts = [];
@@ -6319,7 +6319,7 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
     /* chord names under each bar */
     g.font = "700 12px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
     for (let c = Math.floor(at) - 3; c <= Math.floor(at) + 3; c++) { const x = xOf(c + .275); if (x < -30 || x > W + 30) continue; const C = model.C[mod(c, model.C.length)];
-      g.globalAlpha = Math.max(.25, 1 - Math.abs(c + .275 - at) * .55); g.fillStyle = ink(.85); g.fillText(C.name, x, H - 138); }
+      g.globalAlpha = Math.max(.25, 1 - Math.abs(c + .275 - at) * .55); g.fillStyle = ink(.85); g.fillText(C.name, x, H - 124); }
     g.globalAlpha = 1;
     keys(g, cur, bp);
     /* labels in the DOM, so they read crisply and screen readers have them */
