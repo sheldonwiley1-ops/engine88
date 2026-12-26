@@ -6699,15 +6699,17 @@ html body #g88Bl${X}{background:${VOICE} top/100% 1px no-repeat!important;border
   const P = CanvasRenderingContext2D.prototype, F = P.fillText, S = P.strokeText, C = P.clearRect;
   const on = c => c && c.canvas && c.canvas.id === "atCv";
   const st = new WeakMap();   /* per context: boxes taken this frame, and where each label went */
-  const get = c => { let s = st.get(c); if (!s) { s = { box: [], memo: new Map() }; st.set(c, s); } return s; };
-  P.clearRect = function (x, y, w, h) { if (on(this) && w >= this.canvas.width / ((this.getTransform && this.getTransform().a) || 1) * .9) { const s = get(this); s.box.length = 0; s.memo.clear(); } return C.apply(this, arguments); };
+  const get = c => { let s = st.get(c); if (!s) { s = { box: [], memo: new Map(), R: 0 }; st.set(c, s); } return s; };
+  /* the right edge a label may reach: the canvas, the part of it the screen shows, less the zoom buttons that sit over its right side */
+  function edge(c, W) { try { const r = c.canvas.getBoundingClientRect(), vw = document.documentElement.clientWidth || innerWidth, wr = c.canvas.parentElement ? c.canvas.parentElement.getBoundingClientRect().right : vw; let R = Math.min(W, Math.min(vw, wr) - r.left) - 6; R = R > 60 ? R : W - 4; const z = c.canvas.parentElement && c.canvas.parentElement.querySelector(".at-zc"); if (z && z.offsetWidth) { const zr = z.getBoundingClientRect(); if (zr.left - r.left > W * .5) return { R, zl: zr.left - r.left - 6, zt: zr.top - r.top - 4, zb: zr.bottom - r.top + 14 }; } return { R }; } catch (e) { return { R: W - 4 }; } }
+  P.clearRect = function (x, y, w, h) { if (on(this) && w >= this.canvas.width / ((this.getTransform && this.getTransform().a) || 1) * .9) { const s = get(this); s.box.length = 0; s.memo.clear(); s.R = 0; } return C.apply(this, arguments); };
   function place(c, t, x, y) {
     const s = get(c), k = t + "|" + x + "|" + y; if (s.memo.has(k)) return s.memo.get(k);
     let r = null;
     try {
       const sc = c.getTransform().a || 1, W = c.canvas.width / sc, fs = +((/(\d+(?:\.\d+)?)px/.exec(c.font) || [])[1] || 11), big = fs >= 13 || /^(800|bold)/.test(c.font) && fs >= 12;
       const w = c.measureText(String(t)).width, al = c.textAlign, x0 = al === "center" ? x - w / 2 : (al === "right" || al === "end") ? x - w : x;
-      let dx = 0; if (x0 + w > W - 4) dx = W - 4 - (x0 + w); if (x0 + dx < 4) dx = 4 - x0;
+      if (!s.R) s.R = edge(c, W); const E = s.R, Rr = E.zl != null && y > E.zt && y - fs < E.zb ? Math.min(E.R, E.zl) : E.R; let dx = 0; if (x0 + w > Rr) dx = Rr - (x0 + w); if (x0 + dx < 4) dx = 4 - x0;
       const step = fs + 3, tries = [0, step, -step, 2 * step, -2 * step, 3 * step];
       const hit = (a) => s.box.some(b => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]);
       for (const oy of tries) { const a = [x0 + dx - 2, y + oy - fs, x0 + dx + w + 2, y + oy + fs * .28]; if (!hit(a)) { s.box.push(a); r = [x + dx, y + oy]; break; } }
@@ -6717,7 +6719,7 @@ html body #g88Bl${X}{background:${VOICE} top/100% 1px no-repeat!important;border
   }
   P.fillText = function (t, x, y, m) { if (!on(this)) return F.apply(this, arguments); const r = place(this, t, x, y); if (!r) return; return m === undefined ? F.call(this, t, r[0], r[1]) : F.call(this, t, r[0], r[1], m); };
   P.strokeText = function (t, x, y, m) { if (!on(this)) return S.apply(this, arguments); const r = place(this, t, x, y); if (!r) return; return m === undefined ? S.call(this, t, r[0], r[1]) : S.call(this, t, r[0], r[1], m); };
-  window.G88C109 = { v: 1 };
+  window.G88C109 = { v: 2 };
 })();
 
 </script>
