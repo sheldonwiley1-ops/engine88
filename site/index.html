@@ -6081,7 +6081,7 @@ Gel, flow, beautifully blend"): the five pages are five chords in your key, in t
   const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
   const css = document.createElement("style"); css.id = "c105css";
   css.textContent = `
-html body #g88Chord${X}{position:relative;margin:6px calc(50% - 50vw) 0;width:auto;background:transparent;color:var(--ink,#16131f);cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+html body #g88Chord${X}{position:relative;left:50%;transform:translateX(-50%);margin:6px 0 0!important;width:100vw!important;max-width:none!important;background:transparent;color:var(--ink,#16131f);cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
 html{overflow-x:clip}
 html body #g88Chord .gc-top${X}{position:absolute;left:0;right:0;top:12px;display:flex;flex-direction:column;align-items:center;pointer-events:none}
 html body #g88Chord .gc-k${X}{font-size:10.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;background:linear-gradient(90deg,#b28cff,#ff5fa2 55%,#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -6149,7 +6149,7 @@ html body #g88Chord:focus-visible${X}{outline:2px solid #ff5fa2;outline-offset:3
     return el;
   }
   function go(p) {
-    const b = [...document.querySelectorAll("#rfJourney button, #rfJourney a, nav.dock button, nav.dock a")].find(x => new RegExp("^\\s*" + p + "\\s*$", "i").test(x.textContent.trim()));
+    const b = [...document.querySelectorAll("#rfJourney button, #rfJourney a, nav.dock button, nav.dock a")].find(x => new RegExp("^\\s*" + p + "\\b", "i").test(x.textContent.trim()));
     if (b) b.click(); else location.hash = "#" + p;
   }
   function mount() {
@@ -6348,7 +6348,7 @@ html body #g88Chord:focus-visible${X}{outline:2px solid #ff5fa2;outline-offset:3
   css.textContent = `
 html body${X}{background:transparent!important}
 html body #c106bg${X}{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:block}
-html body nav.dock #c106dk${X}{position:absolute;left:0;right:0;top:-9px;width:100%;height:18px;pointer-events:none;display:block}`;
+html body #c106dk${X}{position:absolute;left:0;right:0;top:0;width:100%;height:18px;pointer-events:none;display:block;z-index:2}`;
   document.head.appendChild(css);
   const RM = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (x) { return false; } };
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -6362,8 +6362,11 @@ html body nav.dock #c106dk${X}{position:absolute;left:0;right:0;top:-9px;width:1
   function ensure() {
     if (!bg) { bg = document.createElement("canvas"); bg.id = "c106bg"; bg.setAttribute("aria-hidden", "true"); }
     if (bg.parentNode !== document.body) document.body.prepend(bg);
-    const nav = document.querySelector("nav.dock");
-    if (nav) { if (!dk) { dk = document.createElement("canvas"); dk.id = "c106dk"; dk.setAttribute("aria-hidden", "true"); } if (dk.parentNode !== nav) nav.appendChild(dk); }
+    /* the page bar you can see: the bottom bar on a phone, the journey bar on a wider screen */
+    const nav = [document.querySelector("nav.dock"), document.getElementById("rfJourney")].find(e => e && e.offsetParent !== null && e.getBoundingClientRect().height > 0);
+    if (nav) { if (!dk) { dk = document.createElement("canvas"); dk.id = "c106dk"; dk.setAttribute("aria-hidden", "true"); }
+      if (getComputedStyle(nav).position === "static") nav.style.position = "relative";
+      if (dk.parentNode !== nav) nav.appendChild(dk); }
   }
   function drawBg(m, ts) {
     const w = innerWidth, h = innerHeight, d = Math.min(1.5, devicePixelRatio || 1); fit(bg, w, h, d);
@@ -6395,7 +6398,7 @@ html body nav.dock #c106dk${X}{position:absolute;left:0;right:0;top:-9px;width:1
     const nav = dk.parentNode, w = nav.clientWidth || innerWidth, h = 18, d = Math.min(2, devicePixelRatio || 1); fit(dk, w, h, d);
     const g = dk.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
     /* the page buttons' centres are the five chords */
-    const btn = PAGES.map(p => [...nav.querySelectorAll("button, a")].find(b => new RegExp("^\\s*" + p + "\\s*$", "i").test(b.textContent.trim())));
+    const btn = PAGES.map(p => [...nav.querySelectorAll("button, a")].find(b => new RegExp("^\\s*" + p + "\\b", "i").test(b.textContent.trim())));
     const nr = nav.getBoundingClientRect(), xs = btn.map((b, i) => b ? b.getBoundingClientRect().left + b.getBoundingClientRect().width / 2 - nr.left : w * (i + .5) / 5);
     const xAt = c => { const i = Math.max(0, Math.min(3, Math.floor(c))), u = c - i; return xs[i] + (xs[i + 1] - xs[i]) * u; };
     for (let v = 0; v < 4; v++) {
