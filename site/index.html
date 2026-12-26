@@ -6887,7 +6887,7 @@ html body #g88Bl${X}{background:${VOICE} top/100% 1px no-repeat!important;border
   css.textContent = `
 html{--st:#3dc1a2}
 #c110wash{position:fixed;left:0;right:0;bottom:0;height:62vh;z-index:-1;pointer-events:none;opacity:0;transition:opacity .5s linear;background:radial-gradient(130% 85% at 50% 100%,color-mix(in srgb,var(--st) 22%,transparent),color-mix(in srgb,var(--st) 7%,transparent) 45%,transparent 75%)}
-#c110mini${X}{position:fixed;left:50%;transform:translate(-50%,12px);z-index:40;width:min(560px,calc(100vw - 20px));display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:999px;background:color-mix(in srgb,var(--bg,#f4f3f7) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 1px color-mix(in srgb,var(--st) 35%,transparent),0 10px 30px -16px color-mix(in srgb,var(--st) 70%,transparent);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;color:var(--ink,#16131f);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#c110mini${X}{position:fixed;left:50%;transform:translate(-50%,12px);z-index:2147483000;width:min(560px,calc(100vw - 20px));display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:999px;background:color-mix(in srgb,var(--bg,#f4f3f7) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 1px color-mix(in srgb,var(--st) 35%,transparent),0 10px 30px -16px color-mix(in srgb,var(--st) 70%,transparent);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;color:var(--ink,#16131f);cursor:pointer;-webkit-tap-highlight-color:transparent}
 #c110mini.on${X}{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #c110mini .m-ch${X}{font-size:19px;font-weight:800;line-height:1;min-width:2.4em;background:linear-gradient(90deg,#9b5de5,#ef5186 55%,#f4a32f);-webkit-background-clip:text;background-clip:text;color:transparent}
 #c110mini .m-v${X}{display:flex;gap:5px;align-items:center}
@@ -6941,8 +6941,8 @@ html{--st:#3dc1a2}
     const show = !!(g && !g.hidden && m && m.C && !chordSeen);
     mini.classList.toggle("on", show); mini.setAttribute("aria-hidden", show ? "false" : "true");
     if (!show) return;
-    const dock = document.querySelector("nav.dock"), dr = dock && dock.offsetHeight ? dock.getBoundingClientRect() : null;
-    mini.style.bottom = (dr && dr.top < innerHeight ? innerHeight - dr.top + 10 : 14) + "px";
+    let top = innerHeight; document.querySelectorAll("nav").forEach(n => { if (!n.offsetHeight) return; const cs = getComputedStyle(n); if (cs.position !== "fixed" && cs.position !== "sticky") return; const r = n.getBoundingClientRect(); if (r.top > innerHeight * .55 && r.top < top) top = r.top; });
+    mini.style.bottom = (innerHeight - top + 10) + "px";
     const p = page(), ch = m.C.find(c => c.page === p) || m.C[0];
     let lv = {}; try { lv = C.live() || {}; } catch (x) { }
     mini.querySelector(".m-ch").textContent = ch.name;
@@ -6986,7 +6986,7 @@ html{--st:#3dc1a2}
   try { new MutationObserver(() => moved()).observe(document.body, { attributes: true, attributeFilter: ["data-dest"] }); } catch (x) { }
   setInterval(tick, 900); setInterval(() => { try { if (mini && mini.classList.contains("on") && !document.hidden) paintMini(); } catch (x) { } }, 120);
   tick();
-  window.G88ONEPIECE = { v: 1 };
+  window.G88ONEPIECE = { v: 2 };
 })();
 
 </script>
