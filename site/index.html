@@ -6077,8 +6077,8 @@ Gel, flow, beautifully blend"): the five pages are five chords in your key, in t
    This is an illustrated expression of how a person feels beautifully choreographed digitally. It could be a fucking baseline"):
      tempo   = your pulse (one chord a bar of four beats; each beat a heartbeat, lub-dub)
      swell   = your breath (the lines widen and lift on the in-breath, settle on the out-breath; the sound swells with it)
-     tension = your signal H (low harmony ripples the lines and keeps the bass simple; high harmony smooths and brightens them
-               and lets the bass walk)
+     tension = your signal H (the lines ripple only when the signal is dysregulated, RECOVERY under 0.30, owner Dec 26 21:48;
+               otherwise smooth; low harmony keeps the bass simple, high harmony brightens the lines and lets the bass walk)
      light   = your SHINE (how much light drifts along the lines)
      bass    = a walking bassline under the chords: root, chord tone, fifth, then a step into the next chord's root
    The line keeps moving through your five chords at your tempo, starting from the page you are on; changing page glides
@@ -6172,9 +6172,13 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
     let shine = NaN; try { const s = document.querySelector('[aria-label^="SHINE score"]'); if (s) shine = num(s.getAttribute("aria-label"), /([\d.]+)/); } catch (x) { }
     if (!(shine >= 0)) shine = num(t, /SHINE\s*([\d.]+)/);
     const h = +n.h;
-    return { bpm: bpm > 30 && bpm < 220 ? bpm : 60, br: br > 2 && br < 40 ? br : 12, h: h >= 0 && h <= 1 ? h : .45, shine: shine >= 0 && shine <= 100 ? shine : 50, live };
+    const hh = h >= 0 && h <= 1 ? h : .45;
+    /* owner Dec 26 21:48: "I want the lines back to smooth UNLESS the SIGNAL is Disregulated. Then it makes sense."
+       Dysregulated = RECOVERY, harmony under 0.30; the lower it goes, the more the lines ripple. Every other state stays smooth. */
+    const dys = n.code === "RECOVERY" || hh < .3 ? Math.max(.35, Math.min(1, (.3 - hh) / .3 + .35)) : 0;
+    return { bpm: bpm > 30 && bpm < 220 ? bpm : 60, br: br > 2 && br < 40 ? br : 12, h: hh, shine: shine >= 0 && shine <= 100 ? shine : 50, live, dys };
   }
-  let VIT = { bpm: 60, br: 12, h: .45, shine: 50, live: false };
+  let VIT = { bpm: 60, br: 12, h: .45, shine: 50, live: false, dys: 0 };
 
   /* ── the clock: beats at your pulse, breath at your breath ── */
   let beats = 0, breathT = 0, lastClk = 0;
@@ -6280,7 +6284,7 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
       const pts = [];
       for (let x = -30; x <= W + 30; x += 4) {
         const c = cAt(x), m = v === 0 ? bassAt(c) : pitch(v, c);
-        const rip = rm ? 0 : tense * tense * 3.2 * Math.sin(x * .09 + t * (3 + v) + v * 1.7) * Math.sin(x * .021 - t * .9);
+        const rip = rm || !VIT.dys ? 0 : VIT.dys * 3.6 * Math.sin(x * .09 + t * (3 + v) + v * 1.7) * Math.sin(x * .021 - t * .9);
         pts.push([x, yV(v, m) + rip]);
       }
       for (let pass = 0; pass < 2; pass++) {
@@ -6326,7 +6330,7 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
     const C = model.C[mod(ci, NC)], nameEl = EL.querySelector(".gc-name"), notesEl = EL.querySelector(".gc-notes"), liveEl = EL.querySelector(".gc-live");
     if (nameEl.textContent !== C.name) nameEl.textContent = C.name;
     const nh = cur.map((m, v) => `<span style="color:${COL[v]}">${nm(m)}</span>`).join(""); if (notesEl.innerHTML !== nh) notesEl.innerHTML = nh;
-    const lh = `<span title="Your pulse sets the tempo"><b style="transform:scale(${1 + .25 * bp})">♥</b> ${Math.round(VIT.bpm)} bpm</span><span title="Your breath sets the swell">${br > 0 ? "breathe in" : "breathe out"}</span><span title="Your signal sets the tension: smooth lines are harmony, ripples are tension">H ${VIT.h.toFixed(2)}</span>${VIT.live ? '<span class="gc-lv">live</span>' : ""}`;
+    const lh = `<span title="Your pulse sets the tempo"><b style="transform:scale(${1 + .25 * bp})">♥</b> ${Math.round(VIT.bpm)} bpm</span><span title="Your breath sets the swell">${br > 0 ? "breathe in" : "breathe out"}</span><span title="${VIT.dys ? "Your signal is dysregulated, so the lines ripple" : "Your signal is regulated, so the lines run smooth"}">H ${VIT.h.toFixed(2)}${VIT.dys ? " · unsettled" : ""}</span>${VIT.live ? '<span class="gc-lv">live</span>' : ""}`;
     if (draw.n % 6 === 1 || !liveEl.innerHTML) liveEl.innerHTML = lh;
     if (JR) EL.setAttribute("aria-label", `${C.label}: ${C.name}, ${C.roman}.`); else EL.setAttribute("aria-label", `Your chord line, moving at your pulse, ${Math.round(VIT.bpm)} beats a minute. Now ${C.name}, the ${C.roman} of your key, on ${LABEL[C.page]}. Tap to hear this chord.`);
     EL.querySelectorAll(".gc-pg button").forEach((b, i) => { let c = i; while (c < at - 2.5) c += 5; while (c > at + 2.5) c -= 5; const x = xOf(c + .275); b.style.left = x + "px"; b.style.display = x < 10 || x > W - 10 ? "none" : ""; b.classList.toggle("on", i === aim); });
@@ -6408,7 +6412,7 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
     setTimeout(() => { if (!JR) play(i, true); }, 320); }
   function tick() { try { refresh(); if (mount() && !EL.hidden && !raf) raf = requestAnimationFrame(draw); } catch (x) { } }
   window.G88CHORD = { chords, voice, get: () => model, play, start, stop, toggle, auto: () => !!auto,
-    live: () => ({ pos: at, beats, bpm: VIT.bpm, breath: breath(), pulse: RM() ? 0 : beatPulse(), h: VIT.h, shine: VIT.shine, playing: PLAY, aim, live: VIT.live }) };
+    live: () => ({ pos: at, beats, bpm: VIT.bpm, breath: breath(), pulse: RM() ? 0 : beatPulse(), h: VIT.h, dys: VIT.dys, shine: VIT.shine, playing: PLAY, aim, live: VIT.live }) };
   tick(); setInterval(tick, 600);
   addEventListener("hashchange", () => setTimeout(tick, 60));
   addEventListener("resize", () => { W = 0; tick(); });
@@ -6490,7 +6494,7 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
      you're on.
    v3 (owner, Dec 26 21:26: "This should HELP the user see what there experiencing IN REAL TIME"): the lines behind the page
    move with your chord line's clock: they flow at your pulse, lift and settle with your breath, brighten on each heartbeat,
-   and ripple when your harmony is low; the bottom bar's light travels the five pages at your tempo.
+   and ripple only when your signal is dysregulated; the bottom bar's light travels the five pages at your tempo.
    Reads your chord line's own harmony (G88CHORD); computes nothing new. Fixed rules, no AI. Still when the device asks for
    reduced motion; paused when the app is in the background. */
 (function () {
@@ -6529,7 +6533,7 @@ html body #c106dk${X}{position:absolute;left:0;right:0;top:0;width:100%;height:1
     const g = bg.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
     const hv = document.getElementById("hov"), hb = hv ? Math.max(0, hv.getBoundingClientRect().bottom) : 0;
     const step = Math.max(260, w * .8), drift = (scrollY || 0) / Math.max(600, h * 1.1), t = (ts || 0) / 1000;
-    const lv = L() || { breath: 0, pulse: 0, h: .6 }, br = lv.breath, bp = lv.pulse, tense = 1 - lv.h;
+    const lv = L() || { breath: 0, pulse: 0, h: .6, dys: 0 }, br = lv.breath, bp = lv.pulse, dys = lv.dys || 0;   /* ripples only when dysregulated (owner Dec 26 21:48) */
     const pos = flow + drift, lanes = [.86, .64, .42, .2];
     g.save();
     /* the lines live below the hero and step aside where your chord line draws them up close */
@@ -6538,7 +6542,7 @@ html body #c106dk${X}{position:absolute;left:0;right:0;top:0;width:100%;height:1
     for (let v = 0; v < 4; v++) {
       const mv = mean(m.V, v), base = h * .53 + (h * lanes[v] - h * .53) * (1 + .04 * br) - 6 * br;
       g.beginPath();
-      for (let x = -20; x <= w + 20; x += 8) { const c = pos + (x - w / 2) / step, rip = RM() ? 0 : tense * tense * 5 * Math.sin(x * .05 + t * (2 + v)) * Math.sin(x * .013 - t * .6), y = base - (pitch(m.V, v, c) - mv) * 9 + rip; x === -20 ? g.moveTo(x, y) : g.lineTo(x, y); }
+      for (let x = -20; x <= w + 20; x += 8) { const c = pos + (x - w / 2) / step, rip = RM() || !dys ? 0 : dys * 5 * Math.sin(x * .05 + t * (2 + v)) * Math.sin(x * .013 - t * .6), y = base - (pitch(m.V, v, c) - mv) * 9 + rip; x === -20 ? g.moveTo(x, y) : g.lineTo(x, y); }
       g.strokeStyle = COL[v]; g.lineCap = "round";
       g.globalAlpha = .06 + .03 * (br + 1) / 2; g.lineWidth = 14 + 6 * (br + 1) / 2; g.stroke();
       g.globalAlpha = .22 + .16 * bp; g.lineWidth = 1.6; g.shadowColor = COL[v]; g.shadowBlur = 10 + 8 * bp; g.stroke(); g.shadowBlur = 0;
