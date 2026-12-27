@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
-<head><script>window.__c116h=location.hash;(function(){var P=window.__G88P=[],N=window.__G88PN=[];window.__p=function(i,n){P.push([i,performance.now()]);N[i]=n;};
+<head><script>window.__c116h=location.hash;try{if(!location.hash&&!/[?&]zoomout\b/.test(location.search)&&!sessionStorage.getItem("c116open")){var f=localStorage.getItem("c116fit");if(/^(shine|vibe|twinkl|atlas|tribe)$/.test(f||""))history.replaceState(null,"",location.pathname+location.search+"#"+f);}sessionStorage.setItem("c116open","1");}catch(e){}(function(){var P=window.__G88P=[],N=window.__G88PN=[];window.__p=function(i,n){P.push([i,performance.now()]);N[i]=n;};
 if(!/[?&]perf\b/.test(location.search))return;var lt=0,ln=0;try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){lt+=e.duration;ln++;});}).observe({type:"longtask",buffered:true});}catch(x){}
 addEventListener("load",function(){setTimeout(function(){var nv=performance.getEntriesByType("navigation")[0]||{},d=[];for(var k=1;k<P.length;k++)d.push([P[k][1]-P[k-1][1],N[P[k-1][0]]]);d.sort(function(a,b){return b[0]-a[0]});
 var el=document.createElement("pre");el.id="g88perf";el.style.cssText="position:fixed;left:6px;right:6px;top:70px;z-index:2147483647;background:#111;color:#0f0;font:11px/1.35 monospace;padding:8px;white-space:pre-wrap;max-height:70vh;overflow:auto";
@@ -6241,14 +6241,16 @@ html body #g88Chord${X}{position:relative;left:50%;transform:translateX(-50%);ma
 html{overflow-x:clip}
 html body #g88Chord .gc-top${X}{position:absolute;left:0;right:0;top:12px;display:flex;flex-direction:column;align-items:center;pointer-events:none}
 html body #g88Chord .gc-k${X}{font-size:10.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;background:linear-gradient(90deg,#b28cff,#ff5fa2 55%,#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent}
-html body #g88Chord .gc-name${X}{font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.01em;margin-top:2px}
-html body #g88Chord .gc-notes${X}{display:flex;gap:14px;margin-top:3px;font-size:13px;font-weight:800;letter-spacing:.04em}
+html body #g88Chord .gc-name${X}{display:block;align-self:stretch;text-align:center;font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.01em;margin-top:2px}
+html body #g88Chord .gc-notes${X}{display:flex;justify-content:center;align-self:stretch;gap:0;margin-top:3px;font-size:13px;font-weight:800;letter-spacing:.04em}
 html body #g88Chord canvas${X}{display:block;width:100%;height:auto}
 html body #g88Chord .gc-pg${X}{position:absolute;left:0;right:0;bottom:84px;height:28px}
-html body #g88Chord .gc-pg button${X}{all:unset;position:absolute;transform:translateX(-50%);padding:4px 8px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.14em;color:color-mix(in srgb,currentColor 45%,transparent);cursor:pointer;white-space:nowrap;transition:color .3s,background .3s}
+html body #g88Chord .gc-pg button${X}{all:unset;position:absolute;left:0;top:0;will-change:transform;padding:4px 8px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.14em;color:color-mix(in srgb,currentColor 45%,transparent);cursor:pointer;white-space:nowrap;transition:color .3s,background .3s}
 html body #g88Chord .gc-pg button.on${X}{color:var(--ink,#16131f);background:color-mix(in srgb,var(--ink,#16131f) 8%,transparent)}
 html body #g88Chord .gc-pg button:focus-visible${X}{outline:2px solid #ff5fa2;outline-offset:2px}
-html body #g88Chord .gc-live${X}{display:flex;gap:12px;margin-top:6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:color-mix(in srgb,var(--ink,#16131f) 62%,transparent);white-space:nowrap}
+html body #g88Chord .gc-live${X}{display:grid;grid-template-columns:1fr 6.6em 1fr;align-self:stretch;column-gap:10px;font-variant-numeric:tabular-nums;margin-top:6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:color-mix(in srgb,var(--ink,#16131f) 62%,transparent);white-space:nowrap}
+html body #g88Chord .gc-notes>span${X}{display:inline-block;width:2.4em;text-align:center}
+html body #g88Chord .gc-live>span:nth-child(1)${X}{justify-self:end}html body #g88Chord .gc-live>span:nth-child(2)${X}{justify-self:center}html body #g88Chord .gc-live>span:nth-child(3)${X}{justify-self:start}html body #g88Chord .gc-live>span:nth-child(4)${X}{grid-column:2;grid-row:2;justify-self:center;margin-top:4px}
 html body #g88Chord .gc-live b${X}{display:inline-block;color:#ff4f9a;font-weight:800;transition:transform .08s}
 html body #g88Chord .gc-live .gc-lv${X}{color:#fff;background:#ff4f9a;border-radius:99px;padding:0 7px;letter-spacing:.12em;text-transform:uppercase;font-size:9.5px;line-height:16px}
 html body #g88Chord:focus-visible${X}{outline:2px solid #ff5fa2;outline-offset:3px}
@@ -6477,7 +6479,7 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
     const lh = `<span title="Your pulse sets the tempo"><b style="transform:scale(${1 + .25 * bp})">♥</b> ${Math.round(VIT.bpm)} bpm</span><span title="Your breath sets the swell">${br > 0 ? "breathe in" : "breathe out"}</span><span title="${VIT.dys ? "Your signal is dysregulated, so the lines ripple" : "Your signal is regulated, so the lines run smooth"}">H ${VIT.h.toFixed(2)}${VIT.dys ? " · unsettled" : ""}</span>${VIT.live ? '<span class="gc-lv">live</span>' : ""}`;
     if (draw.n % 6 === 1 || !liveEl.innerHTML) liveEl.innerHTML = lh;
     if (JR) EL.setAttribute("aria-label", `${C.label}: ${C.name}, ${C.roman}.`); else EL.setAttribute("aria-label", `Your chord line, moving at your pulse, ${Math.round(VIT.bpm)} beats a minute. Now ${C.name}, the ${C.roman} of your key, on ${LABEL[C.page]}. Tap to hear this chord.`);
-    EL.querySelectorAll(".gc-pg button").forEach((b, i) => { let c = i; while (c < at - 2.5) c += 5; while (c > at + 2.5) c -= 5; const x = xOf(c + .275); b.style.left = x + "px"; b.style.display = x < 10 || x > W - 10 ? "none" : ""; b.classList.toggle("on", i === aim); });
+    EL.querySelectorAll(".gc-pg button").forEach((b, i) => { let c = i; while (c < at - 2.5) c += 5; while (c > at + 2.5) c -= 5; const x = xOf(c + .275); b.style.transform = "translateX(" + x.toFixed(1) + "px) translateX(-50%)"; b.style.visibility = x < 10 || x > W - 10 ? "hidden" : ""; b.classList.toggle("on", i === aim); });
     const pa = EL.querySelector(".gc-pa"); if (pa) { pa.classList.toggle("on", PLAY); pa.setAttribute("aria-pressed", String(PLAY)); const sp = pa.querySelector("span"); if (sp.textContent !== (PLAY ? "Stop" : "Play along")) sp.textContent = PLAY ? "Stop" : "Play along"; }
     if (!rm || Math.abs(tg - at) > .0005) raf = requestAnimationFrame(draw);
   }
@@ -6899,6 +6901,7 @@ html.c114 input,html.c114 textarea,html.c114 select,html.c114 [contenteditable],
 html.c114 body>main{position:fixed!important;top:var(--c114top,64px);left:0;right:0;bottom:0;margin:0!important;max-width:none!important;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-left:max(16px,calc((100vw - 1040px) / 2))!important;padding-right:max(16px,calc((100vw - 1040px) / 2))!important;box-sizing:border-box;scrollbar-width:none}
 html.c114 body>main::-webkit-scrollbar{display:none}
 html.c114 header.top{position:fixed!important;top:0;left:0;right:0}
+html.c114 header.top .hdr-r{font-variant-numeric:tabular-nums}
 `;
   (document.head || document.documentElement).appendChild(css);
 
@@ -7306,12 +7309,10 @@ html.c113open #c115a,html.c113open #c115b{display:none}
   /* opening: the movement that fits, when no page was asked for */
   const asked = (window.__c116h != null ? window.__c116h : (location.hash || "")).replace("#", "");   /* the page the visitor asked for, caught in the head before the app sets its own */
   let opened = false; try { opened = sessionStorage.getItem("c116open") === "1"; } catch (x) { }
-  function openFit(tries) {
-    if (opened || asked) return; const c = code(); if (!c) { if (tries < 20) setTimeout(() => openFit(tries + 1), 300); return; }
-    opened = true; try { sessionStorage.setItem("c116open", "1"); } catch (x) { }
-    const p = FIT[c]; if ((document.body.dataset.dest || "shine") !== p) { go(p); setTimeout(() => { try { window.scrollTo(0, 0); } catch (x) { } }, 120); }
-  }
-
+  /* Dec 27 16:08 (owner: "the screen is just jumping all the fuck around"): the app no longer switches movement after it has
+     drawn. The fitting movement is remembered here, and the head of the page opens straight on it next time, before anything
+     is drawn, so the first thing you see is the movement you land on. */
+  function openFit() { const c = code(); if (c) { try { localStorage.setItem("c116fit", FIT[c]); } catch (x) { } } }
   /* the light on the movement that fits now */
   function mark() { const c = code(); const p = c && FIT[c]; document.querySelectorAll(".c116fit").forEach(e => { if (e !== (p && btn(p))) { e.classList.remove("c116fit"); e.removeAttribute("data-c116"); e.querySelectorAll(".c116dot").forEach(d => d.remove()); const l = e.getAttribute("aria-label"); if (l) e.setAttribute("aria-label", l.replace(/, fits you now$/, "")); } }); const b = p && btn(p); if (b && !b.classList.contains("c116fit")) { b.classList.add("c116fit"); b.setAttribute("data-c116", "1"); if (!b.querySelector(".c116dot")) { const d = document.createElement("span"); d.className = "c116dot"; d.setAttribute("aria-hidden", "true"); b.appendChild(d); } const lab = b.getAttribute("aria-label") || b.textContent.trim(); if (!/fits you now/.test(lab)) b.setAttribute("aria-label", lab + ", fits you now"); } }
 
@@ -7324,8 +7325,8 @@ html.c113open #c115a,html.c113open #c115b{display:none}
     const mini = document.getElementById("c110mini"); let bottom = 96; try { const bar = document.getElementById("rfJourney"); const r = (mini && mini.classList.contains("on") ? mini : bar) && (mini && mini.classList.contains("on") ? mini : bar).getBoundingClientRect(); if (r && r.top > 0) bottom = innerHeight - r.top + 10; } catch (x) { }
     t.style.bottom = bottom + "px"; t.classList.add("on"); clearTimeout(hideT); hideT = setTimeout(() => t.classList.remove("on"), 9000);
   }
-  function tick() { try { mark(); const c = code(); if (c && lastCode && c !== lastCode) toast(c); if (c) lastCode = c; } catch (x) { } }
-  const start = () => { openFit(0); setInterval(tick, 1200); tick(); };
+  function tick() { try { mark(); openFit(); const c = code(); if (c && lastCode && c !== lastCode) toast(c); if (c) lastCode = c; } catch (x) { } }
+  const start = () => { openFit(); setInterval(tick, 1200); tick(); };
   if (document.readyState === "complete") setTimeout(start, 600); else addEventListener("load", () => setTimeout(start, 600));
   window.G88FIT = { v: 1, fit: () => { const c = code(); return c ? FIT[c] : null; } };
 })();
@@ -7427,7 +7428,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
   st.textContent = "body>main{overflow-anchor:none!important;scroll-behavior:auto}" +
     "body>main>*{overflow-anchor:none}";
   (document.head || document.documentElement).appendChild(st);
-  let quiet = 0, qt = 0, M = null, A = null, aPos = 0, hold = 0, ro = null, mo = null, hdr = null, hMax = 0, hW = 0;
+  let touch = false, lastScroll = 0, quiet = 0, qt = 0, M = null, A = null, aPos = 0, hold = 0, ro = null, mo = null, hdr = null, hMax = 0, hW = 0;
   const main = () => document.querySelector("body>main");
   const docPos = el => el.getBoundingClientRect().top + M.scrollTop;
   function pick() {
@@ -7444,6 +7445,8 @@ html.c113open #c115a,html.c113open #c115b{display:none}
   function hush(ms) { quiet = performance.now() + ms; A = null; clearTimeout(qt); qt = setTimeout(pick, ms + 30); }
   function hold_() {
     if (!M || !A || performance.now() < quiet) return;
+    /* never move the page under a finger or a flick (iPhone stops a flick when the page is moved): re-take the place instead */
+    if (touch || performance.now() - lastScroll < 140) { aPos = docPos(A); return; }
     if (!A.isConnected || !M.contains(A) || A.offsetParent === null) { A = null; return; }
     const d = docPos(A) - aPos;
     if (Math.abs(d) > 1 && M.scrollTop > 2) { hold++; M.scrollTop += d; }
@@ -7463,7 +7466,9 @@ html.c113open #c115a,html.c113open #c115b{display:none}
     mo = new MutationObserver(ms => { ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) watch(n); })); hold_(); });
     mo.observe(M, { childList: true });
     M.querySelectorAll(".dest").forEach(d => mo.observe(d, { childList: true }));
-    let fr = 0; M.addEventListener("scroll", () => { if (!fr) fr = requestAnimationFrame(() => { fr = 0; pick(); }); }, { passive: true });
+    M.addEventListener("touchstart", () => { touch = true; }, { passive: true });
+    addEventListener("touchend", () => { touch = false; }, { passive: true }); addEventListener("touchcancel", () => { touch = false; }, { passive: true });
+    let fr = 0; M.addEventListener("scroll", () => { lastScroll = performance.now(); if (!fr) fr = requestAnimationFrame(() => { fr = 0; pick(); }); }, { passive: true });
     addEventListener("hashchange", () => hush(900));
     addEventListener("popstate", () => hush(900));
     document.addEventListener("click", e => { const b = e.target && e.target.closest && e.target.closest("a,button,[role=tab],[data-j20],summary"); if (b) hush(700); }, true);
