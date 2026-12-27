@@ -6959,7 +6959,7 @@ html{--st:#3dc1a2}
   function moved() {
     const p = page(); if (last === null) { last = p; return; } if (p === last) return;
     const dir = PAGES.indexOf(p) >= PAGES.indexOf(last) ? 1 : -1; last = p;
-    if (RM()) return;
+    if (RM() || (window.__c111t && Date.now() - window.__c111t < 1600)) return;   /* the journey (c111) brings the next movement up in place */
     const main = document.querySelector("main"); if (!main) return;
     [...main.children].slice(1).filter(el => el.id !== "g88Chord" && el.offsetParent !== null).forEach((el, i) => {
       try { el.animate([{ transform: `translateX(${dir * 34}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 460, delay: Math.min(i, 4) * 40, easing: "cubic-bezier(.2,.75,.2,1)", fill: "backwards" }); } catch (x) { }
@@ -6980,7 +6980,7 @@ html{--st:#3dc1a2}
     });
   }
 
-  function tick() { try { colour(); paintMini(); moved(); nexts(); } catch (x) { } }
+  function tick() { try { colour(); paintMini(); moved(); if (window.G88JOURNEY) document.querySelectorAll('.c110nx').forEach(e => e.remove()); else nexts(); } catch (x) { } }   /* with the journey (c111) the bridge carries "next" */
   let fr = 0; const loop = () => { fr = 0; try { colour(); if (mini && mini.classList.contains("on")) paintMini(); } catch (x) { } };
   addEventListener("scroll", () => { if (!fr) fr = requestAnimationFrame(loop); }, { passive: true });
   addEventListener("hashchange", () => setTimeout(tick, 30));
@@ -6988,6 +6988,120 @@ html{--st:#3dc1a2}
   setInterval(tick, 900); setInterval(() => { try { if (mini && mini.classList.contains("on") && !document.hidden) paintMini(); } catch (x) { } }, 120);
   tick();
   window.G88ONEPIECE = { v: 2 };
+})();
+
+</script>
+<script>
+/* c111 · one journey, not five pages (owner, Dec 27 00:04 UTC: "The app still feels like a website... it cannot feel like ... separate
+   ... Pages ever ever ever ... it all needs to work together ... make it not a problem at all immediately").
+   MOONSHINE becomes one continuous journey. You never "change page": at the end of each movement your chord line carries you on, and
+   as you keep scrolling the next movement arrives in place, under the same signal, in the same flow:
+     SHINE → VIBE → TWINKL → ATLAS → TRIBE → and round to SHINE again.
+   - At the foot of every movement sits its bridge: the next movement's name and the chord it lands on, the four voices running
+     through it. Scroll into it and the next movement takes over right where you are, with no jump to the top and no cut.
+   - Your signal stays with you: once the hero scrolls away, the top bar carries your arc, H, state and where you are in the journey.
+   - The page bar and every link still work; they move you along the same journey.
+   Nothing is removed, no wording or value changes, the hero is untouched; reduced motion is respected. */
+(function () {
+  "use strict";
+  if (window.G88JOURNEY) return;
+  const X = ":not(#c111a):not(#c111b):not(#c111c):not(#c111d):not(#c111e):not(#c111f):not(#c111g):not(#c111h):not(#c111i):not(#c111j):not(#c111k):not(#c111l):not(#c111m):not(#c111n):not(#c111o):not(#c111p):not(#c111q)";
+  const PAGES = ["shine", "vibe", "twinkl", "atlas", "tribe"], LABEL = { shine: "SHINE", vibe: "VIBE", twinkl: "TWINKL", atlas: "ATLAS", tribe: "TRIBE" };
+  const WHAT = { shine: "your shine", vibe: "your sound", twinkl: "your sky", atlas: "your earth", tribe: "your tribe" };
+  const COL = ["#9b7bff", "#46d2f0", "#f6b23c", "#ff4f9a"];
+  const RM = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (x) { return false; } };
+  const css = document.createElement("style"); css.id = "c111css";
+  css.textContent = `
+#c111br${X}{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;min-height:max(420px,72vh);margin:40px -16px 0;padding:46px 16px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden;color:var(--ink,#16131f)}
+#c111br .b-k${X}{font-size:10.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:color-mix(in srgb,var(--ink,#16131f) 55%,transparent)}
+#c111br .b-p${X}{margin-top:10px;font-size:46px;line-height:1;font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,#9b5de5,#ef5186 55%,#f4a32f);-webkit-background-clip:text;background-clip:text;color:transparent}
+#c111br .b-c${X}{margin-top:10px;font-size:13px;font-weight:800;letter-spacing:.06em;color:color-mix(in srgb,var(--ink,#16131f) 70%,transparent)}
+#c111br .b-c b${X}{color:var(--st,#ef5186);font-size:15px}
+#c111br .b-l${X}{position:absolute;left:0;right:0;top:170px;height:120px;pointer-events:none}
+#c111br .b-l i${X}{position:absolute;left:-10%;right:-10%;height:2.5px;border-radius:2px;opacity:.75;filter:blur(.2px);animation:c111w 6s ease-in-out infinite}
+#c111br .b-d${X}{position:absolute;left:0;right:0;top:330px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:color-mix(in srgb,var(--ink,#16131f) 55%,transparent)}
+#c111br .b-d s${X}{display:block;width:14px;height:14px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);animation:c111a 1.6s ease-in-out infinite;text-decoration:none}
+@keyframes c111w{0%,100%{transform:translateY(0) scaleX(1)}50%{transform:translateY(-6px) scaleX(1.03)}}
+@keyframes c111a{0%,100%{transform:translateY(0) rotate(45deg);opacity:.5}50%{transform:translateY(6px) rotate(45deg);opacity:1}}
+#c111sig${X}{display:none;align-items:center;gap:7px;margin-left:10px;padding:4px 10px 4px 4px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.06em;white-space:nowrap;color:var(--ink,#16131f);background:color-mix(in srgb,var(--st,#3dc1a2) 14%,transparent);cursor:pointer}
+#c111sig.on${X}{display:inline-flex}
+#c111sig .s-a${X}{display:grid;place-items:center;min-width:22px;height:22px;border-radius:50%;font-size:10.5px;background:var(--bg,#fff);box-shadow:0 0 0 2px var(--st,#3dc1a2) inset}
+#c111sig .s-m${X}{color:color-mix(in srgb,var(--ink,#16131f) 55%,transparent);letter-spacing:.14em;font-size:9.5px}
+.c111gg${X}{display:none!important}
+@media (prefers-reduced-motion:reduce){#c111br .b-l i${X},#c111br .b-d s${X}{animation:none}}
+`;
+  (document.head || document.documentElement).appendChild(css);
+
+  const page = () => { const d = document.body && document.body.dataset.dest; if (PAGES.includes(d)) return d; const h = (location.hash || "").replace("#", ""); return PAGES.includes(h) ? h : "shine"; };
+  const nextOf = p => PAGES[(PAGES.indexOf(p) + 1) % PAGES.length];
+  const now = () => { try { return G88NOW.get() || {}; } catch (x) { return {}; } };
+
+  /* calls that would throw you back to the top of the page are held for a moment while the journey moves on */
+  let hold = 0; const SO = window.scrollTo.bind(window);
+  window.scrollTo = function (a, b) { if (Date.now() < hold) { const y = a && typeof a === "object" ? a.top : b; if (y === 0 || y == null) return; } return SO.apply(window, arguments); };
+
+  /* the bridge at the foot of each movement */
+  let br = null;
+  function bridge() {
+    const sec = document.querySelector("main .dest.on") || document.getElementById("d-" + page()); if (!sec) return;
+    const p = page(), n = nextOf(p);
+    if (!br) {
+      br = document.createElement("div"); br.id = "c111br"; br.setAttribute("role", "button"); br.tabIndex = 0;
+      br.innerHTML = `<span class="b-k">next movement</span><span class="b-p"></span><span class="b-c"></span><span class="b-l" aria-hidden="true">${COL.map((c, i) => `<i style="top:${18 + i * 24}px;background:linear-gradient(90deg,transparent,${c} 18%,${c} 82%,transparent);animation-delay:${-i * .9}s"></i>`).join("")}</span><span class="b-d" aria-hidden="true">keep going<s></s></span>`;
+      br.addEventListener("click", () => go(true));
+      br.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(true); } });
+    }
+    if (br.parentElement !== sec || sec.lastElementChild !== br) sec.appendChild(br);
+    if (br.dataset.n !== n) {
+      br.dataset.n = n;
+      br.querySelector(".b-p").textContent = LABEL[n];
+      br.setAttribute("aria-label", `Next movement: ${LABEL[n]}, ${WHAT[n]}. Keep scrolling or tap to go on.`);
+    }
+    let ch = null; try { const m = G88CHORD.get(); ch = m && m.C && m.C.find(c => c.page === n); } catch (x) { }
+    const t = `${WHAT[n]}${ch ? ` · <b>${ch.name}</b> · ${ch.roman}` : ""}`; const bc = br.querySelector(".b-c"); if (bc.innerHTML !== t) bc.innerHTML = t;
+  }
+
+  /* moving on: the next movement arrives where the bridge was */
+  let busy = 0, lastY = scrollY, down = false;
+  function go(tap) {
+    if (Date.now() < busy) return; const p = page(), n = nextOf(p), b = br && br.getBoundingClientRect();
+    const y0 = tap ? Math.max(72, innerHeight * .12) : (b ? Math.max(56, b.top) : innerHeight * .3);
+    busy = Date.now() + 1600; hold = Date.now() + 1500; window.__c111t = Date.now();
+    try { window.__g88gest = true; } catch (x) { }
+    const nb = [...document.querySelectorAll("#rfJourney button, #rfJourney a, nav.dock button, nav.dock a")].find(x => new RegExp("^\\s*" + n + "\\b", "i").test(x.textContent.trim()));
+    if (nb) nb.click(); else location.hash = "#" + n;
+    const place = () => { const sec = document.getElementById("d-" + n); if (!sec || !sec.offsetHeight) return; const top = sec.getBoundingClientRect().top + scrollY; SO(0, Math.max(0, top - y0)); };
+    requestAnimationFrame(() => requestAnimationFrame(() => { place(); setTimeout(place, 90); setTimeout(place, 320); setTimeout(() => { place(); bridge(); }, 700); }));
+    if (!RM()) { const sec = document.getElementById("d-" + n); try { sec && sec.animate([{ opacity: .0, transform: "translateY(28px)" }, { opacity: 1, transform: "none" }], { duration: 520, easing: "cubic-bezier(.2,.75,.2,1)" }); } catch (x) { } }
+  }
+  function onScroll() {
+    const y = scrollY; down = y > lastY + .5 ? true : (y < lastY - .5 ? false : down); lastY = y;
+    if (!br || !br.isConnected || !down || Date.now() < busy) return;
+    const r = br.getBoundingClientRect(); if (r.top < innerHeight * .34 && r.bottom > 0) go(false);
+  }
+
+  /* your signal stays on top once the hero scrolls away */
+  let sig = null;
+  function signal() {
+    const bn = document.querySelector("header, [role=banner]"); if (!bn) return;
+    if (!sig) { sig = document.createElement("span"); sig.id = "c111sig"; sig.setAttribute("role", "button"); sig.tabIndex = 0; sig.title = "Back to your signal"; sig.addEventListener("click", () => SO({ top: 0, behavior: RM() ? "auto" : "smooth" })); }
+    const logo = bn.querySelector("#brandHome") || bn.querySelector("a, [role=link]"), host = logo ? logo.parentElement : bn;
+    if (sig.parentElement !== host) { if (logo && logo.nextSibling) host.insertBefore(sig, logo.nextSibling); else host.appendChild(sig); }
+    const hero = document.querySelector("main > :first-child"), past = hero ? hero.getBoundingClientRect().bottom < 60 : false;
+    sig.classList.toggle("on", past);
+    const gg = [...host.children].find(e => e !== sig && e !== logo && /^\s*GATE88\s*$/.test(e.textContent || ""));
+    if (gg) gg.classList.toggle("c111gg", past);
+    if (!past) return;
+    const n = now(), a = n.arc || "", h = isFinite(n.h) ? (+n.h).toFixed(2) : "—";
+    const t = `<span class="s-a">${a}</span>H ${h} · ${n.code || ""} <span class="s-m">· ${LABEL[page()]}</span>`; if (sig.innerHTML !== t) sig.innerHTML = t;
+    sig.setAttribute("aria-label", `Your signal: arc ${a}, H ${h}, ${n.code || ""}, in ${LABEL[page()]}. Tap to go back to the top.`);
+  }
+
+  function tick() { try { bridge(); signal(); } catch (x) { } }
+  let fr = 0; addEventListener("scroll", () => { if (!fr) fr = requestAnimationFrame(() => { fr = 0; try { onScroll(); signal(); } catch (x) { } }); }, { passive: true });
+  addEventListener("hashchange", () => setTimeout(tick, 60));
+  setInterval(tick, 1000); tick();
+  window.G88JOURNEY = { v: 1, next: () => go(true) };
 })();
 
 </script>
