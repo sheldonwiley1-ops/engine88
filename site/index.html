@@ -7107,5 +7107,150 @@ html{--st:#3dc1a2}
 })();
 
 </script>
+<script>
+/* c112 · your signal is the hub (owner, Dec 27 00:24 UTC: "Make signal page a docking station for them all? A hub even?? Pull this ALL
+   TOGETHER PLEASE").
+   Right under the hero, on every movement, your signal sits at the centre and all five movements dock around it: SHINE, VIBE, TWINKL,
+   ATLAS and TRIBE, each with its own live reading and the chord it plays in your key, joined to you by your chord line, pulsing at your
+   pulse. The movement you are in glows. Tap any dock and you flow straight into it; tap the centre to play your chord line.
+   Values are only read from the app (no new numbers): arc, H and state from G88NOW, SHINE from the readings line, your key from the
+   hero, your sky and Earth node from the GATE88 akashic table, your circle from TRIBE, chords from G88CHORD. Lines run smooth unless
+   your signal is dysregulated (owner Dec 26 21:48). The hero is untouched. Reduced motion is respected. */
+(function () {
+  "use strict";
+  if (window.G88HUB) return;
+  const X = ":not(#c112a):not(#c112b):not(#c112c):not(#c112d):not(#c112e):not(#c112f):not(#c112g):not(#c112h):not(#c112i):not(#c112j):not(#c112k):not(#c112l):not(#c112m):not(#c112n):not(#c112o):not(#c112p)";
+  const PAGES = ["shine", "vibe", "twinkl", "atlas", "tribe"], LABEL = { shine: "SHINE", vibe: "VIBE", twinkl: "TWINKL", atlas: "ATLAS", tribe: "TRIBE" };
+  const ICON = { shine: "☀\uFE0E", vibe: "♪", twinkl: "✦", atlas: "◎", tribe: "❀" };
+  const COL = { shine: "#f4a32f", vibe: "#46d2f0", twinkl: "#9b7bff", atlas: "#3dc1a2", tribe: "#ff4f9a" };
+  const ANG = { shine: -90, vibe: -18, twinkl: 54, atlas: 126, tribe: 198 };
+  const RM = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (x) { return false; } };
+  const css = document.createElement("style"); css.id = "c112css";
+  css.textContent = `
+#c112hub${X}{position:relative;margin:22px 0 8px;padding:0;color:var(--ink,#16131f);-webkit-tap-highlight-color:transparent}
+#c112hub .h-k${X}{text-align:center;font-size:10.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:color-mix(in srgb,var(--ink,#16131f) 55%,transparent)}
+#c112hub .h-s${X}{position:relative;margin:6px auto 0}
+#c112hub canvas${X}{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#c112hub .h-c${X}{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;background:var(--bg,#fff);box-shadow:0 0 0 3px var(--st,#3dc1a2) inset,0 10px 34px color-mix(in srgb,var(--st,#3dc1a2) 30%,transparent);text-align:center}
+#c112hub .h-c b${X}{font-size:40px;line-height:1;font-weight:800;letter-spacing:-.02em}
+#c112hub .h-c i${X}{font-style:normal;margin-top:4px;font-size:12px;font-weight:800;letter-spacing:.04em}
+#c112hub .h-c em${X}{font-style:normal;margin-top:3px;font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--st,#3dc1a2)}
+#c112hub .h-c small${X}{margin-top:5px;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:color-mix(in srgb,var(--ink,#16131f) 50%,transparent)}
+#c112hub .h-d${X}{position:absolute;width:108px;margin-left:-54px;display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;background:none;border:0;padding:0;color:inherit;font:inherit}
+#c112hub .h-d .d-o${X}{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-size:19px;background:var(--bg,#fff);box-shadow:0 0 0 2px var(--dc) inset,0 6px 18px color-mix(in srgb,var(--dc) 28%,transparent);color:var(--dc);transition:transform .3s}
+#c112hub .h-d .d-n${X}{margin-top:6px;font-size:12px;font-weight:800;letter-spacing:.12em}
+#c112hub .h-d .d-v${X}{margin-top:2px;font-size:11px;font-weight:600;line-height:1.3;color:color-mix(in srgb,var(--ink,#16131f) 72%,transparent)}
+#c112hub .h-d .d-ch${X}{margin-top:2px;font-size:11px;font-weight:800;color:var(--dc)}
+#c112hub .h-d.on .d-o${X}{transform:scale(1.14);background:var(--dc);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--dc) 30%,transparent),0 8px 24px color-mix(in srgb,var(--dc) 45%,transparent)}
+#c112hub .h-d.on .d-n${X}{background:linear-gradient(90deg,#9b5de5,#ef5186 55%,#f4a32f);-webkit-background-clip:text;background-clip:text;color:transparent}
+#c112hub .h-d:focus-visible .d-o${X},#c112hub .h-c:focus-visible${X}{outline:2px solid var(--st,#3dc1a2);outline-offset:4px}
+`;
+  (document.head || document.documentElement).appendChild(css);
+
+  const page = () => { const d = document.body && document.body.dataset.dest; if (PAGES.includes(d)) return d; const h = (location.hash || "").replace("#", ""); return PAGES.includes(h) ? h : "shine"; };
+  const now = () => { try { return G88NOW.get() || {}; } catch (x) { return {}; } };
+  const model = () => { try { return G88CHORD.get(); } catch (x) { return null; } };
+  const live = () => { try { return G88CHORD.live() || {}; } catch (x) { return {}; } };
+  const ak = a => { try { const D = G88AKASHIC.data(); return D && D.by ? D.by[a] : null; } catch (x) { return null; } };
+  const heroEl = () => [...(document.querySelector("main") || { children: [] }).children].find(e => e.offsetHeight > 8 && e.id !== "c112hub");
+
+  /* the one reading each movement brings to the hub, all from the app itself */
+  function reading(p, n) {
+    const a = +n.arc;
+    if (p === "shine") { let s = null; try { const m = (G88ROW.text() || "").match(/SHINE\s*([\d.]+)/); if (m) s = m[1]; } catch (x) { } if (!s) { const e = document.querySelector('[aria-label^="SHINE score"]'); const m = e && e.getAttribute("aria-label").match(/([\d.]+)/); if (m) s = m[1]; } return s ? `SHINE ${s}` : "your 22 layers"; }
+    if (p === "vibe") { const h = heroEl(); const m = h && (h.textContent || "").match(/([A-G]#?\d)\s*·\s*([\d.]+)\s*Hz/); return m ? `${m[1]} · ${(+m[2]).toFixed(0)} Hz` : "your sound"; }
+    if (p === "twinkl") { const r = ak(a); const c = r && r["71 Constellation"]; const mi = a >= 1 && a <= 88 ? 89 - a : null; return c ? `${c}${mi ? ` · mirror ${mi}` : ""}` : (mi ? `mirror arc ${mi}` : "your sky"); }
+    if (p === "atlas") { const r = ak(a); const nm = r && r.earth_node_name; return nm || "your earth"; }
+    if (p === "tribe") { let k = 0; try { k = G88TRIBE.members().length; } catch (x) { } return k ? `${k} in your circle` : "your tribe"; }
+    return "";
+  }
+
+  /* moving to a movement from its dock: the app's own page button, then its first part below the hub */
+  let hold = 0; const SO = window.scrollTo.bind(window);
+  window.scrollTo = function (a, b) { if (Date.now() < hold) { const y = a && typeof a === "object" ? a.top : b; if (y === 0 || y == null) return; } return SO.apply(window, arguments); };
+  function go(p) {
+    if (p === page()) { const nx = hub && hub.nextElementSibling; if (nx) SO({ top: nx.getBoundingClientRect().top + scrollY - 76, behavior: RM() ? "auto" : "smooth" }); return; }
+    hold = Date.now() + 1500; window.__c111t = Date.now();
+    const nb = [...document.querySelectorAll("#rfJourney button, #rfJourney a, nav.dock button, nav.dock a")].find(x => new RegExp("^\\s*" + p + "\\b", "i").test(x.textContent.trim()));
+    if (nb) nb.click(); else location.hash = "#" + p;
+    const place = () => { if (!hub || !hub.isConnected) return; const nx = hub.nextElementSibling; if (!nx) return; SO(0, Math.max(0, nx.getBoundingClientRect().top + scrollY - 76)); };
+    requestAnimationFrame(() => requestAnimationFrame(() => { mount(); place(); setTimeout(place, 120); setTimeout(place, 380); setTimeout(place, 760); }));
+  }
+
+  let hub = null, cv = null, ctx = null, W = 0, H = 0, R = 0, cx = 0, cy = 0, C = 112;
+  function build() {
+    hub = document.createElement("section"); hub.id = "c112hub"; hub.setAttribute("aria-label", "Your signal, with every movement docked around it");
+    hub.innerHTML = `<p class="h-k">your signal · every movement docks here</p><div class="h-s"><canvas aria-hidden="true"></canvas>
+      <div class="h-c" role="button" tabindex="0"><b></b><i></i><em></em><small>tap to play</small></div>
+      ${PAGES.map(p => `<button type="button" class="h-d" data-p="${p}" style="--dc:${COL[p]}"><span class="d-o" aria-hidden="true">${ICON[p]}</span><span class="d-n">${LABEL[p]}</span><span class="d-v"></span><span class="d-ch"></span></button>`).join("")}</div>`;
+    cv = hub.querySelector("canvas"); ctx = cv.getContext("2d");
+    hub.querySelectorAll(".h-d").forEach(b => b.addEventListener("click", () => go(b.dataset.p)));
+    const c = hub.querySelector(".h-c"), tg = () => { try { window.__g88gest = true; G88CHORD.toggle(); } catch (x) { } };
+    c.addEventListener("click", tg); c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tg(); } });
+  }
+  function mount() {
+    const h = heroEl(); if (!h) return;
+    if (!hub) build();
+    if (h.nextElementSibling !== hub) h.after(hub);
+    layout();
+  }
+  function layout() {
+    const s = hub.querySelector(".h-s"), w = Math.min(hub.clientWidth || 360, 520); if (!w) return;
+    R = Math.max(104, Math.min(w / 2 - 56, 150)); C = Math.round(Math.min(124, R * .86));
+    const h = Math.round(2 * R + 96);
+    if (W !== w || H !== h) {
+      W = w; H = h; s.style.width = w + "px"; s.style.height = h + "px"; cx = w / 2; cy = R + 34;
+      const dpr = Math.min(2, devicePixelRatio || 1); cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const c = hub.querySelector(".h-c"); Object.assign(c.style, { width: C + "px", height: C + "px", left: cx - C / 2 + "px", top: cy - C / 2 + "px" });
+      hub.querySelectorAll(".h-d").forEach(b => { const a = ANG[b.dataset.p] * Math.PI / 180; b.style.left = cx + Math.cos(a) * R + "px"; b.style.top = cy + Math.sin(a) * R - 22 + "px"; });
+    }
+  }
+  function paint() {
+    if (!hub || !hub.isConnected) return;
+    const n = now(), m = model(), p = page(), a = n.arc || "", hh = isFinite(n.h) ? (+n.h).toFixed(2) : "—";
+    const c = hub.querySelector(".h-c");
+    const set = (sel, v) => { const e = c.querySelector(sel); if (e.textContent !== v) e.textContent = v; };
+    set("b", String(a)); set("i", `H ${hh}`); set("em", n.code || "");
+    const pl = (() => { try { return G88CHORD.live().playing; } catch (x) { return false; } })(); set("small", pl ? "playing · tap to stop" : "tap to play");
+    c.setAttribute("aria-label", `Your signal: arc ${a}, H ${hh}, ${n.code || ""}. Tap to ${pl ? "stop" : "play"} your chord line.`);
+    hub.querySelectorAll(".h-d").forEach(b => {
+      const q = b.dataset.p, ch = m && m.C ? m.C.find(x => x.page === q) : null, v = reading(q, n), t = ch ? `${ch.name} · ${ch.roman}` : "";
+      if (b.querySelector(".d-v").textContent !== v) b.querySelector(".d-v").textContent = v;
+      if (b.querySelector(".d-ch").textContent !== t) b.querySelector(".d-ch").textContent = t;
+      b.classList.toggle("on", q === p); b.setAttribute("aria-current", q === p ? "true" : "false");
+      b.setAttribute("aria-label", `${LABEL[q]}: ${v}${ch ? `, chord ${ch.name}, the ${ch.roman} of your key` : ""}${q === p ? ", you are here" : ". Tap to go there"}`);
+    });
+  }
+  /* your chord line, from you to each movement, pulsing at your pulse */
+  let t0 = performance.now();
+  function draw(ts) {
+    requestAnimationFrame(draw);
+    if (!hub || !hub.isConnected || !ctx || !W) return;
+    const r = hub.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+    const L = live(), bpm = Math.max(40, Math.min(140, +L.bpm || 60)), dys = !!L.dys, p = page(), t = (ts - t0) / 1000, still = RM();
+    ctx.clearRect(0, 0, W, H);
+    const beat = still ? 0 : (t * bpm / 60) % 1;
+    for (const q of PAGES) {
+      const a = ANG[q] * Math.PI / 180, ex = cx + Math.cos(a) * (R - 26), ey = cy + Math.sin(a) * (R - 26), sx = cx + Math.cos(a) * (C / 2 + 4), sy = cy + Math.sin(a) * (C / 2 + 4);
+      const on = q === p, nx = -Math.sin(a), ny = Math.cos(a), len = Math.hypot(ex - sx, ey - sy), steps = 28;
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps, bow = Math.sin(u * Math.PI) * 10 * (still ? 1 : Math.sin(t * .8 + ANG[q])), rip = dys ? Math.sin(u * 22 + t * 7) * 3.5 : 0, o = bow + rip;
+        const x = sx + (ex - sx) * u + nx * o, y = sy + (ey - sy) * u + ny * o; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.strokeStyle = COL[q]; ctx.globalAlpha = on ? .95 : .42; ctx.lineWidth = on ? 3 : 2; ctx.lineCap = "round"; ctx.stroke();
+      if (!still) { const u = (beat + PAGES.indexOf(q) * .2) % 1, bow = Math.sin(u * Math.PI) * 10 * Math.sin(t * .8 + ANG[q]); const x = sx + (ex - sx) * u + nx * bow, y = sy + (ey - sy) * u + ny * bow; ctx.globalAlpha = (on ? 1 : .6) * Math.sin(u * Math.PI); ctx.beginPath(); ctx.arc(x, y, on ? 4 : 3, 0, Math.PI * 2); ctx.fillStyle = COL[q]; ctx.fill(); }
+      void len;
+    }
+    ctx.globalAlpha = still ? .25 : .18 + .22 * (1 - beat); ctx.beginPath(); ctx.arc(cx, cy, C / 2 + 8 + (still ? 0 : beat * 10), 0, Math.PI * 2);
+    ctx.strokeStyle = getComputedStyle(hub).getPropertyValue("--st").trim() || "#3dc1a2"; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  function tick() { try { mount(); paint(); } catch (x) { } }
+  addEventListener("hashchange", () => setTimeout(tick, 60)); addEventListener("resize", () => { W = 0; try { layout(); } catch (x) { } });
+  setInterval(tick, 1000); tick(); requestAnimationFrame(draw);
+  window.G88HUB = { v: 1, go };
+})();
+
+</script>
 </body>
 </html>
