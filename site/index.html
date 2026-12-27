@@ -7368,7 +7368,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
   }
   function mount() {
     const row = document.getElementById("g88Row"); if (!row || !row.parentNode || !row.offsetHeight) { if (el && el.isConnected) el.remove(); return false; }
-    if (!el) build(); if (row.nextElementSibling !== el) row.after(el); return true;
+    if (!el) build(); const ch = document.getElementById("g88Chord"), at = ch && ch.parentNode === row.parentNode && !ch.hidden ? ch : row; if (at.nextElementSibling !== el) at.after(el); return true;   /* after the chord line, which keeps its own place under the readings line */
   }
   function draw() {
     if (!mount()) return;
