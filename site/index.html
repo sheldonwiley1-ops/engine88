@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
-<head>
+<head><script>window.__c116h=location.hash;</script>
 <meta charset="utf-8"><script id="g88audio">/* g88audio · D-335 (owner 25 Dec 2026 15:15: "I cannot access audio on vibe from my phone. Make it so without delay").
    Phones (iPhone above all) keep web audio silent until a tap wakes it, and the ring/silent switch mutes it.
    1. Every AudioContext the app makes is remembered (the constructor is wrapped, behaviour unchanged).
@@ -6914,6 +6914,14 @@ html.c114 header.top{position:fixed!important;top:0;left:0;right:0}
     measure(); theme();
     m.addEventListener("scroll", () => { try { window.dispatchEvent(new Event("scroll")); } catch (x) { } }, { passive: true });
     swipe(m);
+    /* keys that scroll a page scroll the movement */
+    document.addEventListener("keydown", e => {
+      const a = document.activeElement; if (a && a !== document.body && a !== document.documentElement && !m.contains(a)) return;
+      if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; if (a && a.isContentEditable) return;
+      const h = m.clientHeight * .85, k = e.key; let d = null;
+      if (k === "PageDown" || (k === " " && !e.shiftKey)) d = h; else if (k === "PageUp" || (k === " " && e.shiftKey)) d = -h; else if (k === "ArrowDown") d = 60; else if (k === "ArrowUp") d = -60; else if (k === "Home") { m.scrollTo({ top: 0 }); e.preventDefault(); return; } else if (k === "End") { m.scrollTo({ top: m.scrollHeight }); e.preventDefault(); return; }
+      if (d == null || (a && a.tagName === "BUTTON" && k === " ")) return; e.preventDefault(); m.scrollBy({ top: d, behavior: RM() ? "auto" : "smooth" });
+    });
   }
 
   /* swipe between movements: the movement follows your finger, then the next one comes in */
@@ -7281,11 +7289,11 @@ html.c113open #c115a,html.c113open #c115b{display:none}
 `;
   (document.head || document.documentElement).appendChild(css);
   const code = () => { try { const n = G88NOW.get() || {}; return FIT[n.code] ? n.code : null; } catch (x) { return null; } };
-  const btn = p => [...document.querySelectorAll("#rfJourney button, #rfJourney a")].find(x => x.offsetParent !== null && new RegExp("^\\s*" + p + "\\b", "i").test(x.textContent.trim()));
+  const btn = p => [...document.querySelectorAll(`#rfJourney [data-j20="${p}"]`)].find(x => x.offsetParent !== null) || [...document.querySelectorAll("#rfJourney button, #rfJourney a")].find(x => x.offsetParent !== null && new RegExp("^\\s*" + p, "i").test(x.textContent.trim()));
   const go = p => { const b = btn(p) || [...document.querySelectorAll("nav.dock a")].find(x => x.dataset.d === p); if (b) b.click(); else location.hash = "#" + p; };
 
   /* opening: the movement that fits, when no page was asked for */
-  const asked = (location.hash || "").replace("#", "");
+  const asked = (window.__c116h != null ? window.__c116h : (location.hash || "")).replace("#", "");   /* the page the visitor asked for, caught in the head before the app sets its own */
   let opened = false; try { opened = sessionStorage.getItem("c116open") === "1"; } catch (x) { }
   function openFit(tries) {
     if (opened || asked) return; const c = code(); if (!c) { if (tries < 20) setTimeout(() => openFit(tries + 1), 300); return; }
