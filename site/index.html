@@ -6894,6 +6894,11 @@ html{--st:#3dc1a2}
 #c110mini .m-v i${X}{display:block;width:7px;height:7px;border-radius:50%;transition:transform .12s}
 #c110mini .m-t${X}{flex:1;min-width:0;font-size:11px;font-weight:700;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:color-mix(in srgb,var(--ink,#16131f) 62%,transparent)}
 #c110mini .m-t b${X}{color:var(--ink,#16131f);letter-spacing:.14em;font-size:10px}
+#c110mini .m-sig${X}{position:relative;flex:0 0 auto;display:grid;place-items:center;width:40px;height:40px;margin-left:-10px;border-radius:50%;background:var(--bg,#fff);box-shadow:0 0 0 2.5px var(--st,#3dc1a2) inset}
+#c110mini .m-sig b${X}{font-size:15px;font-weight:800;letter-spacing:-.02em;color:var(--ink,#16131f)}
+#c110mini .m-sig::after${X}{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--st,#3dc1a2);opacity:0;animation:c110b var(--beat,1s) ease-out infinite}
+@keyframes c110b{0%{transform:scale(.9);opacity:.7}100%{transform:scale(1.35);opacity:0}}
+@media (prefers-reduced-motion:reduce){#c110mini .m-sig::after${X}{animation:none}}
 #c110mini button${X}{all:unset;flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#9b5de5,#ef5186 55%,#f4a32f);cursor:pointer}
 #c110mini button i${X}{width:0;height:0;border-left:9px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
 #c110mini button.on i${X}{width:9px;height:9px;border:0;background:#fff;border-radius:2px;margin:0}
@@ -6921,10 +6926,11 @@ html{--st:#3dc1a2}
   let mini = null, chordSeen = true, io = null, watched = null;
   function build() {
     mini = document.createElement("div"); mini.id = "c110mini"; mini.setAttribute("role", "region"); mini.setAttribute("aria-label", "Your chord line, folded"); mini.tabIndex = 0;
-    mini.innerHTML = `<span class="m-ch"></span><span class="m-v" aria-hidden="true">${COL.map(c => `<i style="background:${c}"></i>`).join("")}</span><span class="m-t"></span><button type="button" aria-label="Play along"><i></i></button>`;
+    mini.innerHTML = `<span class="m-sig" aria-hidden="true"><b></b></span><span class="m-ch"></span><span class="m-v" aria-hidden="true">${COL.map(c => `<i style="background:${c}"></i>`).join("")}</span><span class="m-t"></span><button type="button" aria-label="Play along"><i></i></button>`;
     mini.addEventListener("click", e => {
       const b = e.target.closest("button");
       if (b) { e.stopPropagation(); try { window.__g88gest = true; G88CHORD.toggle(); } catch (x) { } setTimeout(paintMini, 80); return; }
+      if (window.G88HUB && G88HUB.open) { G88HUB.open(mini.querySelector(".m-sig")); return; }   /* your docked signal opens the hub (c113) */
       const g = document.getElementById("g88Chord"); if (g) g.scrollIntoView({ behavior: RM() ? "auto" : "smooth", block: "center" });
     });
     mini.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target === mini) { e.preventDefault(); mini.click(); } });
@@ -6938,7 +6944,7 @@ html{--st:#3dc1a2}
   function paintMini() {
     if (!document.body) return; if (!mini) build(); watch();
     const g = document.getElementById("g88Chord"), C = window.G88CHORD, m = C && C.get && C.get();
-    const show = !!(g && !g.hidden && m && m.C && !chordSeen);
+    const show = window.G88HUB ? !!(m && m.C) && !document.documentElement.classList.contains("c113open") : !!(g && !g.hidden && m && m.C && !chordSeen);   /* with the hub (c113) your signal stays docked here on every screen */
     mini.classList.toggle("on", show); mini.setAttribute("aria-hidden", show ? "false" : "true");
     if (!show) return;
     let top = innerHeight;
@@ -6947,6 +6953,7 @@ html{--st:#3dc1a2}
     const p = page(), ch = m.C.find(c => c.page === p) || m.C[0];
     let lv = {}; try { lv = C.live() || {}; } catch (x) { }
     mini.querySelector(".m-ch").textContent = ch.name;
+    try { const nw = G88NOW.get() || {}, sb = mini.querySelector(".m-sig b"), a = String(nw.arc || ""); if (sb.textContent !== a) sb.textContent = a; mini.style.setProperty("--beat", (60 / Math.max(40, Math.min(140, +lv.bpm || 60))).toFixed(2) + "s"); mini.setAttribute("aria-label", `Your signal, arc ${a}, ${nw.code || ""}, docked with your chord line. Tap to open your hub.`); } catch (x) { }
     const br = lv.breath == null ? "" : (lv.breath >= 0 ? "breathe in" : "breathe out");
     mini.querySelector(".m-t").innerHTML = `<b>${LABEL[ch.page]} · ${ch.roman}</b> · ♥ ${lv.bpm ? Math.round(lv.bpm) : "—"} bpm${br ? " · " + br : ""}`;
     const pu = RM() ? 0 : (lv.pulse || 0);
@@ -7086,7 +7093,7 @@ html{--st:#3dc1a2}
   let sig = null;
   function signal() {
     const bn = document.querySelector("header, [role=banner]"); if (!bn) return;
-    if (!sig) { sig = document.createElement("span"); sig.id = "c111sig"; sig.setAttribute("role", "button"); sig.tabIndex = 0; sig.title = "Back to your signal"; sig.addEventListener("click", () => SO({ top: 0, behavior: RM() ? "auto" : "smooth" })); }
+    if (!sig) { sig = document.createElement("span"); sig.id = "c111sig"; sig.setAttribute("role", "button"); sig.tabIndex = 0; sig.title = "Open your signal hub"; sig.addEventListener("click", () => { if (window.G88HUB && G88HUB.open) return G88HUB.open(sig); SO({ top: 0, behavior: RM() ? "auto" : "smooth" }); }); }
     const logo = bn.querySelector("#brandHome") || bn.querySelector("a, [role=link]"), host = logo ? logo.parentElement : bn;
     if (sig.parentElement !== host) { if (logo && logo.nextSibling) host.insertBefore(sig, logo.nextSibling); else host.appendChild(sig); }
     const hero = [...(document.querySelector("main") || { children: [] }).children].find(e => e.offsetHeight > 8), past = hero ? hero.getBoundingClientRect().bottom < 60 : false;
@@ -7096,7 +7103,7 @@ html{--st:#3dc1a2}
     if (!past) return;
     const n = now(), a = n.arc || "", h = isFinite(n.h) ? (+n.h).toFixed(2) : "—";
     const t = `<span class="s-a">${a}</span>H ${h} · ${n.code || ""} <span class="s-m">· ${LABEL[page()]}</span>`; if (sig.innerHTML !== t) sig.innerHTML = t;
-    sig.setAttribute("aria-label", `Your signal: arc ${a}, H ${h}, ${n.code || ""}, in ${LABEL[page()]}. Tap to go back to the top.`);
+    sig.setAttribute("aria-label", `Your signal: arc ${a}, H ${h}, ${n.code || ""}, in ${LABEL[page()]}. Tap to open your hub.`);
   }
 
   function tick() { try { bridge(); signal(); } catch (x) { } }
@@ -7108,42 +7115,53 @@ html{--st:#3dc1a2}
 
 </script>
 <script>
-/* c112 · your signal is the hub (owner, Dec 27 00:24 UTC: "Make signal page a docking station for them all? A hub even?? Pull this ALL
-   TOGETHER PLEASE").
-   Right under the hero, on every movement, your signal sits at the centre and all five movements dock around it: SHINE, VIBE, TWINKL,
-   ATLAS and TRIBE, each with its own live reading and the chord it plays in your key, joined to you by your chord line, pulsing at your
-   pulse. The movement you are in glows. Tap any dock and you flow straight into it; tap the centre to play your chord line.
-   Values are only read from the app (no new numbers): arc, H and state from G88NOW, SHINE from the readings line, your key from the
-   hero, your sky and Earth node from the GATE88 akashic table, your circle from TRIBE, chords from G88CHORD. Lines run smooth unless
-   your signal is dysregulated (owner Dec 26 21:48). The hero is untouched. Reduced motion is respected. */
+/* c113 · your signal is the hub (owner, Dec 27 00:24 UTC: "Make signal page a docking station for them all? A hub even?? Pull this ALL
+   TOGETHER PLEASE"; 00:30: "Please do better than what u just showed me").
+   Your signal is docked in the bar at the bottom of every screen (c110: arc in your state colour, pulsing at your pulse, with your chord
+   line). Tap it and the hub opens over everything: your signal at the centre, the five movements orbiting you, each alive with its own
+   picture (SHINE's 22 layers, VIBE's sound wave in your key, TWINKL's sky, ATLAS's turning Earth with your node, TRIBE's circle around
+   you), each with its reading and the chord it plays in your key, all joined to you by your chord line at your pulse. Tap a movement and
+   you go in; close and you are back where you were. The hero is left exactly as it is: the hub opens over it and never replaces it.
+   Values are only read from the app: G88NOW, the readings line, the hero's key, the GATE88 akashic table, TRIBE, the 22-layer wheel and
+   G88CHORD. Lines run smooth unless the signal is dysregulated (owner Dec 26 21:48). Reduced motion is respected. */
 (function () {
   "use strict";
   if (window.G88HUB) return;
-  const X = ":not(#c112a):not(#c112b):not(#c112c):not(#c112d):not(#c112e):not(#c112f):not(#c112g):not(#c112h):not(#c112i):not(#c112j):not(#c112k):not(#c112l):not(#c112m):not(#c112n):not(#c112o):not(#c112p)";
+  const X = ":not(#c113a):not(#c113b):not(#c113c):not(#c113d):not(#c113e):not(#c113f):not(#c113g):not(#c113h):not(#c113i):not(#c113j):not(#c113k):not(#c113l):not(#c113m):not(#c113n):not(#c113o):not(#c113p)";
   const PAGES = ["shine", "vibe", "twinkl", "atlas", "tribe"], LABEL = { shine: "SHINE", vibe: "VIBE", twinkl: "TWINKL", atlas: "ATLAS", tribe: "TRIBE" };
-  const ICON = { shine: "☀\uFE0E", vibe: "♪", twinkl: "✦", atlas: "◎", tribe: "❀" };
+  const WHAT = { shine: "your shine", vibe: "your sound", twinkl: "your sky", atlas: "your earth", tribe: "your tribe" };
   const COL = { shine: "#f4a32f", vibe: "#46d2f0", twinkl: "#9b7bff", atlas: "#3dc1a2", tribe: "#ff4f9a" };
   const ANG = { shine: -90, vibe: -18, twinkl: 54, atlas: 126, tribe: 198 };
   const RM = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (x) { return false; } };
-  const css = document.createElement("style"); css.id = "c112css";
+  const css = document.createElement("style"); css.id = "c113css";
   css.textContent = `
-#c112hub${X}{position:relative;margin:22px 0 8px;padding:0;color:var(--ink,#16131f);-webkit-tap-highlight-color:transparent}
-#c112hub .h-k${X}{text-align:center;font-size:10.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:color-mix(in srgb,var(--ink,#16131f) 55%,transparent)}
-#c112hub .h-s${X}{position:relative;margin:6px auto 0}
-#c112hub canvas${X}{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#c112hub .h-c${X}{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;background:var(--bg,#fff);box-shadow:0 0 0 3px var(--st,#3dc1a2) inset,0 10px 34px color-mix(in srgb,var(--st,#3dc1a2) 30%,transparent);text-align:center}
-#c112hub .h-c b${X}{font-size:40px;line-height:1;font-weight:800;letter-spacing:-.02em}
-#c112hub .h-c i${X}{font-style:normal;margin-top:4px;font-size:12px;font-weight:800;letter-spacing:.04em}
-#c112hub .h-c em${X}{font-style:normal;margin-top:3px;font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--st,#3dc1a2)}
-#c112hub .h-c small${X}{margin-top:5px;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:color-mix(in srgb,var(--ink,#16131f) 50%,transparent)}
-#c112hub .h-d${X}{position:absolute;width:108px;margin-left:-54px;display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;background:none;border:0;padding:0;color:inherit;font:inherit}
-#c112hub .h-d .d-o${X}{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-size:19px;background:var(--bg,#fff);box-shadow:0 0 0 2px var(--dc) inset,0 6px 18px color-mix(in srgb,var(--dc) 28%,transparent);color:var(--dc);transition:transform .3s}
-#c112hub .h-d .d-n${X}{margin-top:6px;font-size:12px;font-weight:800;letter-spacing:.12em}
-#c112hub .h-d .d-v${X}{margin-top:2px;font-size:11px;font-weight:600;line-height:1.3;color:color-mix(in srgb,var(--ink,#16131f) 72%,transparent)}
-#c112hub .h-d .d-ch${X}{margin-top:2px;font-size:11px;font-weight:800;color:var(--dc)}
-#c112hub .h-d.on .d-o${X}{transform:scale(1.14);background:var(--dc);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--dc) 30%,transparent),0 8px 24px color-mix(in srgb,var(--dc) 45%,transparent)}
-#c112hub .h-d.on .d-n${X}{background:linear-gradient(90deg,#9b5de5,#ef5186 55%,#f4a32f);-webkit-background-clip:text;background-clip:text;color:transparent}
-#c112hub .h-d:focus-visible .d-o${X},#c112hub .h-c:focus-visible${X}{outline:2px solid var(--st,#3dc1a2);outline-offset:4px}
+#c113hub${X}{position:fixed;inset:0;z-index:2147480000;display:none;flex-direction:column;align-items:center;overflow:hidden;color:var(--ink,#16131f);background:radial-gradient(120% 70% at 50% 46%,color-mix(in srgb,var(--st,#3dc1a2) 16%,var(--bg,#f4f3f7)) 0%,var(--bg,#f4f3f7) 62%);-webkit-tap-highlight-color:transparent;padding:max(14px,env(safe-area-inset-top)) 0 max(16px,env(safe-area-inset-bottom))}
+#c113hub.on${X}{display:flex}
+#c113hub .u-top${X}{width:min(560px,100%);display:flex;align-items:center;justify-content:space-between;padding:4px 18px 0;box-sizing:border-box}
+#c113hub .u-k${X}{font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;background:linear-gradient(90deg,#9b5de5,#ef5186 55%,#f4a32f);-webkit-background-clip:text;background-clip:text;color:transparent}
+#c113hub .u-x${X}{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1;color:var(--ink,#16131f);background:color-mix(in srgb,var(--ink,#16131f) 7%,transparent)}
+#c113hub .u-st${X}{position:relative;flex:1;width:100%;max-width:560px}
+#c113hub canvas.u-ln${X}{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#c113hub .u-c${X}{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:50%;cursor:pointer;background:var(--bg,#fff);box-shadow:0 0 0 4px var(--st,#3dc1a2) inset,0 18px 50px color-mix(in srgb,var(--st,#3dc1a2) 38%,transparent)}
+#c113hub .u-c .c-a${X}{font-size:11px;font-weight:800;letter-spacing:.2em;color:color-mix(in srgb,var(--ink,#16131f) 50%,transparent)}
+#c113hub .u-c b${X}{font-size:54px;line-height:1;font-weight:800;letter-spacing:-.03em;margin-top:2px}
+#c113hub .u-c .c-h${X}{margin-top:4px;font-size:13px;font-weight:800}
+#c113hub .u-c .c-s${X}{margin-top:3px;font-size:11px;font-weight:800;letter-spacing:.18em;color:var(--st,#3dc1a2)}
+#c113hub .u-c .c-k${X}{margin-top:5px;font-size:10.5px;font-weight:700;color:color-mix(in srgb,var(--ink,#16131f) 58%,transparent)}
+#c113hub .u-d${X}{all:unset;position:absolute;display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;width:124px;margin-left:-62px}
+#c113hub .u-d canvas${X}{width:78px;height:78px;border-radius:50%;background:var(--bg,#fff);box-shadow:0 0 0 2px var(--dc) inset,0 10px 26px color-mix(in srgb,var(--dc) 30%,transparent);transition:transform .35s cubic-bezier(.2,.75,.2,1)}
+#c113hub .u-d .d-n${X}{margin-top:7px;font-size:13px;font-weight:800;letter-spacing:.14em}
+#c113hub .u-d .d-w${X}{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--dc)}
+#c113hub .u-d .d-v${X}{margin-top:3px;font-size:11.5px;font-weight:600;line-height:1.3;color:color-mix(in srgb,var(--ink,#16131f) 74%,transparent)}
+#c113hub .u-d .d-ch${X}{margin-top:2px;font-size:11.5px;font-weight:800;color:var(--dc)}
+#c113hub .u-d.here canvas${X}{transform:scale(1.1);box-shadow:0 0 0 3px var(--dc) inset,0 0 0 6px color-mix(in srgb,var(--dc) 22%,transparent),0 12px 30px color-mix(in srgb,var(--dc) 45%,transparent)}
+#c113hub .u-d.here .d-n${X}{background:linear-gradient(90deg,#9b5de5,#ef5186 55%,#f4a32f);-webkit-background-clip:text;background-clip:text;color:transparent}
+#c113hub .u-d:focus-visible canvas${X},#c113hub .u-c:focus-visible${X},#c113hub .u-x:focus-visible${X}{outline:2px solid var(--st,#3dc1a2);outline-offset:4px}
+#c113hub .u-ft${X}{width:min(560px,100%);display:flex;gap:10px;justify-content:center;padding:6px 18px 0;box-sizing:border-box}
+#c113hub .u-ft button${X}{all:unset;cursor:pointer;padding:11px 18px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+#c113hub .u-pl${X}{color:#fff;background:linear-gradient(90deg,#9b5de5,#ef5186 55%,#f4a32f)}
+#c113hub .u-bk${X}{color:var(--ink,#16131f);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ink,#16131f) 22%,transparent) inset}
+html.c113open,html.c113open body{overflow:hidden!important}
 `;
   (document.head || document.documentElement).appendChild(css);
 
@@ -7152,106 +7170,127 @@ html{--st:#3dc1a2}
   const model = () => { try { return G88CHORD.get(); } catch (x) { return null; } };
   const live = () => { try { return G88CHORD.live() || {}; } catch (x) { return {}; } };
   const ak = a => { try { const D = G88AKASHIC.data(); return D && D.by ? D.by[a] : null; } catch (x) { return null; } };
-  const heroEl = () => [...(document.querySelector("main") || { children: [] }).children].find(e => e.offsetHeight > 8 && e.id !== "c112hub");
+  const hero = () => [...(document.querySelector("main") || { children: [] }).children].find(e => e.offsetHeight > 8);
+  const keyOf = () => { const h = hero(); const m = h && (h.textContent || "").match(/([A-G]#?\d)\s*·\s*([\d.]+)\s*Hz/); return m ? { n: m[1], hz: +m[2] } : null; };
+  const shineOf = () => { try { const m = (G88ROW.text() || "").match(/SHINE\s*([\d.]+)/); if (m) return m[1]; } catch (x) { } const e = document.querySelector('[aria-label^="SHINE score"]'); const m = e && e.getAttribute("aria-label").match(/([\d.]+)/); return m ? m[1] : null; };
+  const layers = () => { const o = []; document.querySelectorAll('button[aria-label*="layer"][aria-label*="of 22"]').forEach(b => { const m = b.getAttribute("aria-label").match(/layer (\d+) of 22(?:, score ([\d.]+))?/); if (m) o[+m[1] - 1] = m[2] ? +m[2] : null; }); return o.length ? o : null; };
+  const tribe = () => { try { return G88TRIBE.members(); } catch (x) { return []; } };
 
-  /* the one reading each movement brings to the hub, all from the app itself */
   function reading(p, n) {
     const a = +n.arc;
-    if (p === "shine") { let s = null; try { const m = (G88ROW.text() || "").match(/SHINE\s*([\d.]+)/); if (m) s = m[1]; } catch (x) { } if (!s) { const e = document.querySelector('[aria-label^="SHINE score"]'); const m = e && e.getAttribute("aria-label").match(/([\d.]+)/); if (m) s = m[1]; } return s ? `SHINE ${s}` : "your 22 layers"; }
-    if (p === "vibe") { const h = heroEl(); const m = h && (h.textContent || "").match(/([A-G]#?\d)\s*·\s*([\d.]+)\s*Hz/); return m ? `${m[1]} · ${(+m[2]).toFixed(0)} Hz` : "your sound"; }
-    if (p === "twinkl") { const r = ak(a); const c = r && r["71 Constellation"]; const mi = a >= 1 && a <= 88 ? 89 - a : null; return c ? `${c}${mi ? ` · mirror ${mi}` : ""}` : (mi ? `mirror arc ${mi}` : "your sky"); }
-    if (p === "atlas") { const r = ak(a); const nm = r && r.earth_node_name; return nm || "your earth"; }
-    if (p === "tribe") { let k = 0; try { k = G88TRIBE.members().length; } catch (x) { } return k ? `${k} in your circle` : "your tribe"; }
+    if (p === "shine") { const s = shineOf(); return s ? `SHINE ${s}` : "your 22 layers"; }
+    if (p === "vibe") { const k = keyOf(); return k ? `${k.n} · ${k.hz.toFixed(2)} Hz` : "your key"; }
+    if (p === "twinkl") { const r = ak(a), c = r && r["71 Constellation"], mi = a >= 1 && a <= 88 ? 89 - a : null; return c ? `${c}${mi ? ` · mirror ${mi}` : ""}` : (mi ? `mirror arc ${mi}` : "your sky"); }
+    if (p === "atlas") { const r = ak(a); return (r && r.earth_node_name) || "your node"; }
+    if (p === "tribe") { const k = tribe().length; return k ? `${k} in your circle` : "your circle"; }
     return "";
   }
 
-  /* moving to a movement from its dock: the app's own page button, then its first part below the hub */
+  /* going in: the app's own page button; the movement opens at its top, under your signal */
   let hold = 0; const SO = window.scrollTo.bind(window);
-  window.scrollTo = function (a, b) { if (Date.now() < hold) { const y = a && typeof a === "object" ? a.top : b; if (y === 0 || y == null) return; } return SO.apply(window, arguments); };
-  function go(p) {
-    if (p === page()) { const nx = hub && hub.nextElementSibling; if (nx) SO({ top: nx.getBoundingClientRect().top + scrollY - 76, behavior: RM() ? "auto" : "smooth" }); return; }
-    hold = Date.now() + 1500; window.__c111t = Date.now();
-    const nb = [...document.querySelectorAll("#rfJourney button, #rfJourney a, nav.dock button, nav.dock a")].find(x => new RegExp("^\\s*" + p + "\\b", "i").test(x.textContent.trim()));
-    if (nb) nb.click(); else location.hash = "#" + p;
-    const place = () => { if (!hub || !hub.isConnected) return; const nx = hub.nextElementSibling; if (!nx) return; SO(0, Math.max(0, nx.getBoundingClientRect().top + scrollY - 76)); };
-    requestAnimationFrame(() => requestAnimationFrame(() => { mount(); place(); setTimeout(place, 120); setTimeout(place, 380); setTimeout(place, 760); }));
+  window.scrollTo = function (a, b) { if (Date.now() < hold) { const y = a && typeof a === "object" ? a.top : b; if (y && y > 0) return; } return SO.apply(window, arguments); };
+  function enter(p) {
+    close(true);
+    if (p !== page()) { window.__c111t = Date.now(); const nb = [...document.querySelectorAll("#rfJourney button, #rfJourney a, nav.dock button, nav.dock a")].find(x => new RegExp("^\\s*" + p + "\\b", "i").test(x.textContent.trim())); if (nb) nb.click(); else location.hash = "#" + p; }
+    hold = Date.now() + 900; SO(0, 0); setTimeout(() => SO(0, 0), 120);
+    if (!RM()) { const m = document.querySelector("main"); try { m && m.animate([{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 460, easing: "cubic-bezier(.2,.75,.2,1)" }); } catch (x) { } }
   }
 
-  let hub = null, cv = null, ctx = null, W = 0, H = 0, R = 0, cx = 0, cy = 0, C = 112;
+  let el = null, cv = null, ctx = null, W = 0, H = 0, R = 0, cx = 0, cy = 0, C = 150, raf = 0, from = null, t0 = performance.now(), lastFocus = null;
   function build() {
-    hub = document.createElement("section"); hub.id = "c112hub"; hub.setAttribute("aria-label", "Your signal, with every movement docked around it");
-    hub.innerHTML = `<p class="h-k">your signal · every movement docks here</p><div class="h-s"><canvas aria-hidden="true"></canvas>
-      <div class="h-c" role="button" tabindex="0"><b></b><i></i><em></em><small>tap to play</small></div>
-      ${PAGES.map(p => `<button type="button" class="h-d" data-p="${p}" style="--dc:${COL[p]}"><span class="d-o" aria-hidden="true">${ICON[p]}</span><span class="d-n">${LABEL[p]}</span><span class="d-v"></span><span class="d-ch"></span></button>`).join("")}</div>`;
-    cv = hub.querySelector("canvas"); ctx = cv.getContext("2d");
-    hub.querySelectorAll(".h-d").forEach(b => b.addEventListener("click", () => go(b.dataset.p)));
-    const c = hub.querySelector(".h-c"), tg = () => { try { window.__g88gest = true; G88CHORD.toggle(); } catch (x) { } };
-    c.addEventListener("click", tg); c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tg(); } });
-  }
-  function mount() {
-    const h = heroEl(); if (!h) return;
-    if (!hub) build();
-    if (h.nextElementSibling !== hub) h.after(hub);
-    layout();
+    el = document.createElement("div"); el.id = "c113hub"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Your signal hub: every movement of MOONSHINE docked around you");
+    el.innerHTML = `<div class="u-top"><span class="u-k">your signal · the hub</span><button type="button" class="u-x" aria-label="Close the hub">×</button></div>
+      <div class="u-st"><canvas class="u-ln" aria-hidden="true"></canvas>
+        <div class="u-c" role="button" tabindex="0"><span class="c-a">ARC</span><b></b><span class="c-h"></span><span class="c-s"></span><span class="c-k"></span></div>
+        ${PAGES.map(p => `<button type="button" class="u-d" data-p="${p}" style="--dc:${COL[p]}"><canvas width="156" height="156" aria-hidden="true"></canvas><span class="d-n">${LABEL[p]}</span><span class="d-w">${WHAT[p]}</span><span class="d-v"></span><span class="d-ch"></span></button>`).join("")}
+      </div>
+      <div class="u-ft"><button type="button" class="u-pl">Play your chord line</button><button type="button" class="u-bk"></button></div>`;
+    document.body.appendChild(el);
+    cv = el.querySelector("canvas.u-ln"); ctx = cv.getContext("2d");
+    el.querySelector(".u-x").addEventListener("click", () => close());
+    el.querySelector(".u-bk").addEventListener("click", () => close());
+    const play = () => { try { window.__g88gest = true; G88CHORD.toggle(); } catch (x) { } setTimeout(paint, 80); };
+    el.querySelector(".u-pl").addEventListener("click", play);
+    const c = el.querySelector(".u-c"); c.addEventListener("click", play); c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); play(); } });
+    el.querySelectorAll(".u-d").forEach(b => b.addEventListener("click", () => enter(b.dataset.p)));
+    el.addEventListener("keydown", e => { if (e.key === "Escape") close(); if (e.key === "Tab") { const f = [...el.querySelectorAll("button,[tabindex='0']")]; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } } });
+    addEventListener("resize", () => { W = 0; if (el.classList.contains("on")) layout(); });
   }
   function layout() {
-    const s = hub.querySelector(".h-s"), w = Math.min(hub.clientWidth || 360, 520); if (!w) return;
-    R = Math.max(104, Math.min(w / 2 - 56, 150)); C = Math.round(Math.min(124, R * .86));
-    const h = Math.round(2 * R + 96);
-    if (W !== w || H !== h) {
-      W = w; H = h; s.style.width = w + "px"; s.style.height = h + "px"; cx = w / 2; cy = R + 34;
-      const dpr = Math.min(2, devicePixelRatio || 1); cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const c = hub.querySelector(".h-c"); Object.assign(c.style, { width: C + "px", height: C + "px", left: cx - C / 2 + "px", top: cy - C / 2 + "px" });
-      hub.querySelectorAll(".h-d").forEach(b => { const a = ANG[b.dataset.p] * Math.PI / 180; b.style.left = cx + Math.cos(a) * R + "px"; b.style.top = cy + Math.sin(a) * R - 22 + "px"; });
-    }
+    const st = el.querySelector(".u-st"), w = st.clientWidth, h = st.clientHeight; if (!w || !h) return;
+    if (W === w && H === h) return; W = w; H = h;
+    R = Math.max(112, Math.min(w / 2 - 64, (h - 150) / 2, 210)); C = Math.round(Math.max(118, Math.min(170, R * .8)));
+    cx = w / 2; cy = Math.max(R + 50, Math.min(h / 2 - 10, h - R * .81 - 112));
+    const dpr = Math.min(2, devicePixelRatio || 1); cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    Object.assign(el.querySelector(".u-c").style, { width: C + "px", height: C + "px", left: cx - C / 2 + "px", top: cy - C / 2 + "px" });
+    el.querySelectorAll(".u-d").forEach(b => { const a = ANG[b.dataset.p] * Math.PI / 180; b.style.left = cx + Math.cos(a) * R + "px"; b.style.top = cy + Math.sin(a) * R - 39 + "px"; });
   }
   function paint() {
-    if (!hub || !hub.isConnected) return;
-    const n = now(), m = model(), p = page(), a = n.arc || "", hh = isFinite(n.h) ? (+n.h).toFixed(2) : "—";
-    const c = hub.querySelector(".h-c");
-    const set = (sel, v) => { const e = c.querySelector(sel); if (e.textContent !== v) e.textContent = v; };
-    set("b", String(a)); set("i", `H ${hh}`); set("em", n.code || "");
-    const pl = (() => { try { return G88CHORD.live().playing; } catch (x) { return false; } })(); set("small", pl ? "playing · tap to stop" : "tap to play");
+    if (!el) return;
+    const n = now(), m = model(), p = page(), a = n.arc || "", hh = isFinite(n.h) ? (+n.h).toFixed(3) : "—", k = keyOf(), s = shineOf();
+    const c = el.querySelector(".u-c"), set = (q, v) => { const e = c.querySelector(q); if (e.textContent !== v) e.textContent = v; };
+    set("b", String(a)); set(".c-h", `SIGNAL H ${hh}`); set(".c-s", n.code || ""); set(".c-k", [k ? `${k.n} · ${k.hz.toFixed(2)} Hz` : "", s ? `SHINE ${s}` : ""].filter(Boolean).join(" · "));
+    const pl = !!live().playing; el.querySelector(".u-pl").textContent = pl ? "Stop your chord line" : "Play your chord line";
     c.setAttribute("aria-label", `Your signal: arc ${a}, H ${hh}, ${n.code || ""}. Tap to ${pl ? "stop" : "play"} your chord line.`);
-    hub.querySelectorAll(".h-d").forEach(b => {
+    el.querySelector(".u-bk").textContent = `Back to ${LABEL[p]}`;
+    el.querySelectorAll(".u-d").forEach(b => {
       const q = b.dataset.p, ch = m && m.C ? m.C.find(x => x.page === q) : null, v = reading(q, n), t = ch ? `${ch.name} · ${ch.roman}` : "";
-      if (b.querySelector(".d-v").textContent !== v) b.querySelector(".d-v").textContent = v;
-      if (b.querySelector(".d-ch").textContent !== t) b.querySelector(".d-ch").textContent = t;
-      b.classList.toggle("on", q === p); b.setAttribute("aria-current", q === p ? "true" : "false");
-      b.setAttribute("aria-label", `${LABEL[q]}: ${v}${ch ? `, chord ${ch.name}, the ${ch.roman} of your key` : ""}${q === p ? ", you are here" : ". Tap to go there"}`);
+      const dv = b.querySelector(".d-v"), dc = b.querySelector(".d-ch"); if (dv.textContent !== v) dv.textContent = v; if (dc.textContent !== t) dc.textContent = t;
+      b.classList.toggle("here", q === p); b.setAttribute("aria-current", q === p ? "true" : "false");
+      b.setAttribute("aria-label", `${LABEL[q]}, ${WHAT[q]}: ${v}${ch ? `, chord ${ch.name}, the ${ch.roman} of your key` : ""}${q === p ? ". You are here" : ". Tap to go in"}`);
     });
   }
-  /* your chord line, from you to each movement, pulsing at your pulse */
-  let t0 = performance.now();
-  function draw(ts) {
-    requestAnimationFrame(draw);
-    if (!hub || !hub.isConnected || !ctx || !W) return;
-    const r = hub.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
-    const L = live(), bpm = Math.max(40, Math.min(140, +L.bpm || 60)), dys = !!L.dys, p = page(), t = (ts - t0) / 1000, still = RM();
-    ctx.clearRect(0, 0, W, H);
-    const beat = still ? 0 : (t * bpm / 60) % 1;
-    for (const q of PAGES) {
-      const a = ANG[q] * Math.PI / 180, dx = cx + Math.cos(a) * R, dy = cy + Math.sin(a) * R;
-      /* the line stops at the edge of the dock (icon and its words), never running through them */
-      let k = C / 2 + 6; while (k < R) { const x = cx + Math.cos(a) * k, y = cy + Math.sin(a) * k; if (Math.abs(x - dx) < 50 && y > dy - 26 && y < dy + 74) break; k += 2; }
-      const ex = cx + Math.cos(a) * (k - 4), ey = cy + Math.sin(a) * (k - 4), sx = cx + Math.cos(a) * (C / 2 + 4), sy = cy + Math.sin(a) * (C / 2 + 4);
-      const on = q === p, nx = -Math.sin(a), ny = Math.cos(a), len = Math.hypot(ex - sx, ey - sy), steps = 28;
-      ctx.beginPath();
-      for (let i = 0; i <= steps; i++) {
-        const u = i / steps, bow = Math.sin(u * Math.PI) * 10 * (still ? 1 : Math.sin(t * .8 + ANG[q])), rip = dys ? Math.sin(u * 22 + t * 7) * 3.5 : 0, o = bow + rip;
-        const x = sx + (ex - sx) * u + nx * o, y = sy + (ey - sy) * u + ny * o; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-      }
-      ctx.strokeStyle = COL[q]; ctx.globalAlpha = on ? .95 : .42; ctx.lineWidth = on ? 3 : 2; ctx.lineCap = "round"; ctx.stroke();
-      if (!still) { const u = (beat + PAGES.indexOf(q) * .2) % 1, bow = Math.sin(u * Math.PI) * 10 * Math.sin(t * .8 + ANG[q]); const x = sx + (ex - sx) * u + nx * bow, y = sy + (ey - sy) * u + ny * bow; ctx.globalAlpha = (on ? 1 : .6) * Math.sin(u * Math.PI); ctx.beginPath(); ctx.arc(x, y, on ? 4 : 3, 0, Math.PI * 2); ctx.fillStyle = COL[q]; ctx.fill(); }
-      void len;
-    }
-    ctx.globalAlpha = still ? .25 : .18 + .22 * (1 - beat); ctx.beginPath(); ctx.arc(cx, cy, C / 2 + 8 + (still ? 0 : beat * 10), 0, Math.PI * 2);
-    ctx.strokeStyle = getComputedStyle(hub).getPropertyValue("--st").trim() || "#3dc1a2"; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;
+
+  /* the five living pictures */
+  const seed = a => { let s = (a * 9301 + 49297) % 233280; return () => (s = (s * 9301 + 49297) % 233280) / 233280; };
+  function pic(q, g, t, n, L) {
+    const S = 78, c = S / 2, col = COL[q], still = RM(), T = still ? 0 : t, a = +n.arc || 1, bpm = Math.max(40, Math.min(140, +L.bpm || 60));
+    g.clearRect(0, 0, S, S); g.save(); g.beginPath(); g.arc(c, c, c - 2, 0, Math.PI * 2); g.clip();
+    if (q === "shine") { const ly = layers() || []; for (let i = 0; i < 22; i++) { const v = ly[i] == null ? 40 : ly[i], a0 = -Math.PI / 2 + i * Math.PI * 2 / 22 + T * .05, a1 = a0 + Math.PI * 2 / 22 - .05, r = 12 + 22 * v / 100; g.beginPath(); g.moveTo(c, c); g.arc(c, c, r, a0, a1); g.closePath(); g.fillStyle = `hsl(${(i * 360 / 22 + 280) % 360} 80% 60%)`; g.globalAlpha = .85; g.fill(); } g.globalAlpha = 1; g.beginPath(); g.arc(c, c, 9, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill(); }
+    if (q === "vibe") { const k = keyOf(), cyc = k ? 2 + (k.hz % 40) / 20 : 3, amp = 12 + 6 * Math.sin(T * Math.PI * 2 * bpm / 60 / 2); for (let j = 0; j < 3; j++) { g.beginPath(); for (let x = 4; x <= S - 4; x++) { const u = (x - 4) / (S - 8), env = Math.sin(u * Math.PI), y = c + env * amp * (1 - j * .28) * Math.sin(u * Math.PI * 2 * cyc * (1 + j) - T * 3 * (1 + j * .5)); x === 4 ? g.moveTo(x, y) : g.lineTo(x, y); } g.strokeStyle = col; g.globalAlpha = 1 - j * .3; g.lineWidth = 2.4 - j * .6; g.stroke(); } g.globalAlpha = 1; }
+    if (q === "twinkl") { const r = seed(a), st = []; for (let i = 0; i < 26; i++) st.push([6 + r() * (S - 12), 6 + r() * (S - 12), r()]); g.fillStyle = "#1a1530"; g.globalAlpha = .9; g.fillRect(0, 0, S, S); g.globalAlpha = 1; g.strokeStyle = col; g.lineWidth = 1; g.globalAlpha = .7; g.beginPath(); for (let i = 0; i < 5; i++) { const [x, y] = st[i]; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); st.forEach(([x, y, z], i) => { g.globalAlpha = .45 + .55 * Math.abs(Math.sin(T * (1 + z * 2) + i)); g.beginPath(); g.arc(x, y, i < 5 ? 1.9 : 1 + z * .8, 0, Math.PI * 2); g.fillStyle = i < 5 ? "#fff" : "#cbbcff"; g.fill(); }); g.globalAlpha = 1; }
+    if (q === "atlas") { const rr = c - 8, rot = T * .35 + a * Math.PI * 2 / 88; g.strokeStyle = col; g.lineWidth = 1; g.globalAlpha = .55; g.beginPath(); g.arc(c, c, rr, 0, Math.PI * 2); g.stroke(); for (let la = -60; la <= 60; la += 30) { const yy = c - rr * Math.sin(la * Math.PI / 180), w = rr * Math.cos(la * Math.PI / 180); g.beginPath(); g.ellipse(c, yy, w, w * .18, 0, 0, Math.PI * 2); g.stroke(); } for (let lo = 0; lo < 180; lo += 30) { const k = Math.cos(lo * Math.PI / 180 + rot); g.beginPath(); g.ellipse(c, c, Math.abs(rr * k), rr, 0, 0, Math.PI * 2); g.stroke(); } g.globalAlpha = 1; const lon = rot + 1.1, vis = Math.cos(lon); if (vis > 0) { const x = c + rr * Math.sin(lon) * .95, y = c - rr * .18; g.beginPath(); g.arc(x, y, 4, 0, Math.PI * 2); g.fillStyle = "#ef5186"; g.fill(); g.beginPath(); g.arc(x, y, 4 + 4 * ((T * bpm / 60) % 1), 0, Math.PI * 2); g.strokeStyle = "#ef5186"; g.globalAlpha = 1 - ((T * bpm / 60) % 1); g.stroke(); g.globalAlpha = 1; } }
+    if (q === "tribe") { const mem = tribe(), N = Math.max(1, Math.min(14, mem.length || 11)); g.beginPath(); g.arc(c, c, 6, 0, Math.PI * 2); g.fillStyle = "#ef5186"; g.fill(); for (let i = 0; i < N; i++) { const core = i < 3, ra = core ? 16 : 28, an = i * Math.PI * 2 / N + T * (core ? .25 : .12), x = c + Math.cos(an) * ra, y = c + Math.sin(an) * ra, hv = mem[i] && isFinite(mem[i].h) ? mem[i].h : .5; g.strokeStyle = col; g.globalAlpha = core ? .5 : .25; g.lineWidth = 1; g.beginPath(); g.moveTo(c, c); g.lineTo(x, y); g.stroke(); g.globalAlpha = 1; g.beginPath(); g.arc(x, y, core ? 3.6 : 2.6, 0, Math.PI * 2); g.fillStyle = hv >= .6 ? "#f4a32f" : hv >= .3 ? "#3dc1a2" : "#4fc5ee"; g.fill(); } }
+    g.restore();
   }
-  function tick() { try { mount(); paint(); } catch (x) { } }
-  addEventListener("hashchange", () => setTimeout(tick, 60)); addEventListener("resize", () => { W = 0; try { layout(); } catch (x) { } });
-  setInterval(tick, 1000); tick(); requestAnimationFrame(draw);
-  window.G88HUB = { v: 1, go };
+  function frame(ts) {
+    raf = 0; if (!el || !el.classList.contains("on")) return; raf = requestAnimationFrame(frame);
+    layout(); const t = (ts - t0) / 1000, L = live(), n = now(), p = page(), still = RM(), dys = !!L.dys, bpm = Math.max(40, Math.min(140, +L.bpm || 60)), beat = still ? 0 : (t * bpm / 60) % 1;
+    ctx.clearRect(0, 0, W, H);
+    for (const q of PAGES) {
+      const a = ANG[q] * Math.PI / 180, dx = cx + Math.cos(a) * R, dy = cy + Math.sin(a) * R, on = q === p;
+      let k = C / 2 + 8; while (k < R) { const x = cx + Math.cos(a) * k, y = cy + Math.sin(a) * k; if (Math.abs(x - dx) < 58 && y > dy - 44 && y < dy + 96) break; k += 2; }
+      const sx = cx + Math.cos(a) * (C / 2 + 6), sy = cy + Math.sin(a) * (C / 2 + 6), ex = cx + Math.cos(a) * (k - 4), ey = cy + Math.sin(a) * (k - 4), nx = -Math.sin(a), ny = Math.cos(a);
+      for (let v = 0; v < 2; v++) {
+        ctx.beginPath();
+        for (let i = 0; i <= 30; i++) { const u = i / 30, bow = Math.sin(u * Math.PI) * (v ? -8 : 8) * (still ? 1 : Math.sin(t * .7 + ANG[q] + v)), rip = dys ? Math.sin(u * 24 + t * 7) * 3.5 : 0, o = bow + rip, x = sx + (ex - sx) * u + nx * o, y = sy + (ey - sy) * u + ny * o; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+        ctx.strokeStyle = COL[q]; ctx.globalAlpha = (on ? .9 : .38) * (v ? .55 : 1); ctx.lineWidth = on ? 2.6 : 1.8; ctx.lineCap = "round"; ctx.stroke();
+      }
+      if (!still) { const u = (beat + PAGES.indexOf(q) * .2) % 1, x = sx + (ex - sx) * u, y = sy + (ey - sy) * u; ctx.globalAlpha = (on ? 1 : .65) * Math.sin(u * Math.PI); ctx.beginPath(); ctx.arc(x, y, on ? 4.5 : 3.2, 0, Math.PI * 2); ctx.fillStyle = COL[q]; ctx.fill(); }
+    }
+    const stc = getComputedStyle(el).getPropertyValue("--st").trim() || "#3dc1a2";
+    for (let i = 0; i < 2; i++) { const ph = still ? .3 : (beat + i * .5) % 1; ctx.globalAlpha = .32 * (1 - ph); ctx.beginPath(); ctx.arc(cx, cy, C / 2 + 6 + ph * 34, 0, Math.PI * 2); ctx.strokeStyle = stc; ctx.lineWidth = 2; ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    el.querySelectorAll(".u-d canvas").forEach(k => { const g = k.getContext("2d"); g.setTransform(2, 0, 0, 2, 0, 0); pic(k.parentElement.dataset.p, g, t, n, L); });
+    if (((t * 4) | 0) !== frame.lp) { frame.lp = (t * 4) | 0; paint(); }
+  }
+  function open(src) {
+    if (!el) build(); if (el.classList.contains("on")) return;
+    lastFocus = document.activeElement; from = src || null; W = 0;
+    document.documentElement.classList.add("c113open"); el.classList.add("on"); layout(); paint();
+    if (!RM()) { let o = "50% 100%"; try { const r = src && src.getBoundingClientRect(); if (r) o = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`; } catch (x) { } try { el.animate([{ opacity: 0, transform: "scale(.6)", transformOrigin: o, filter: "blur(6px)" }, { opacity: 1, transform: "none", transformOrigin: o, filter: "none" }], { duration: 480, easing: "cubic-bezier(.2,.75,.2,1)" }); } catch (x) { } }
+    if (!raf) raf = requestAnimationFrame(frame);
+    setTimeout(() => { try { el.querySelector(".u-d.here, .u-c").focus({ preventScroll: true }); } catch (x) { } }, 60);
+  }
+  function close(quiet) {
+    if (!el || !el.classList.contains("on")) return;
+    const done = () => { el.classList.remove("on"); document.documentElement.classList.remove("c113open"); if (!quiet && lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (x) { } };
+    if (RM()) return done();
+    try { const an = el.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(1.06)" }], { duration: 260, easing: "ease-in" }); an.onfinish = done; } catch (x) { done(); }
+  }
+  /* the hub card under the hero (c112) is replaced by the hub itself */
+  setInterval(() => { const o = document.getElementById("c112hub"); if (o) o.remove(); }, 1500);
+  window.G88HUB = { v: 2, open, close, enter };
 })();
 
 </script>
