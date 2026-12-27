@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
-<head><script>window.__c116h=location.hash;try{if(!location.hash&&!/[?&]zoomout\b/.test(location.search)&&!sessionStorage.getItem("c116open")){var f=localStorage.getItem("c116fit");if(/^(shine|vibe|twinkl|atlas|tribe)$/.test(f||""))history.replaceState(null,"",location.pathname+location.search+"#"+f);}sessionStorage.setItem("c116open","1");}catch(e){}(function(){var P=window.__G88P=[],N=window.__G88PN=[];window.__p=function(i,n){P.push([i,performance.now()]);N[i]=n;};
+<head><style>html:not(.g88in) body>main{opacity:0}html.g88in body>main{opacity:1;transition:opacity .28s ease}@media (prefers-reduced-motion:reduce){html.g88in body>main{transition:none}}</style><script>setTimeout(function(){document.documentElement.classList.add('g88in')},9000);</script><script>window.__c116h=location.hash;try{if(!location.hash&&!/[?&]zoomout\b/.test(location.search)&&!sessionStorage.getItem("c116open")){var f=localStorage.getItem("c116fit");if(/^(shine|vibe|twinkl|atlas|tribe)$/.test(f||""))history.replaceState(null,"",location.pathname+location.search+"#"+f);}sessionStorage.setItem("c116open","1");}catch(e){}(function(){var P=window.__G88P=[],N=window.__G88PN=[];window.__p=function(i,n){P.push([i,performance.now()]);N[i]=n;};
 if(!/[?&]perf\b/.test(location.search))return;var lt=0,ln=0;try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){lt+=e.duration;ln++;});}).observe({type:"longtask",buffered:true});}catch(x){}
 addEventListener("load",function(){setTimeout(function(){var nv=performance.getEntriesByType("navigation")[0]||{},d=[];for(var k=1;k<P.length;k++)d.push([P[k][1]-P[k-1][1],N[P[k-1][0]]]);d.sort(function(a,b){return b[0]-a[0]});
 var el=document.createElement("pre");el.id="g88perf";el.style.cssText="position:fixed;left:6px;right:6px;top:70px;z-index:2147483647;background:#111;color:#0f0;font:11px/1.35 monospace;padding:8px;white-space:pre-wrap;max-height:70vh;overflow:auto";
@@ -7478,6 +7478,21 @@ html.c113open #c115a,html.c113open #c115b{display:none}
     requestAnimationFrame(() => { lockHeader(); pick(); });
     return true;
   }
+  /* the page appears once: it stays hidden while the app is still placing things (measured Dec 27: 14 layout moves in the first
+     7 s), then shows in one fade when nothing has moved for half a second. Never longer than 4 s after load. */
+  let last = performance.now(), loaded = document.readyState === "complete", lt = 0, shown = false;
+  const show = () => { if (shown) return; shown = true; document.documentElement.classList.add("g88in"); };
+  function settle() {
+    if (shown) return; const now = performance.now();
+    if (loaded && (now - last > 500 || now - lt > 4000)) { show(); requestAnimationFrame(() => { lockHeader(); pick(); }); return; }
+    setTimeout(settle, 100);
+  }
+  try { const r0 = new ResizeObserver(() => { last = performance.now(); }); const QUIET = "#g88Chord,#c117,#c111sig,#c119pl,canvas,svg,[aria-live],.hov-wave";
+    const m0 = new MutationObserver(ms => { for (const x of ms) { const n = x.target.nodeType === 1 ? x.target : x.target.parentElement; if (n && !n.closest(QUIET)) { last = performance.now(); return; } } });
+    const arm = () => { const m = main(); if (!m) return setTimeout(arm, 50); r0.observe(m); Array.from(m.children).forEach(c => r0.observe(c)); m0.observe(m, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "style"] }); setTimeout(() => { r0.disconnect(); m0.disconnect(); }, 15000); };
+    arm(); } catch (x) { show(); }
+  if (loaded) lt = performance.now(); else addEventListener("load", () => { loaded = true; lt = performance.now(); });
+  settle();
   if (!boot()) addEventListener("DOMContentLoaded", boot);
   window.G88STEADY = { v: 1, held: () => hold, anchor: () => A };
 })();
