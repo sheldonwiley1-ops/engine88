@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
-<head><style>html:not(.g88in) body>main>*:not(:first-child){opacity:0}html.g88in body>main>*{transition:opacity .25s ease}@media (prefers-reduced-motion:reduce){html.g88in body>main>*{transition:none}}html:not(.g88done) body>main>#g88Row{min-height:73px}html:not(.g88done) body>main>#g88Chord{min-height:446px}html:not(.g88done) body>main>#c117{min-height:125px}</style><script>setTimeout(function(){document.documentElement.classList.add('g88in')},3000);</script><script>window.__c116h=location.hash;try{if(!location.hash&&!/[?&]zoomout\b/.test(location.search)&&!sessionStorage.getItem("c116open")){var f=localStorage.getItem("c116fit");if(/^(shine|vibe|twinkl|atlas|tribe)$/.test(f||""))history.replaceState(null,"",location.pathname+location.search+"#"+f);}sessionStorage.setItem("c116open","1");}catch(e){}try{(function(){var k="c118h:"+Math.round(innerWidth/20)+":"+((location.hash||"#").slice(1)||"-"),h=JSON.parse(localStorage.getItem(k)||"null");if(!h)return;var s="";for(var i in h)if(/^[a-zA-Z0-9]+$/.test(i)&&h[i]>0&&h[i]<2000)s+="html:not(.g88done) body>main>#"+i+"{min-height:"+(h[i]|0)+"px!important}";var e=document.createElement("style");e.id="c118res";e.textContent=s;document.head.appendChild(e);})();}catch(e){}(function(){var P=window.__G88P=[],N=window.__G88PN=[];window.__p=function(i,n){P.push([i,performance.now()]);N[i]=n;};
+<head><style>html:not(.g88in) body>main>*:not(:first-child){opacity:0}html.g88in body>main>*{transition:opacity .25s ease}@media (prefers-reduced-motion:reduce){html.g88in body>main>*{transition:none}}html:not(.g88done) body>main>#g88Row:not(.c118free){min-height:73px}html:not(.g88done) body>main>#g88Chord:not(.c118free){min-height:446px}html:not(.g88done) body>main>#c117:not(.c118free){min-height:125px}</style><script>setTimeout(function(){document.documentElement.classList.add('g88in')},3000);</script><script>window.__c116h=location.hash;try{if(!location.hash&&!/[?&]zoomout\b/.test(location.search)&&!sessionStorage.getItem("c116open")){var f=localStorage.getItem("c116fit");if(/^(shine|vibe|twinkl|atlas|tribe)$/.test(f||""))history.replaceState(null,"",location.pathname+location.search+"#"+f);}sessionStorage.setItem("c116open","1");}catch(e){}try{(function(){var k="c118h:"+Math.round(innerWidth/20)+":"+((location.hash||"#").slice(1)||"-"),h=JSON.parse(localStorage.getItem(k)||"null");if(!h)return;var s="";for(var i in h)if(/^[a-zA-Z0-9]+$/.test(i)&&h[i]>0&&h[i]<2000)s+="html:not(.g88done) body>main>#"+i+":not(.c118free){min-height:"+(h[i]|0)+"px!important}";var e=document.createElement("style");e.id="c118res";e.textContent=s;document.head.appendChild(e);})();}catch(e){}(function(){var P=window.__G88P=[],N=window.__G88PN=[];window.__p=function(i,n){P.push([i,performance.now()]);N[i]=n;};
 if(!/[?&]perf\b/.test(location.search))return;var lt=0,ln=0;try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){lt+=e.duration;ln++;});}).observe({type:"longtask",buffered:true});}catch(x){}
 addEventListener("load",function(){setTimeout(function(){var nv=performance.getEntriesByType("navigation")[0]||{},d=[];for(var k=1;k<P.length;k++)d.push([P[k][1]-P[k-1][1],N[P[k-1][0]]]);d.sort(function(a,b){return b[0]-a[0]});
 var el=document.createElement("pre");el.id="g88perf";el.style.cssText="position:fixed;left:6px;right:6px;top:70px;z-index:2147483647;background:#111;color:#0f0;font:11px/1.35 monospace;padding:8px;white-space:pre-wrap;max-height:70vh;overflow:auto";
@@ -5453,7 +5453,7 @@ html body #hzNow.hzempty${X}>.hzrow,html body #hzNow.hzempty${X}>canvas{display:
   function apply() {
     for (const f of F) {
       /* Dec 27: once TRIBE is one living circle, its chips open rooms and sounds; no second fold row for them */
-      if ((f.id === "trooms" || f.id === "tsnd") && document.querySelector("#d-tribe.tc-on")) { document.body.classList.remove("flw-c-" + f.id); const r0 = document.getElementById("flwr-" + f.id); if (r0) r0.remove(); continue; }
+      if ((f.id === "trooms" || f.id === "tsnd") && (window.G88CIRCLE || document.querySelector("#d-tribe.tc-on"))) { document.body.classList.remove("flw-c-" + f.id); const r0 = document.getElementById("flwr-" + f.id); if (r0) r0.remove(); continue; }
       let els; try { els = (f.el() || []).filter(Boolean); } catch (x) { els = []; }
       const on = open.has(f.id);
       document.body.classList.toggle("flw-c-" + f.id, !on);
@@ -7691,18 +7691,33 @@ html.c113open #c115a,html.c113open #c115b{display:none}
   let last = performance.now(), loaded = document.readyState !== "loading", lt = 0, shown = false, done = false;
   const RK = () => "c118h:" + Math.round(innerWidth / 20) + ":" + ((location.hash || "#").slice(1) || "-");
   const show = () => { if (shown) return; shown = true; document.documentElement.classList.add("g88in"); requestAnimationFrame(() => { lockHeader(); pick(); }); };
+  /* a floor is lifted only once the part has grown into it, so lifting it never moves anything; its real height is kept
+     for next time. A tap lifts them all (you asked for the change). */
+  const FL = ["g88Row", "g88Chord", "c117"], nat = {};
+  let stable = 0, lastSig = "";
+  function floors() {
+    if (done) return; const m = main(); let all = true;
+    for (const id of FL) { const e = document.getElementById(id); if (!e || e.parentElement !== m) continue;
+      if (e.classList.contains("c118free")) { nat[id] = e.offsetHeight; continue; }
+      const r = e.offsetHeight; e.classList.add("c118free"); const n = e.offsetHeight; nat[id] = n;
+      if (n < r - 1) { e.classList.remove("c118free"); all = false; } }
+    const sig = JSON.stringify(nat); if (sig !== lastSig) { lastSig = sig; stable = performance.now(); }
+    if (performance.now() - stable > 3000 && Object.keys(nat).length) try { localStorage.setItem(RK(), sig); } catch (x) { }
+    if (all || performance.now() - lt > 20000) return keep();
+    setTimeout(floors, 250);
+  }
   function keep() {
-    if (done) return; done = true; const h = {};
-    ["g88Row", "g88Chord", "c117"].forEach(id => { const e = document.getElementById(id); if (e && e.parentElement === main()) { const r = e.getBoundingClientRect(); if (r.height > 0) h[id] = Math.round(r.height); } });
-    try { localStorage.setItem(RK(), JSON.stringify(h)); } catch (x) { }
+    if (done) return; done = true;
+    try { if (Object.keys(nat).length) localStorage.setItem(RK(), JSON.stringify(nat)); } catch (x) { }
     document.documentElement.classList.add("g88done");
   }
+  addEventListener("pointerdown", () => { if (shown) keep(); }, { capture: true, passive: true });
   function settle() {
     const now = performance.now();
     const m = main(), hero = m && m.firstElementChild, row = document.getElementById("g88Row"),
       read = (!hero || !/Not read yet/i.test(hero.textContent || "")) && (!row || !/not read yet/i.test(row.textContent || ""));
     if (!shown && loaded && (read || now - lt > 800)) show();
-    if (shown && !done && ((read && now - last > 1500) || now - lt > 12000)) { keep(); return; }
+    if (shown && !done) { floors(); return; }
     setTimeout(settle, 100);
   }
   let LS = false;
