@@ -6120,7 +6120,7 @@ window.G88FACES = {"1":"data:image/webp;base64,UklGRvoEAABXRUJQVlA4IO4EAABwGACdA
     x.fillStyle = `hsl(${h},72%,58%)`; x.fillRect(0, 0, W, H);
     const t = .45 * (1 - c), [tr, tg, tb] = hslRgb(h / 360, .72, .58), rad = cell * .32;
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = (j * N + i) * 4; const pr = d ? d[k] : tr, pg = d ? d[k + 1] : tg, pb = d ? d[k + 2] : tb;
-      x.fillStyle = `rgb(${Math.round(pr + (tr - pr) * t)},${Math.round(pg + (tg - pg) * t)},${Math.round(pb + (tb - pb) * t)})`; const px = i * cell + .4, py = j * cell + .4, s = cell - .8;
+      x.fillStyle = `rgb(${Math.round(pr + (tr - pr) * t)},${Math.round(pg + (tg - pg) * t)},${Math.round(pb + (tb - pb) * t)})`; const gp = Math.min(.4, cell * .08), px = i * cell + gp, py = j * cell + gp, s = cell - 2 * gp;   /* Dec 27: the gap scales with the tile, so small faces (the circle draws them at 40-52 px) show the portrait, not the background
       x.beginPath(); if (x.roundRect) x.roundRect(px, py, s, s, rad); else x.rect(px, py, s, s); x.fill(); }
     x.restore(); }
   function hslRgb(h, s, l) { const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q, f = t => { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
