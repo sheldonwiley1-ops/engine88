@@ -3912,7 +3912,10 @@ ${T} .tribe-legal{margin:40px 0 0!important;font-size:12px!important;opacity:.7}
     const hov = document.getElementById("hov"), bt = hov && hov.style.getPropertyValue("--beat"); if (bt) s.style.setProperty("--beat", bt);
     const Y = you(n), lc = label("g88TrLc", "Your circle", "Arcs that sound in harmony with yours, your core first. For now they are arcs, not people; real people join when TRIBE opens. Tap anyone."), S = stories(n),
       lr = label("g88TrLr", "Your four rooms", "Go anywhere; your place in each is kept."), R = rooms(), ls = label("g88TrLs", "Sounds", "Play a friend's sound. What you've received and shared stays here.");
-    place(head, Y); place(Y, lc); place(lc, S); place(S, lr); place(lr, R); place(R, trb); place(trb, ls); place(ls, share); if (legal) place(share, legal);
+    /* Dec 27: the living circle (c99circle) sits right under the heading, before everything else */
+    let first = head; const tcS = document.getElementById("tcStage"), tcC = document.getElementById("tcCard");
+    if (tcS && tcS.parentElement === s) { place(head, tcS); first = tcS; if (tcC && tcC.parentElement === s) { place(tcS, tcC); first = tcC; } }
+    place(first, Y); place(Y, lc); place(lc, S); place(S, lr); place(lr, R); place(R, trb); place(trb, ls); place(ls, share); if (legal) place(share, legal);
     if (!trb.classList.contains("c26-full")) trb.classList.add("c26-full");
     document.documentElement.classList.remove("c26-lock");
     spacial(trb); words(s);
@@ -6153,10 +6156,203 @@ ${T} svg image.vl-img{pointer-events:none}`;
   function frame() { let a = 0; try { a = paint(); } catch (x) { } if (a) requestAnimationFrame(frame); else busy = false; }
   function tick() { if (document.body.dataset.dest !== "tribe") return; if (!busy) { busy = true; frame(); } }
   setInterval(tick, 600); tick();
-  window.G88VEIL = { clarity, ceil, label, EARN, MULT, face: k => FACE.get(k) };
+  window.G88VEIL = { clarity, ceil, label, EARN, MULT, face: k => FACE.get(k), draw, aim, url, hue };
 })();
 </script>
-<script>__p(88,"/* c104 \u00b7 calm (owner, Dec 25 22:53 UTC: KEEP working on cl")</script><script>
+<script>__p(88,"/* c99circle \u00b7 TRIBE as one living circle (owner 27 Dec 16:0")</script><script>
+/* c99circle · TRIBE as one living circle (owner 27 Dec 16:03 "make tribe … incredibly fucking social … everything right now
+   just feels like clumpy"; 16:05 "We have got to make this a social media site … It is not unified … make it fucking so").
+   One stage instead of stacked boxes: you at the centre, your Core's 3 close, your circle's 11 around them, each placed by
+   GATE88's own rule (T3 cleanest chord). Faces wear the T10 veil. People who are live breathe; radiant people bloom.
+   Tap a face: their card opens right under the circle. Tap yourself: your Spacial, veil, Lens and real people open there.
+   Every room (Messages, Activity, RELATE88, CREATE88, DATE88, Sounds) opens in that same place, so nothing is lost and
+   nothing is a separate page. No scores, no counts, no ranking (D-156). Sample arcs stay labelled as samples. */
+(function () {
+  "use strict";
+  if (window.G88CIRCLE) return;
+  const NS = "http://www.w3.org/2000/svg", T = "html body #d-tribe.tc-on[data-tc]";
+  const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const hue = a => Math.round(((+a || 1) - 1) / 88 * 330 + 270) % 360;
+  const CONS = [7, 5, 4, 3, 8, 9, 0, 2, 10, 1, 11, 6], pc = (a, b) => ((((+b - +a) % 12) + 12) % 12);
+  const IVN = ["octave", "minor 2nd", "major 2nd", "minor 3rd", "major 3rd", "perfect 4th", "tritone", "perfect 5th", "minor 6th", "major 6th", "minor 7th", "major 7th"];
+  const WORD = { RECOVERY: "settling", STABILIZE: "settling", OPTIMIZE: "tuning", PEAK: "radiant", SOVEREIGN: "radiant" };
+  const me = () => { try { return window.G88NOW && G88NOW.get(); } catch (x) { return null; } };
+  const members = () => { try { return (window.G88TRIBE && G88TRIBE.members()) || []; } catch (x) { return []; } };
+  const coreOf = a => { try { return (window.G88TRIBE && G88TRIBE.coreOf(a)) || []; } catch (x) { return []; } };
+  const feed = () => { try { return (window.G88TRIBE && G88TRIBE.feed && G88TRIBE.feed()) || []; } catch (x) { return []; } };
+  const net = () => { try { return window.G88TRIBENET && G88TRIBENET.data ? G88TRIBENET.data() : null; } catch (x) { return null; } };
+  const V = () => window.G88VEIL;
+  const ivName = (a, b) => { try { if (window.G88TRIBEFLOW && G88TRIBEFLOW.iv) { const s = G88TRIBEFLOW.iv(a, b); if (s) return String(s); } } catch (x) { } return IVN[pc(a, b)]; };
+  const ago = ms => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 90 ? "here now" : s < 3600 ? Math.floor(s / 60) + "m ago" : Math.floor(s / 3600) + "h ago"; };
+
+  /* ── css ── */
+  const st = document.createElement("style"); st.id = "c99circlecss"; st.textContent = `
+${T}>#c26Pi,${T}>#c26E6,${T}>#g88TrLc,${T}>#g88TrStories,${T}>#g88TrLr,${T}>#g88TrRooms,${T}>.g88-tr-s,${T}>#g88TrMe,${T}>#trb,${T}>#pgTr,${T}>#g88TrLs,${T}>.lrow,${T}>#rfTS,${T}>#flwr-tsnd,${T}>#flwr-trooms,${T}>.g88-tr-k,${T}>#g88TrIntro{display:none!important}
+${T}[data-tc="me"]>#g88TrMe{display:grid!important}${T}[data-tc="room"]>#trb{display:block!important}${T}[data-tc="sounds"]>#pgTr{display:block!important}
+html body #d-tribe #tcStage{position:relative;margin:4px auto 0;max-width:460px;text-align:center}
+html body #d-tribe #tcStage svg.tc-sv{display:block;width:100%;height:auto;overflow:visible;touch-action:manipulation}
+html body #d-tribe #tcStage .tc-n{cursor:pointer;outline:none}
+html body #d-tribe #tcStage .tc-n .tc-glow{transform-box:fill-box;transform-origin:center;opacity:0}
+html body #d-tribe #tcStage .tc-n.live .tc-glow{opacity:.55;animation:tcBreath 10s ease-in-out infinite}
+html body #d-tribe #tcStage .tc-n.bloom .tc-glow{opacity:.9;animation:tcBloom 3.2s ease-in-out infinite}
+html body #d-tribe #tcStage .tc-n.sel .tc-rim{stroke-width:3.2}
+html body #d-tribe #tcStage .tc-n:focus-visible .tc-rim{stroke:#fff;stroke-width:3.2}
+html body #d-tribe #tcStage .tc-orb{animation:tcBreath 10s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+html body #d-tribe #tcStage text{font:600 10.5px/1 -apple-system,system-ui,sans-serif;fill:currentColor;opacity:.78;pointer-events:none}
+html body #d-tribe #tcStage text.tc-you{font-weight:800;letter-spacing:.18em;font-size:9.5px;opacity:.9;fill:#fff}
+html body #d-tribe #tcStage .tc-cap{margin:2px 0 0;font-size:12px;opacity:.62}
+html body #d-tribe #tcStage .tc-mo{min-height:22px;margin:8px 12px 0;font-size:13.5px;opacity:.88;transition:opacity .6s}
+html body #d-tribe #tcStage .tc-mo.out{opacity:0}
+html body #d-tribe #tcStage .tc-ways{display:flex;gap:8px;overflow-x:auto;justify-content:flex-start;padding:12px 4px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html body #d-tribe #tcStage .tc-ways::-webkit-scrollbar{display:none}
+html body #d-tribe #tcStage .tc-ways button{all:unset;flex:none;cursor:pointer;padding:9px 14px;border-radius:999px;font:600 13px/1 -apple-system,system-ui,sans-serif;border:1px solid color-mix(in srgb,currentColor 22%,transparent);background:color-mix(in srgb,currentColor 6%,transparent)}
+html body #d-tribe #tcStage .tc-ways button[aria-pressed="true"]{background:color-mix(in srgb,currentColor 16%,transparent);border-color:color-mix(in srgb,currentColor 45%,transparent)}
+html body #d-tribe #tcStage .tc-ways button:focus-visible{outline:2px solid #c552c8;outline-offset:2px}
+html body #d-tribe #tcCard{display:none;max-width:460px;margin:10px auto 0;padding:16px;border-radius:22px;background:color-mix(in srgb,currentColor 5%,transparent);border:1px solid color-mix(in srgb,currentColor 12%,transparent);text-align:left}
+html body #d-tribe[data-tc="person"] #tcCard{display:block}
+html body #d-tribe #tcCard .tc-h{display:flex;gap:14px;align-items:center}
+html body #d-tribe #tcCard canvas{width:84px;height:84px;border-radius:50%;flex:none;box-shadow:0 0 0 3px var(--tc-c,#9b5de5),0 0 26px var(--tc-c,#9b5de5)}
+html body #d-tribe #tcCard b{display:block;font-size:17px}html body #d-tribe #tcCard small{display:block;font-size:12.5px;opacity:.76;margin-top:2px}
+html body #d-tribe #tcCard .tc-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+html body #d-tribe #tcCard .tc-a button{all:unset;cursor:pointer;padding:10px 15px;border-radius:999px;font:600 13.5px/1 -apple-system,system-ui,sans-serif;border:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+html body #d-tribe #tcCard .tc-a button.p{background:var(--tc-c,#9b5de5);color:#fff;border-color:transparent}
+html body #d-tribe #tcCard .tc-a button:focus-visible{outline:2px solid #c552c8;outline-offset:2px}
+html body #d-tribe #tcCard .tc-note{font-size:12px;opacity:.62;margin:12px 0 0}
+@keyframes tcBreath{0%,100%{transform:scale(.94)}40%{transform:scale(1.06)}}
+@keyframes tcBloom{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.18);opacity:1}}
+@media (prefers-reduced-motion:reduce){html body #d-tribe #tcStage .tc-n .tc-glow,html body #d-tribe #tcStage .tc-orb{animation:none}}`;
+  document.head.appendChild(st);
+
+  /* ── build the stage once ── */
+  let moved = 0, sel = 0, selReal = "", focus = "", lastKey = "", mo = [], moI = 0, ac = null;
+  function el(n, a) { const e = document.createElementNS(NS, n); for (const k in a || {}) e.setAttribute(k, a[k]); return e; }
+  function mount() {
+    const d = document.getElementById("d-tribe"); if (!d) return null; let s = document.getElementById("tcStage");
+    if (s && s.parentElement === d) { const head = d.querySelector(":scope>.shead"), want = head ? head.nextElementSibling : d.firstElementChild;
+      if (want !== s && moved < 3) { moved++; if (head) head.after(s); else d.prepend(s); const c = document.getElementById("tcCard"); if (c) s.after(c); }   /* other scripts may sort TRIBE once at start; settle under the header, never fight */
+      return s; }
+    s = document.createElement("div"); s.id = "tcStage";
+    s.innerHTML = `<svg class="tc-sv" viewBox="0 0 360 360" role="group" aria-label="Your circle"><defs></defs><g class="tc-lines"></g><g class="tc-ring"></g><g class="tc-you"></g></svg>
+<p class="tc-cap"></p><p class="tc-mo" aria-live="polite"></p>
+<div class="tc-ways" role="toolbar" aria-label="Ways into TRIBE">
+<button type="button" data-tcw="me">You</button><button type="button" data-tcw="messages">Messages</button><button type="button" data-tcw="activity">Activity</button><button type="button" data-tcw="relate">RELATE88</button><button type="button" data-tcw="create">CREATE88</button><button type="button" data-tcw="date">DATE88</button><button type="button" data-tcw="sounds">Sounds</button></div>`;
+    const card = document.createElement("div"); card.id = "tcCard"; card.setAttribute("role", "region"); card.setAttribute("aria-label", "Their card");
+    const head = d.querySelector(":scope>.shead"); if (head) head.after(s); else d.prepend(s); s.after(card);
+    d.classList.add("tc-on"); if (!d.dataset.tc) d.dataset.tc = "none"; return s; }
+
+  /* ── who is in the circle: GATE88's sample arcs, plus real people once you're in TRIBE ── */
+  function roster() {
+    const n = me(); if (!n || !n.arc) return null; const A = +n.arc, core = coreOf(A).map(Number), M = members(), N = net(), out = [];
+    const real = N && N.joined ? N.circle.filter(p => p.arc) : [];
+    for (const m of M) { const a = +m.a, isCore = core.includes(a), rel = isCore ? "core" : "pi", c = V() ? V().clarity(m.s, m.h, rel) : 0;
+      out.push({ k: "s" + a, a, note: m.note, core: isCore, rel, c, label: V() ? V().label(rel, c) : "", live: Date.now() - (m.seen || 0) < 6e5, bloom: isFinite(+m.h) && +m.h >= .9, seen: m.seen, s: m.s, sample: true }); }
+    for (const p of real) { const isCore = p.rel === "core"; out.push({ k: "r" + p.id, id: p.id, a: +p.arc, core: isCore, rel: p.rel, c: isFinite(+p.clarity) ? +p.clarity / 100 : 0, label: p.label, live: !!p.live, bloom: !!p.bloom, bloomId: p.bloom && p.bloom.id, name: p.handle, s: p.state, chord: p.chord, sample: false }); }
+    /* inner ring: Core (math), real first; outer: the rest of the circle, by how cleanly each sounds with your arc */
+    const rank = x => CONS.indexOf(pc(A, x.a));
+    const inner = out.filter(x => x.core).sort((x, y) => (x.sample - y.sample) || rank(x) - rank(y)).slice(0, 6);
+    const outer = out.filter(x => !x.core).sort((x, y) => (x.sample - y.sample) || rank(x) - rank(y)).slice(0, 14);
+    return { A, n, inner, outer, real: real.length, N }; }
+  function place(list, R, start) { const L = list.length; return list.map((x, i) => { const t = start + i * 2 * Math.PI / Math.max(L, 1); return Object.assign(x, { x: 180 + R * Math.cos(t), y: 180 + R * Math.sin(t) }); }); }
+
+  function myFace(c) { const B = window.G88BLOOM; try { if (B && B.render && B.hasImg && B.hasImg() && c > 0) return B.render(c, 160); } catch (x) { } return ""; }
+  function faceUrl(x) { if (!x.sample && window.G88TRIBENET && G88TRIBENET.faceUrl) { const u = G88TRIBENET.faceUrl(x.id); if (u) return u; }
+    if (!V()) return ""; const f = V().aim("ring:" + (x.sample ? x.a : x.id), x.a, x.c); return V().url(x.a, x.sample ? f.shown : (x.c > 0 ? x.c : 0)); }
+
+  function paint() {
+    const s = mount(); if (!s) return; const R = roster(); if (!R) return; const svg = s.querySelector("svg"), defs = svg.querySelector("defs");
+    const inner = place(R.inner, 92, -Math.PI / 2), outer = place(R.outer, 152, -Math.PI / 2 + Math.PI / Math.max(R.outer.length, 1));
+    const all = inner.concat(outer), myC = V() ? V().ceil(R.n.code, R.n.h) : 0;
+    const key = JSON.stringify([R.A, R.n.code, Math.round(myC * 50), sel, selReal, all.map(x => [x.k, Math.round(x.c * 50), x.live, x.bloom, x.label])]);
+    if (key !== lastKey) { lastKey = key;
+      /* lines from you to your Core */
+      const L = svg.querySelector(".tc-lines"); L.textContent = "";
+      for (const x of inner) L.appendChild(el("line", { x1: 180, y1: 180, x2: x.x.toFixed(1), y2: x.y.toFixed(1), stroke: `hsl(${hue(x.a)},70%,62%)`, "stroke-opacity": .35, "stroke-width": 1.4 }));
+      L.appendChild(el("circle", { cx: 180, cy: 180, r: 152, fill: "none", stroke: "currentColor", "stroke-opacity": .08, "stroke-dasharray": "2 5" }));
+      L.appendChild(el("circle", { cx: 180, cy: 180, r: 92, fill: "none", stroke: "currentColor", "stroke-opacity": .12 }));
+      /* you */
+      const Y = svg.querySelector(".tc-you"); Y.textContent = ""; const g0 = el("g", { class: "tc-n tc-me", tabindex: 0, role: "button", "aria-label": `You, arc ${R.A}. Open your Spacial, veil and Lens` });
+      const hu = hue(R.A), yid = "tcYou"; let cp = defs.querySelector("#" + yid); if (!cp) { cp = el("clipPath", { id: yid }); cp.appendChild(el("circle", { cx: 180, cy: 180, r: 40 })); defs.appendChild(cp); }
+      g0.appendChild(el("circle", { class: "tc-orb", cx: 180, cy: 180, r: 54, fill: `hsl(${hu},80%,60%)`, "fill-opacity": .18 }));
+      const u = myFace(myC); if (u) g0.appendChild(el("image", { href: u, x: 140, y: 140, width: 80, height: 80, "clip-path": `url(#${yid})` }));
+      else { const gid = "tcYg"; if (!defs.querySelector("#" + gid)) { const rg = el("radialGradient", { id: gid, cx: ".38", cy: ".34", r: ".7" }); [["0", "#fff"], [".35", `hsl(${hu},72%,58%)`], ["1", `hsl(${hu},72%,26%)`]].forEach(([o, c]) => rg.appendChild(el("stop", { offset: o, "stop-color": c }))); defs.appendChild(rg); }
+        g0.appendChild(el("circle", { cx: 180, cy: 180, r: 40, fill: `url(#${gid})` })); }
+      g0.appendChild(el("circle", { class: "tc-rim", cx: 180, cy: 180, r: 41, fill: "none", stroke: `hsl(${hu},80%,66%)`, "stroke-width": 2.2 }));
+      const ty = el("text", { class: "tc-you", x: 180, y: 236, "text-anchor": "middle" }); ty.textContent = "YOU · " + R.A; g0.appendChild(ty); Y.appendChild(g0);
+      /* the circle */
+      const G = svg.querySelector(".tc-ring"); G.textContent = "";
+      for (const x of all) { const r = x.core ? 26 : 20, id = "tcc_" + x.k, h = hue(x.a);
+        let c = defs.querySelector("#" + id); if (!c) { c = el("clipPath", { id }); c.appendChild(el("circle", { r })); defs.appendChild(c); } c.firstChild.setAttribute("cx", x.x.toFixed(1)); c.firstChild.setAttribute("cy", x.y.toFixed(1)); c.firstChild.setAttribute("r", r);
+        const g = el("g", { class: "tc-n" + (x.live ? " live" : "") + (x.bloom ? " bloom" : "") + ((x.sample ? sel === x.a && !selReal : selReal === x.id) ? " sel" : ""), tabindex: 0, role: "button", "data-k": x.k,
+          "aria-label": `${x.name ? x.name + ", " : ""}arc ${x.a}${x.sample ? " (sample)" : ""}. ${x.label}${x.live ? ". Here now" : ""}${x.bloom ? ". Radiant" : ""}` });
+        g.appendChild(el("circle", { class: "tc-glow", cx: x.x.toFixed(1), cy: x.y.toFixed(1), r: r + 9, fill: x.bloom ? "#ffd27a" : `hsl(${h},85%,62%)`, "fill-opacity": x.bloom ? .5 : .32 }));
+        const fu = faceUrl(x); if (fu) g.appendChild(el("image", { href: fu, x: (x.x - r).toFixed(1), y: (x.y - r).toFixed(1), width: 2 * r, height: 2 * r, "clip-path": `url(#${id})`, preserveAspectRatio: "xMidYMid slice" }));
+        else g.appendChild(el("circle", { cx: x.x.toFixed(1), cy: x.y.toFixed(1), r, fill: `hsl(${h},70%,48%)` }));
+        g.appendChild(el("circle", { class: "tc-rim", cx: x.x.toFixed(1), cy: x.y.toFixed(1), r, fill: "none", stroke: x.sample ? `hsl(${h},75%,64%)` : "#fff", "stroke-width": x.sample ? 1.6 : 2.4 }));
+        const t = el("text", { x: x.x.toFixed(1), y: (x.y + r + 12).toFixed(1), "text-anchor": "middle" }); t.textContent = x.name ? String(x.name).slice(0, 10) : String(x.a); g.appendChild(t);
+        G.appendChild(g); }
+      const cap = s.querySelector(".tc-cap"), N = R.N;
+      cap.textContent = R.real ? "Your circle, real people in white" : N && N.joined ? "Your circle. Sample arcs until your people connect." : "Your circle. These are sample arcs until real people join.";
+      if (focus === "person") card(); }
+  }
+  /* ── the moment line: what just happened, one at a time ── */
+  function moments() { const out = [], N = net();
+    if (N && N.joined) for (const a of N.acts || []) if (a.text && Date.now() - a.at < 864e5) out.push(a.text);
+    for (const f of feed().slice(-8).reverse()) if (f && f.k === "shift" && f.a) out.push(`Arc ${f.a} is ${WORD[f.s] || "shifting"} · ${ago(f.ts)} · sample`);
+    return out.slice(0, 8); }
+  function rotate() { const s = document.getElementById("tcStage"); if (!s) return; const p = s.querySelector(".tc-mo"); mo = moments(); if (!mo.length) { p.textContent = ""; return; }
+    moI = (moI + 1) % mo.length; const t = mo[moI]; if (p.textContent === t) return; p.classList.add("out"); setTimeout(() => { p.textContent = t; p.classList.remove("out"); }, 500); }
+
+  /* ── their card, under the circle ── */
+  function pick() { const R = roster(); if (!R) return null; const all = R.inner.concat(R.outer); return all.find(x => selReal ? x.id === selReal : x.sample && x.a === sel) || null; }
+  function card() { const c = document.getElementById("tcCard"), x = pick(), R = roster(); if (!c || !x || !R) return; const h = hue(x.a);
+    c.style.setProperty("--tc-c", `hsl(${h},72%,52%)`);
+    const iv = x.chord ? x.chord.replace(/^an? /, "") : ivName(R.A, x.a), who = x.name ? esc(x.name) + " · Arc " + x.a : "Arc " + x.a + (x.note ? " · " + esc(x.note) : "");
+    const word = x.s && (x.core || !x.sample) && x.c > 0 ? WORD[String(x.s).toUpperCase()] : "";
+    const acts = x.sample ? `<button type="button" class="p" data-tca="hear">Hear your interval</button><button type="button" data-tca="world">See their world</button><button type="button" data-tca="close">Back to your circle</button>`
+      : `<button type="button" class="p" data-tt="start" data-id="${x.id}">Tune in</button>${x.bloomId ? `<button type="button" data-tca="echo" data-b="${x.bloomId}">Echo</button><button type="button" data-tca="hold" data-b="${x.bloomId}">Hold</button>` : ""}<button type="button" data-tca="hear">Hear your interval</button><button type="button" data-tca="close">Back to your circle</button>`;
+    const html = `<div class="tc-h"><canvas width="168" height="168" aria-hidden="true"></canvas><div><b>${who}</b><small>${esc(x.label)}</small><small>${esc(iv)} with your arc${word ? " · " + word : ""}${x.live ? " · here now" : ""}${x.bloom ? " · radiant" : ""}</small></div></div>
+<div class="tc-a">${acts}</div>${x.sample ? `<p class="tc-note">Sample arc. The face emerges when the math says you're in tune.</p>` : ""}`;
+    if (c.dataset.h !== html) { c.dataset.h = html; c.innerHTML = html; }
+    const cv = c.querySelector("canvas"), k = x.k + ":" + x.c.toFixed(2); if (cv.dataset.k !== k) { cv.dataset.k = k; const fu = !x.sample && window.G88TRIBENET && G88TRIBENET.faceUrl(x.id);
+      if (fu) { const im = new Image(); im.onload = () => { const g = cv.getContext("2d"); g.save(); g.beginPath(); g.arc(84, 84, 84, 0, 6.2832); g.clip(); g.drawImage(im, 0, 0, 168, 168); g.restore(); }; im.src = fu; }
+      else if (V()) V().draw(cv, x.a, x.sample ? V().aim("ring:" + x.a, x.a, x.c).shown : 0); } }
+
+  /* ── the interval you share, played once (GATE88 SPINE_88 pitch, D-180) ── */
+  function hear(x) { const R = roster(); if (!R || !x) return; try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = ac || new C(); if (ac.state === "suspended") ac.resume();
+    let f = 432 * Math.pow(2, (R.A - 49) / 12); while (f >= 262) f /= 2; while (f < 131) f *= 2; const f2 = f * Math.pow(2, (pc(R.A, x.a) || 12) / 12), t = ac.currentTime;
+    [[f, 0], [f2, .9]].forEach(([hz, d]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = hz; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.16, t + d + .25); g.gain.setTargetAtTime(0, t + 3.4, .5); o.connect(g); g.connect(ac.destination); o.start(t + d); o.stop(t + 6); }); } catch (e) { } }
+
+  /* ── focus: one place under the circle shows one thing ── */
+  function setFocus(f) { const d = document.getElementById("d-tribe"), s = document.getElementById("tcStage"); if (!d || !s) return; focus = f === focus && f !== "person" ? "" : f;
+    d.dataset.tc = focus === "me" || focus === "sounds" || focus === "person" ? focus : focus ? "room" : "none";
+    s.querySelectorAll("[data-tcw]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tcw === focus)));
+    if (focus !== "person") { sel = 0; selReal = ""; lastKey = ""; }
+    if (focus) setTimeout(() => { const t = focus === "person" ? document.getElementById("tcCard") : focus === "me" ? document.getElementById("g88TrMe") : focus === "sounds" ? document.getElementById("pgTr") : document.getElementById("trb"); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }
+  function room(r) { const b = document.querySelector(`#g88TrRooms [data-rm="${r}"]`) || document.getElementById("trT_" + r); if (b) b.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
+  document.addEventListener("click", e => {
+    const t = e.target; if (!t || !t.closest) return;
+    const w = t.closest("#tcStage [data-tcw]");
+    if (w) { e.preventDefault(); const k = w.dataset.tcw;
+      if (k === "messages" || k === "activity") { room("home"); setFocus(k); setTimeout(() => { const b = document.getElementById(k === "messages" ? "trMesh" : "toAct"); if (b) b.click(); }, 120); }
+      else if (k === "relate" || k === "create" || k === "date") { if (focus !== k) room(k); setFocus(k); }
+      else setFocus(k); return; }
+    const n = t.closest("#tcStage .tc-n");
+    if (n) { e.preventDefault(); if (n.classList.contains("tc-me")) { setFocus("me"); return; } const k = n.dataset.k || "";
+      if (k[0] === "s") { sel = +k.slice(1); selReal = ""; } else { selReal = k.slice(1); sel = 0; } lastKey = ""; setFocus("person"); paint(); card(); return; }
+    const a = t.closest("#tcCard [data-tca]");
+    if (a) { e.preventDefault(); const x = pick(), k = a.dataset.tca;
+      if (k === "close") setFocus("");
+      else if (k === "hear") hear(x);
+      else if (k === "world" && x) { const b = document.querySelector(`#g88TrStories button[data-a="${x.a}"]`); setFocus("relate"); if (b) b.dispatchEvent(new MouseEvent("click", { bubbles: true })); else room("relate"); }
+      else if ((k === "echo" || k === "hold") && window.G88TRIBENET && G88TRIBENET.echo) { G88TRIBENET.echo(a.dataset.b, k); a.textContent = k === "hold" ? "Holding" : "Echoed"; a.disabled = true; } } });
+  document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target && e.target.closest && e.target.closest("#tcStage .tc-n")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
+
+  function tick() { if (document.body.dataset.dest !== "tribe" && document.getElementById("tcStage")) return; try { paint(); if (focus === "person") card(); } catch (x) { } }
+  setInterval(tick, 1000); setInterval(rotate, 5200); tick(); setTimeout(rotate, 1200);
+  window.G88CIRCLE = { paint, focus: f => setFocus(f || ""), roster, state: () => ({ focus, sel, selReal }) };
+})();
+</script>
+<script>__p(89,"/* c104 \u00b7 calm (owner, Dec 25 22:53 UTC: KEEP working on cl")</script><script>
 /* c104 · calm (owner, Dec 25 22:53 UTC: "KEEP working on cleaning this app. UX/UI upgrade immediately. Take it to another level.
    You know what better is. its still WAY to busy. Every page. It does NOT feel unified. Is it to much for an APP?").
    Each page opens on one clean screen: the hero, one banner (greeting, your state, H, SHINE and the page's one play button),
@@ -6204,7 +6400,7 @@ html body[data-dest="vibe"] #g88Row .gr-go${X},html body[data-dest="tribe"] #g88
 })();
 
 </script>
-<script>__p(89,"/* c105 \u00b7 your chord line (owner, Dec 26 05:12 UTC, with a s")</script><script>
+<script>__p(90,"/* c105 \u00b7 your chord line (owner, Dec 26 05:12 UTC, with a s")</script><script>
 /* c105 · your chord line (owner, Dec 26 05:12 UTC, with a screen recording of voice lines moving through chords: "this is the
    chord consideration that pulls all pages together as one unified expression, makes it musical, comes to life on many levels
    and can act as a unique one of a kind visualization masterpiece not offered elsewhere... Make it so pretty please").
@@ -6566,7 +6762,7 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
   document.addEventListener("visibilitychange", () => { if (document.hidden && PLAY) stop(); lastClk = 0; tick(); });
 })();
 </script>
-<script>__p(90,"g88herosound")</script><script id="g88herosound">/* g88herosound · D-336 (owner 25 Dec 2026 22:33): "It adds to hero as replacing the billowing pattern when necessary.
+<script>__p(91,"g88herosound")</script><script id="g88herosound">/* g88herosound · D-336 (owner 25 Dec 2026 22:33): "It adds to hero as replacing the billowing pattern when necessary.
    Do not mess up hero. The patterns switch. Like the video I referenced, the light follows the line video animation style.
    And variations in chords / notes changes the tune, as it should as often as it should. We're illustrating that we're paying
    detailed attention to the signal whilst generating proper data to deliver good experiences."
@@ -6629,7 +6825,7 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
   function label() { const n = notes.slice(0, 4).map(nameOf); return ["LIVE SOUND", n.length ? n.join(" · ") : "LISTENING"]; }
   W.G88HEROSOUND = { rest, draw, label, on: () => m > .5, notes: () => notes.slice(), energy: () => energy };
 })();</script>
-<script>__p(91,"/* c106 \u00b7 the bridge (owner, Dec 26 20:23 UTC, with the same")</script><script>
+<script>__p(92,"/* c106 \u00b7 the bridge (owner, Dec 26 20:23 UTC, with the same")</script><script>
 /* c106 · the bridge (owner, Dec 26 20:23 UTC, with the same screen recording: "Make the entire app merge into this expression in
    our brand look and feel. It's the bridge that brings it all together. NOT just another card! Gel, flow, beautifully blend").
    Your chord line is no longer a box: it runs the full width under the banner, and the same four voices now run softly behind
@@ -6736,7 +6932,7 @@ html body #c106dk${X}{position:absolute;left:0;right:0;top:0;width:100%;height:1
 })();
 
 </script>
-<script>__p(92,"/* c107 \u00b7 one surface (owner, Dec 26 22:11 UTC: KEEP FUCKIN")</script><script>
+<script>__p(93,"/* c107 \u00b7 one surface (owner, Dec 26 22:11 UTC: KEEP FUCKIN")</script><script>
 /* c107 · one surface (owner, Dec 26 22:11 UTC: "KEEP FUCKING GOING ON THIS!!! NOT FINISHED! WHERE IS THE EXPERIENCE>>???? To much
    sepation of cards and NOT ENOUGH COHESIAN! COLLABORATION! ALL IS ONE!!!!!!!!!"; with Dec 26 20:23: "Make the entire app merge into
    this expression in our brand look and feel... NOT just another card! Gel, flow, beautifully blend.")
@@ -6797,7 +6993,7 @@ html body .me-qr${X}{background:#fff!important}`;
   window.G88ONE = { css };
 })();
 </script>
-<script>__p(93,"/* c108 \u00b7 ATLAS Here and now joins the page (owner, Dec 26")</script><script>
+<script>__p(94,"/* c108 \u00b7 ATLAS Here and now joins the page (owner, Dec 26")</script><script>
 /* c108 · ATLAS "Here and now" joins the page (owner, Dec 26 22:11 UTC: "To much sepation of cards and NOT ENOUGH COHESIAN!...
    ALL IS ONE!!!"; Dec 19: "CLEAN SEMETRY thruoaht ALL page").
    On a phone the Here-and-now readings sat in a small frosted box over the bottom of the ATLAS map, cut off after the first line
@@ -6832,7 +7028,7 @@ html body #g88Bl${X}{background:${VOICE} top/100% 1px no-repeat!important;border
 })();
 
 </script>
-<script>__p(94,"/* c109 \u00b7 ATLAS labels never sit on top of each other (owner")</script><script>
+<script>__p(95,"/* c109 \u00b7 ATLAS labels never sit on top of each other (owner")</script><script>
 /* c109 · ATLAS labels never sit on top of each other (owner, Dec 19: "CLEAN SEMETRY thruoaht ALL page"; Dec 26 23:12: "Continue
    optimizing everything that requires love"). On the ATLAS chart your node's name, your mirror node's name (it often sits close
    by, e.g. Norwegian Sea and Gulf Stream), the Schumann mode labels and street names could print over one another or run off the
@@ -6876,7 +7072,7 @@ html body #g88Bl${X}{background:${VOICE} top/100% 1px no-repeat!important;border
 })();
 
 </script>
-<script>__p(95,"/* c114 \u00b7 an app, not a website (owner, Dec 27 14:51 UTC: T")</script><script>
+<script>__p(96,"/* c114 \u00b7 an app, not a website (owner, Dec 27 14:51 UTC: T")</script><script>
 /* c114 · an app, not a website (owner, Dec 27 14:51 UTC: "The app feels like a compressed website. I actually need help here. I've asked
    several diff ways to get over this hump. It's our issue. Priority number one"; Dec 27 00:04: "it cannot feel like ... separate ... Pages").
    The shell stops being a web document:
@@ -6980,7 +7176,7 @@ html.c114 header.top .hdr-r{font-variant-numeric:tabular-nums}
 })();
 
 </script>
-<script>__p(96,"/* c110 \u00b7 one piece (owner, Dec 26 23:31 UTC: It's starting")</script><script>
+<script>__p(97,"/* c110 \u00b7 one piece (owner, Dec 26 23:31 UTC: It's starting")</script><script>
 /* c110 · one piece (owner, Dec 26 23:31 UTC: "It's starting to look pretty good yet. Adhesiveness is not quite obvious yet. How do we
    unify all these pages once and for all?"; with Dec 26 22:11 "ALL IS ONE", 20:23 "Gel, flow, beautifully blend").
    The five pages become five movements of one piece, held together by your state and your chord line:
@@ -7115,7 +7311,7 @@ html{--st:#3dc1a2}
 })();
 
 </script>
-<script>__p(97,"/* c111 \u00b7 one journey, not five pages (owner, Dec 27 00:04 U")</script><script>
+<script>__p(98,"/* c111 \u00b7 one journey, not five pages (owner, Dec 27 00:04 U")</script><script>
 /* c111 · one journey, not five pages (owner, Dec 27 00:04 UTC: "The app still feels like a website... it cannot feel like ... separate
    ... Pages ever ever ever ... it all needs to work together ... make it not a problem at all immediately").
    MOONSHINE becomes one continuous journey. You never "change page": at the end of each movement your chord line carries you on, and
@@ -7231,7 +7427,7 @@ html{--st:#3dc1a2}
 })();
 
 </script>
-<script>__p(98,"/* c115 \u00b7 the signal is the person (owner, Dec 27 14:56 UTC:")</script><script>
+<script>__p(99,"/* c115 \u00b7 the signal is the person (owner, Dec 27 14:56 UTC:")</script><script>
 /* c115 · the signal is the person (owner, Dec 27 14:56 UTC: "Signal is the human, NOT necessarily a page that has us fucking a doorknob").
    No doorway, no hub to open: the person's live state shapes the whole stage wherever they are. A soft light at the edges of the screen
    takes their state colour, beats with their heartbeat and swells with their breath; when their signal is dysregulated the beat runs
@@ -7272,7 +7468,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
 })();
 
 </script>
-<script>__p(99,"/* c116 \u00b7 the right movement when it makes sense (owner, Dec")</script><script>
+<script>__p(100,"/* c116 \u00b7 the right movement when it makes sense (owner, Dec")</script><script>
 /* c116 · the right movement when it makes sense (owner, Dec 27 14:58 UTC: "Signal can visit ALL this. WHEN IT MAKES SENSE."; 14:56:
    "Signal is the human, NOT necessarily a page that has us fucking a doorknob").
    Every movement stays reachable; the app brings forward the one that fits the person's state right now:
@@ -7333,7 +7529,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
 })();
 
 </script>
-<script>__p(100,"/* c117 \u00b7 your shift, proven in action (owner, Dec 27 15:14 ")</script><script>
+<script>__p(101,"/* c117 \u00b7 your shift, proven in action (owner, Dec 27 15:14 ")</script><script>
 /* c117 · your shift, proven in action (owner, Dec 27 15:14 UTC: "What makes this app better than the others? How are we proving that?
    Not in words, rather in action. High performance!!").
    Other apps give you a score. MOONSHINE shows you moving: right under the readings line, on every movement, a live trace of your
@@ -7417,7 +7613,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
 })();
 
 </script>
-<script>__p(101,"/* c118 G88STEADY (owner Dec 27 15:25 Mindful of glitches. ")</script><script>
+<script>__p(102,"/* c118 G88STEADY (owner Dec 27 15:25 Mindful of glitches. ")</script><script>
 /* c118 G88STEADY (owner Dec 27 15:25 "Mindful of glitches. The screen jumps around no matter the page."):
    the screen stays where you are. Whatever grows, loads or moves above you, your place holds.
    1. Own scroll anchoring for the app pane (iPhone Safari has none): the thing you're looking at stays put.
@@ -7505,7 +7701,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
 })();
 
 </script>
-<script>__p(102,"/* c119 G88ONE (owner Dec 27 16:05: It is not unified it is")</script><script>
+<script>__p(103,"/* c119 G88ONE (owner Dec 27 16:05: It is not unified it is")</script><script>
 /* c119 G88ONE (owner Dec 27 16:05: "It is not unified it is not unified. It is not unified make it fucking so."
    and his rule "nothing removed, depth one tap deeper"):
    1. One signal bar, not three: the floating mini pill folds into the signal chip in the top bar, which gains
@@ -7584,5 +7780,5 @@ html.c113open #c115a,html.c113open #c115b{display:none}
 })();
 
 </script>
-<script>__p(103,"END")</script></body>
+<script>__p(104,"END")</script></body>
 </html>
