@@ -5436,12 +5436,7 @@ html body #hzNow.hzempty${X}>.hzrow,html body #hzNow.hzempty${X}>canvas{display:
     { id: "tbloom", sel: ["#g88TrMe > #g88Bl"], ic: "❀", t: "Your veil and Bloom",
       el: () => [$("#g88TrMe > #g88Bl")],
       ln: () => `${$("#g88Bl .bl-now") ? "Radiant now · " : ""}who sees your face, how clearly, and your Radiance Log` },
-    { id: "trooms", sel: ["#d-tribe > #g88TrLr", "#d-tribe > #g88TrRooms", "#d-tribe > #trb"], ic: "⌂", t: "Your four rooms",
-      el: () => [$("#d-tribe > #g88TrLr"), $("#d-tribe > #g88TrRooms"), $("#d-tribe > #trb")],
-      ln: () => "My Spacial · RELATE88 · CREATE88 · DATE88 · go anywhere, your place in each is yours" },
-    { id: "tsnd", sel: ["#d-tribe > #g88TrLs", "#d-tribe > #pgTr"], ic: "♪", t: "Sounds",
-      el: () => [$("#d-tribe > #g88TrLs"), $("#d-tribe > #pgTr")],
-      ln: () => "play a friend's sound, or share yours" }
+    /* Dec 27: TRIBE's rooms and sounds open from the living circle's own row (c99circle), so no fold rows for them here */
   ];
   const open = new Set();
   /* Folding is held by a class on the page, not on the layer, so a layer that redraws itself (TWINKL's sky list does, every few
@@ -5452,8 +5447,6 @@ html body #hzNow.hzempty${X}>.hzrow,html body #hzNow.hzempty${X}>canvas{display:
   document.head.appendChild(fcss);
   function apply() {
     for (const f of F) {
-      /* Dec 27: once TRIBE is one living circle, its chips open rooms and sounds; no second fold row for them */
-      if ((f.id === "trooms" || f.id === "tsnd") && (window.G88CIRCLE || document.querySelector("#d-tribe.tc-on"))) { document.body.classList.remove("flw-c-" + f.id); const r0 = document.getElementById("flwr-" + f.id); if (r0) r0.remove(); continue; }
       let els; try { els = (f.el() || []).filter(Boolean); } catch (x) { els = []; }
       const on = open.has(f.id);
       document.body.classList.toggle("flw-c-" + f.id, !on);
@@ -6569,7 +6562,9 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
     /* SHINE puts "How your numbers fit" right under the banner (c98); the line follows it there instead of trading places with it */
     const nx = row.nextElementSibling, at0 = nx && nx.id === "c98Fit" ? nx : row;
     if (at0.nextElementSibling !== EL) at0.after(EL);
-    EL.hidden = row.hidden; size();   /* Dec 27: full size from the first frame, so the chord arriving moves nothing */
+    /* a hidden readings line hides the chord line only if it stays hidden (it blinks while the readings rebuild) */
+    if (row.hidden) { if (!mount.h) mount.h = performance.now(); } else mount.h = 0;
+    EL.hidden = !!mount.h && performance.now() - mount.h > 1500; size();   /* Dec 27: full size from the first frame, so the chord arriving moves nothing */
     return true;
   }
   function size() {
@@ -7582,7 +7577,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
     el.innerHTML = `<div class="s-h"><span>your shift · this visit</span><span class="s-d"></span></div><canvas aria-hidden="true"></canvas><div class="s-f"><span class="s-a"></span><span class="s-b"></span></div>`;
   }
   function mount() {
-    const row = document.getElementById("g88Row"); if (!row || !row.parentNode || !row.offsetHeight) { if (el && el.isConnected) el.remove(); return false; }
+    const row = document.getElementById("g88Row"); if (!row || !row.parentNode || !row.offsetHeight) { if (!mount.h) mount.h = performance.now(); if (el && el.isConnected && performance.now() - mount.h > 1500) el.remove(); return false; } mount.h = 0;   /* the readings line blinks while it rebuilds; only a lasting absence takes this away */
     if (!el) build(); const ch = document.getElementById("g88Chord"), at = ch && ch.parentNode === row.parentNode && !ch.hidden ? ch : row; if (at.nextElementSibling !== el) at.after(el); return true;   /* after the chord line, which keeps its own place under the readings line */
   }
   function draw() {
