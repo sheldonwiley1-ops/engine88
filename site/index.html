@@ -7427,7 +7427,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
   const st = document.createElement("style");
   st.textContent = "body>main{overflow-anchor:none!important;scroll-behavior:auto}" +
     "body>main>*{overflow-anchor:none}" +
-    "@media (max-width:760px){#oscSlot #hov .hov-st:not(:has(#g88Bio))::after{content:\"\";flex:0 0 100%;height:26px}}";
+    "@media (max-width:760px){#oscSlot #hov .hov-st:not(:has(#g88Bio))::after{content:\"\";flex:0 0 100%;height:16px}}";
   (document.head || document.documentElement).appendChild(st);
   let touch = false, lastScroll = 0, quiet = 0, qt = 0, M = null, A = null, aPos = 0, hold = 0, ro = null, mo = null, hdr = null, hMax = 0, hW = 0;
   const main = () => document.querySelector("body>main");
@@ -7456,8 +7456,9 @@ html.c113open #c115a,html.c113open #c115b{display:none}
   function watch(el) { try { ro && ro.observe(el); } catch (x) { } }
   function lockHeader() {
     hdr = hdr && hdr.isConnected ? hdr : document.querySelector("header.top"); if (!hdr) return;
-    if (innerWidth !== hW) { hW = innerWidth; hMax = 0; hdr.style.minHeight = ""; }
+    if (innerWidth !== hW) { hW = innerWidth; hMax = 0; hdr.style.minHeight = ""; hdr.querySelectorAll("[data-c118h]").forEach(c => { c.style.minHeight = ""; c.dataset.c118h = 0; }); }
     const h = hdr.offsetHeight; if (h > hMax && h < 240) { hMax = h; hdr.style.minHeight = h + "px"; }
+    hdr.querySelectorAll(".brand,.hdr-r").forEach(c => { const v = c.offsetHeight, m = +(c.dataset.c118h || 0); if (v > m && v < 200) { c.dataset.c118h = v; c.style.minHeight = v + "px"; } });
   }
   function boot() {
     M = main(); if (!M) return false;
@@ -7481,7 +7482,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
   }
   /* the page appears once: it stays hidden while the app is still placing things (measured Dec 27: 14 layout moves in the first
      7 s), then shows in one fade when nothing has moved for half a second. Never longer than 4 s after load. */
-  let last = performance.now(), loaded = document.readyState === "complete", lt = 0, shown = false;
+  let last = performance.now(), loaded = document.readyState !== "loading", lt = 0, shown = false;
   const show = () => { if (shown) return; shown = true; document.documentElement.classList.add("g88in"); };
   function settle() {
     if (shown) return; const now = performance.now();
@@ -7494,7 +7495,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
     const m0 = new MutationObserver(ms => { for (const x of ms) { const n = x.target.nodeType === 1 ? x.target : x.target.parentElement; if (n && !n.closest(QUIET)) { last = performance.now(); return; } } });
     const arm = () => { const m = main(); if (!m) return setTimeout(arm, 50); r0.observe(m); Array.from(m.children).forEach(c => r0.observe(c)); m0.observe(m, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "style"] }); setTimeout(() => { r0.disconnect(); m0.disconnect(); }, 15000); };
     arm(); } catch (x) { show(); }
-  if (loaded) lt = performance.now(); else addEventListener("load", () => { loaded = true; lt = performance.now(); });
+  if (loaded) lt = performance.now(); else addEventListener("DOMContentLoaded", () => { loaded = true; lt = performance.now(); });
   settle();
   if (!boot()) addEventListener("DOMContentLoaded", boot);
   window.G88STEADY = { v: 1, held: () => hold, anchor: () => A };
