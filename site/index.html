@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
-<head><style>html:not(.g88in) body>main>*:not(:first-child){opacity:0}html.g88in body>main>*{transition:opacity .25s ease}@media (prefers-reduced-motion:reduce){html.g88in body>main>*{transition:none}}html:not(.g88done) body>main>#g88Row:not(.c118free){min-height:73px}html:not(.g88done) body>main>#g88Chord:not(.c118free){min-height:446px}html:not(.g88done) body>main>#c117:not(.c118free){min-height:125px}</style><script>setTimeout(function(){document.documentElement.classList.add('g88in')},10000);</script><script>window.__c116h=location.hash;try{if(!location.hash&&!/[?&]zoomout\b/.test(location.search)&&!sessionStorage.getItem("c116open")){var f=localStorage.getItem("c116fit");if(/^(shine|vibe|twinkl|atlas|tribe)$/.test(f||""))history.replaceState(null,"",location.pathname+location.search+"#"+f);}sessionStorage.setItem("c116open","1");}catch(e){}try{(function(){var k="c118h:"+Math.round(innerWidth/20)+":"+((location.hash||"#").slice(1)||"-"),h=JSON.parse(localStorage.getItem(k)||"null");if(!h)return;var s="";for(var i in h)if(/^[a-zA-Z0-9]+$/.test(i)&&h[i]>0&&h[i]<2000)s+="html:not(.g88done) body>main>#"+i+":not(.c118free){min-height:"+(h[i]|0)+"px!important}";var e=document.createElement("style");e.id="c118res";e.textContent=s;document.head.appendChild(e);})();}catch(e){}(function(){var P=window.__G88P=[],N=window.__G88PN=[];window.__p=function(i,n){P.push([i,performance.now()]);N[i]=n;};
+<head><style>html:not(.g88in) body>main>*:not(:first-child){opacity:0}html.g88in body>main>*{transition:opacity .25s ease}@media (prefers-reduced-motion:reduce){html.g88in body>main>*{transition:none}}html:not(.g88done) body>main>#g88Row:not(.c118free){min-height:73px}html:not(.g88done) body>main>#g88Chord:not(.c118free){min-height:446px}html:not(.g88done) body>main>#c117:not(.c118free){min-height:125px}</style><script>setTimeout(function(){document.documentElement.classList.add('g88in')},10000);</script><script>window.__c116h=location.hash;try{if(!location.hash&&!/[?&]zoomout\b/.test(location.search)&&!sessionStorage.getItem("c116open")){var f=localStorage.getItem("c116fit");if(/^(shine|vibe|twinkl|atlas|tribe)$/.test(f||""))history.replaceState(null,"",location.pathname+location.search+"#"+f);}sessionStorage.setItem("c116open","1");}catch(e){}try{(function(){var k="c120h:"+Math.round(innerWidth/20)+":"+((location.hash||"#").slice(1)||"-"),h=JSON.parse(localStorage.getItem(k)||"null");if(!h)return;var s="";for(var i in h)if(/^[a-zA-Z0-9]+$/.test(i)&&h[i]>0&&h[i]<2000)s+="html:not(.g88done) body>main>#"+i+":not(.c118free){min-height:"+(h[i]|0)+"px!important}";var e=document.createElement("style");e.id="c118res";e.textContent=s;document.head.appendChild(e);})();}catch(e){}(function(){var P=window.__G88P=[],N=window.__G88PN=[];window.__p=function(i,n){P.push([i,performance.now()]);N[i]=n;};
 if(!/[?&]perf\b/.test(location.search))return;var lt=0,ln=0;try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){lt+=e.duration;ln++;});}).observe({type:"longtask",buffered:true});}catch(x){}
 addEventListener("load",function(){setTimeout(function(){var nv=performance.getEntriesByType("navigation")[0]||{},d=[];for(var k=1;k<P.length;k++)d.push([P[k][1]-P[k-1][1],N[P[k-1][0]]]);d.sort(function(a,b){return b[0]-a[0]});
 var el=document.createElement("pre");el.id="g88perf";el.style.cssText="position:fixed;left:6px;right:6px;top:70px;z-index:2147483647;background:#111;color:#0f0;font:11px/1.35 monospace;padding:8px;white-space:pre-wrap;max-height:70vh;overflow:auto";
@@ -2292,6 +2292,7 @@ html body main>section.dest:not(#g88z1){animation:c71in .34s cubic-bezier(.2,.7,
   function top() { const t0 = Date.now(); [60, 320, 800].forEach(ms => setTimeout(() => { if (moved < t0) scrollTo(0, 0); }, ms)); }
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#rfJourney button, #rfJourney a, nav.dock button, nav.dock a"); if (b) top(); }, true);
   function place() {
+    if (document.getElementById("c111br")) { document.querySelectorAll(".dest>.c71-next").forEach(p => p.remove()); return; }   /* Dec 27: one way onward, the bridge */
     for (const d in NEXT) {
       const s = document.getElementById("d-" + d); if (!s) continue;
       let p = s.querySelector(":scope>.c71-next");
@@ -3978,6 +3979,7 @@ ${T} .tribe-legal{margin:40px 0 0!important;font-size:12px!important;opacity:.7}
 #g88Row .gr-i b{font-weight:700;color:var(--ink,#e9eaf2)}
 #g88Row .gr-d{margin:0 7px;opacity:.55}
 #g88Row .gr-x{margin:0 10px;font-size:9px;color:#ef5186;opacity:.6}
+html body #g88Row .gr-top>.gr-src{display:none!important}
 #g88Row .gr-n{font-style:normal;opacity:.8}
 html body #g88Row[hidden]${X}{display:none!important}
 @media (max-width:520px){#g88Row${X}{padding:12px 14px}#g88Row .gr-go{margin-left:0;width:100%;justify-content:center;box-sizing:border-box}#g88Row .gr-ch{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -6368,6 +6370,8 @@ html body #d-tribe #tcStage .tc-mo{min-height:22px;margin:8px 12px 0;font-size:1
 html body #d-tribe #tcStage .tc-mo.out{opacity:0}
 html body #d-tribe #tcStage .tc-ways{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px 4px 6px}
 html body #d-tribe #tcStage .tc-ways::-webkit-scrollbar{display:none}
+html body #d-tribe #tcStage .tc-ways:not(.more) .tc-x{display:none}
+${T}[data-tc="none"]>.tribe-legal{display:none!important}
 html body #d-tribe #tcStage .tc-ways button{all:unset;flex:none;cursor:pointer;padding:9px 14px;border-radius:999px;font:600 13px/1 -apple-system,system-ui,sans-serif;border:1px solid color-mix(in srgb,currentColor 22%,transparent);background:color-mix(in srgb,currentColor 6%,transparent)}
 html body #d-tribe #tcStage .tc-ways button[aria-pressed="true"]{background:color-mix(in srgb,currentColor 16%,transparent);border-color:color-mix(in srgb,currentColor 45%,transparent)}
 html body #d-tribe #tcStage .tc-ways button:focus-visible{outline:2px solid #c552c8;outline-offset:2px}
@@ -6396,9 +6400,9 @@ html body #d-tribe #tcCard .tc-note{font-size:12px;opacity:.62;margin:12px 0 0}
       return s; }
     s = document.createElement("div"); s.id = "tcStage";
     s.innerHTML = `<svg class="tc-sv" viewBox="0 0 360 360" role="group" aria-label="Your circle"><defs></defs><g class="tc-lines"></g><g class="tc-ring"></g><g class="tc-you"></g></svg>
-<p class="tc-cap"></p><p class="tc-mo" aria-live="polite"></p>
+<p class="tc-cap"></p>
 <div class="tc-ways" role="toolbar" aria-label="Ways into TRIBE">
-<button type="button" data-tcw="me">You</button><button type="button" data-tcw="messages">Messages</button><button type="button" data-tcw="activity">Activity</button><button type="button" data-tcw="relate">RELATE88</button><button type="button" data-tcw="create">CREATE88</button><button type="button" data-tcw="date">DATE88</button><button type="button" data-tcw="sounds">Sounds</button></div>`;
+<button type="button" data-tcw="messages">Messages</button><button type="button" class="tc-more" aria-expanded="false">More</button><button type="button" class="tc-x" data-tcw="activity">Activity</button><button type="button" class="tc-x" data-tcw="relate">RELATE88</button><button type="button" class="tc-x" data-tcw="create">CREATE88</button><button type="button" class="tc-x" data-tcw="date">DATE88</button><button type="button" class="tc-x" data-tcw="sounds">Sounds</button><button type="button" class="tc-x" data-tcw="me">You</button></div>`;
     const card = document.createElement("div"); card.id = "tcCard"; card.setAttribute("role", "region"); card.setAttribute("aria-label", "Their card");
     const head = d.querySelector(":scope>.shead"); if (head) head.after(s); else d.prepend(s); s.after(card);
     d.classList.add("tc-on"); if (!d.dataset.tc) d.dataset.tc = "none"; return s; }
@@ -6459,7 +6463,7 @@ html body #d-tribe #tcCard .tc-note{font-size:12px;opacity:.62;margin:12px 0 0}
         const t = el("text", { x: x.x.toFixed(1), y: (x.y + r + 12).toFixed(1), "text-anchor": "middle" }); t.textContent = x.name ? String(x.name).slice(0, 10) : String(x.a); g.appendChild(t);
         G.appendChild(g); }
       const cap = s.querySelector(".tc-cap"), N = R.N;
-      cap.textContent = R.real ? "Your circle, real people in white" : N && N.joined ? "Your circle. Sample arcs until your people connect." : "Your circle. These are sample arcs until real people join.";
+      cap.textContent = R.real ? "Tap a face. Real people in white." : N && N.joined ? "Tap a face. Sample arcs until your people connect." : "Tap a face. Sample arcs until real people join.";
       if (focus === "person") card(); }
   }
   /* ── the moment line: what just happened, one at a time ── */
@@ -6467,7 +6471,7 @@ html body #d-tribe #tcCard .tc-note{font-size:12px;opacity:.62;margin:12px 0 0}
     if (N && N.joined) for (const a of N.acts || []) if (a.text && Date.now() - a.at < 864e5) out.push(a.text);
     for (const f of feed().slice(-8).reverse()) if (f && f.k === "shift" && f.a) out.push(`Arc ${f.a} is ${WORD[f.s] || "shifting"} · ${ago(f.ts)} · sample`);
     return out.slice(0, 8); }
-  function rotate() { const s = document.getElementById("tcStage"); if (!s) return; const p = s.querySelector(".tc-mo"); mo = moments(); if (!mo.length) { p.textContent = ""; return; }
+  function rotate() { const s = document.getElementById("tcStage"); if (!s) return; const p = s.querySelector(".tc-mo"); if (!p) return; mo = moments(); if (!mo.length) { p.textContent = ""; return; }
     moI = (moI + 1) % mo.length; const t = mo[moI]; if (p.textContent === t) return; p.classList.add("out"); setTimeout(() => { p.textContent = t; p.classList.remove("out"); }, 500); }
 
   /* ── their card, under the circle ── */
@@ -6499,6 +6503,8 @@ html body #d-tribe #tcCard .tc-note{font-size:12px;opacity:.62;margin:12px 0 0}
   function room(r) { const b = document.querySelector(`#g88TrRooms [data-rm="${r}"]`) || document.getElementById("trT_" + r); if (b) b.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
   document.addEventListener("click", e => {
     const t = e.target; if (!t || !t.closest) return;
+    const mr = t.closest("#tcStage .tc-more");
+    if (mr) { e.preventDefault(); const on = mr.getAttribute("aria-expanded") !== "true"; mr.setAttribute("aria-expanded", String(on)); mr.parentElement.classList.toggle("more", on); mr.textContent = on ? "Less" : "More"; return; }
     const w = t.closest("#tcStage [data-tcw]");
     if (w) { e.preventDefault(); const k = w.dataset.tcw;
       if (k === "messages" || k === "activity") { room("home"); setFocus(k); setTimeout(() => { const b = document.getElementById(k === "messages" ? "trMesh" : "toAct"); if (b) b.click(); }, 120); }
@@ -6516,7 +6522,7 @@ html body #d-tribe #tcCard .tc-note{font-size:12px;opacity:.62;margin:12px 0 0}
   document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target && e.target.closest && e.target.closest("#tcStage .tc-n")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
 
   function tick() { if (document.body.dataset.dest !== "tribe" && document.getElementById("tcStage")) return; try { paint(); if (focus === "person") card(); } catch (x) { } }
-  setInterval(tick, 1000); setInterval(rotate, 5200); tick(); setTimeout(rotate, 1200);
+  setInterval(tick, 1000); tick();   /* Dec 27: the moment line lives in Activity now; the circle stays still */
   window.G88CIRCLE = { paint, focus: f => setFocus(f || ""), roster, state: () => ({ focus, sel, selReal }) };
 })();
 </script>
@@ -6626,6 +6632,8 @@ html body #g88Chord .gc-btns button:focus-visible${X}{outline:2px solid #ff5fa2;
 html body #g88Chord .gc-btns i${X}{width:0;height:0;border-left:7px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
 html body #g88Chord .gc-btns button.on i${X}{width:7px;height:7px;border:0;background:currentColor;border-radius:1.5px}
 html body #g88Chord.jr .gc-pg${X},html body #g88Chord.jr .gc-btns${X}{display:none}
+html body #g88Chord .gc-notes${X},html body #g88Chord .gc-pg${X},html body #g88Chord .gc-live>span:nth-child(n+3)${X}{display:none!important}   /* owner Dec 27 18:39 "Everything is too busy... ABC/123": the chord, its lines, your pulse and breath; the rest one tap deeper */
+html body #g88Chord .gc-btns .gc-play:not(.on)${X}{display:none}html body #g88Chord .gc-btns:has(.gc-pa.on) .gc-play${X}{display:flex}
 html body main>#d-shine${X}{margin-top:4px!important;padding-top:0!important;border-top:0!important;background-image:none!important}
 html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!important}`;
   document.head.appendChild(css);
@@ -7722,6 +7730,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
 #c117 .s-d b${X}{font-weight:800}
 #c117 .s-d .up${X}{color:#1fa37f}#c117 .s-d .dn${X}{color:#d9506f}
 #c117 canvas${X}{display:block;width:100%;height:64px;margin-top:6px}
+html body main>#g88Row:not(:has(details[open]))+#c117${X}{display:none!important}
 #c117 .s-f${X}{display:flex;min-height:1.4em;justify-content:space-between;font-size:10.5px;font-weight:700;color:color-mix(in srgb,var(--ink,#16131f) 50%,transparent);margin-top:2px}
 `;
   (document.head || document.documentElement).appendChild(css);
@@ -7746,7 +7755,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
   }
   function mount() {
     const row = document.getElementById("g88Row"); if (!row || !row.parentNode || !row.offsetHeight) { if (!mount.h) mount.h = performance.now(); if (el && el.isConnected && performance.now() - mount.h > 1500) el.remove(); return false; } mount.h = 0;   /* the readings line blinks while it rebuilds; only a lasting absence takes this away */
-    if (!el) build(); const ch = document.getElementById("g88Chord"), at = ch && ch.parentNode === row.parentNode && !ch.hidden ? ch : row; if (at.nextElementSibling !== el) at.after(el); return true;   /* after the chord line, which keeps its own place under the readings line */
+    if (!el) build(); const at = row; if (at.nextElementSibling !== el) at.after(el);   /* Dec 27 18:39 "ABC/123": your shift sits under All readings, one tap deeper */ return true;   /* after the chord line, which keeps its own place under the readings line */
   }
   function draw() {
     if (!mount()) return;
@@ -7853,7 +7862,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
      time on this phone, set before first paint, so content arriving can't push anything (coordinator 17:00: visible under about
      a second, zero shifts). Once nothing has changed size for 1.5 s the sizes are kept for next time and the floors are lifted. */
   let last = performance.now(), loaded = document.readyState !== "loading", lt = 0, shown = false, done = false;
-  const RK = () => "c118h:" + Math.round(innerWidth / 20) + ":" + ((location.hash || "#").slice(1) || "-");
+  const RK = () => "c120h:" + Math.round(innerWidth / 20) + ":" + ((location.hash || "#").slice(1) || "-");
   const show = () => { if (shown) return; shown = true; document.documentElement.classList.add("g88in"); requestAnimationFrame(() => { lockHeader(); pick(); }); };
   /* a floor is lifted only once the part has grown into it, so lifting it never moves anything; its real height is kept
      for next time. A tap lifts them all (you asked for the change). */
@@ -7905,7 +7914,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
   if (!boot()) addEventListener("DOMContentLoaded", boot);
   /* cards whose content turns over by itself (SHINE's life wheel walks its 22 layers) keep the tallest size they have shown on
      this phone, so the page under them never rises and falls as the text changes; kept between visits */
-  try { const GK = "c118g:" + Math.round(innerWidth / 20), GH = JSON.parse(localStorage.getItem(GK) || "{}"), GS = new WeakSet();
+  try { const GK = "c120g:" + Math.round(innerWidth / 20), GH = JSON.parse(localStorage.getItem(GK) || "{}"), GS = new WeakSet();
     const gro = new ResizeObserver(es => { for (const e of es) { const t = e.target, h = Math.round(t.getBoundingClientRect().height); if (h > (GH[t.id] || 0) && h < 3000) { GH[t.id] = h; t.style.minHeight = h + "px"; try { localStorage.setItem(GK, JSON.stringify(GH)); } catch (x) { } } } });
     const arm = () => { for (const id of ["c90Card", "c117"]) { const e = document.getElementById(id); if (e && !GS.has(e)) { GS.add(e); if (GH[id]) e.style.minHeight = GH[id] + "px"; gro.observe(e); } } };
     arm(); setInterval(arm, 1000); } catch (x) { }
