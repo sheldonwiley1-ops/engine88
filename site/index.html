@@ -6370,7 +6370,9 @@ ${T} .tn-code{font-family:ui-monospace,monospace;font-size:11px;word-break:break
    GATE88's own rule (T3 cleanest chord). Faces wear the T10 veil. People who are live breathe; radiant people bloom.
    Tap a face: their card opens right under the circle. Tap yourself: your Spacial, veil, Lens and real people open there.
    Every room (Messages, Activity, RELATE88, CREATE88, DATE88, Sounds) opens in that same place, so nothing is lost and
-   nothing is a separate page. No scores, no counts, no ranking (D-156). Sample arcs stay labelled as samples. */
+   nothing is a separate page. No scores, no counts, no ranking (D-156). Sample arcs stay labelled as samples.
+   27 Dec 13:20 MST: samples carry a name from the TRIBE bank (c99people) and a visible Sample mark on face and card; they never
+   message, request or tune in; Channels and Direct open in the same place; hiding samples empties them from the circle. */
 (function () {
   "use strict";
   if (window.G88CIRCLE) return;
@@ -6386,6 +6388,7 @@ ${T} .tn-code{font-family:ui-monospace,monospace;font-size:11px;word-break:break
   const feed = () => { try { return (window.G88TRIBE && G88TRIBE.feed && G88TRIBE.feed()) || []; } catch (x) { return []; } };
   const net = () => { try { return window.G88TRIBENET && G88TRIBENET.data ? G88TRIBENET.data() : null; } catch (x) { return null; } };
   const V = () => window.G88VEIL;
+  const PP = () => window.G88PEOPLE, samplesOn = () => !PP() || PP().on(), who88 = a => (PP() && PP().person(a)) || null;
   const ivName = (a, b) => { try { if (window.G88TRIBEFLOW && G88TRIBEFLOW.iv) { const s = G88TRIBEFLOW.iv(a, b); if (s) return String(s); } } catch (x) { } return IVN[pc(a, b)]; };
   const ago = ms => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 90 ? "here now" : s < 3600 ? Math.floor(s / 60) + "m ago" : Math.floor(s / 3600) + "h ago"; };
 
@@ -6424,6 +6427,11 @@ html body #d-tribe #tcCard .tc-a button{all:unset;cursor:pointer;padding:10px 15
 html body #d-tribe #tcCard .tc-a button.p{background:var(--tc-c,#9b5de5);color:#fff;border-color:transparent}
 html body #d-tribe #tcCard .tc-a button:focus-visible{outline:2px solid #c552c8;outline-offset:2px}
 html body #d-tribe #tcCard .tc-note{font-size:13px;opacity:.62;margin:12px 0 0}
+html body #d-tribe #tcStage .tc-sm{font:800 6.6px/1 -apple-system,system-ui,sans-serif;letter-spacing:.08em;fill:#fff;opacity:.95}
+html body #d-tribe #tcCard .tc-pill{display:inline-block;font:700 10px/1 -apple-system,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;padding:3px 7px;border-radius:6px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);opacity:.8;margin:0 0 4px}
+html body #d-tribe #tcCard .tc-line{font-size:14.5px;margin:12px 0 0;line-height:1.4}
+html body #d-tribe #tcCard .tc-lanes{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+html body #d-tribe #tcCard .tc-lanes span{font:600 11.5px/1 -apple-system,system-ui,sans-serif;padding:5px 9px;border-radius:999px;background:color-mix(in srgb,var(--tc-c,#9b5de5) 16%,transparent)}
 @keyframes tcBreath{0%,100%{transform:scale(.94)}40%{transform:scale(1.06)}}
 @keyframes tcBloom{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.18);opacity:1}}
 @media (prefers-reduced-motion:reduce){html body #d-tribe #tcStage .tc-n .tc-glow,html body #d-tribe #tcStage .tc-orb{animation:none}}`;
@@ -6441,7 +6449,7 @@ html body #d-tribe #tcCard .tc-note{font-size:13px;opacity:.62;margin:12px 0 0}
     s.innerHTML = `<svg class="tc-sv" viewBox="0 0 360 360" role="group" aria-label="Your circle"><defs></defs><g class="tc-lines"></g><g class="tc-ring"></g><g class="tc-you"></g></svg>
 <p class="tc-cap"></p>
 <div class="tc-ways" role="toolbar" aria-label="Ways into TRIBE">
-<button type="button" data-tcw="messages">Messages</button><button type="button" class="tc-more" aria-expanded="false">More</button><button type="button" class="tc-x" data-tcw="activity">Activity</button><button type="button" class="tc-x" data-tcw="relate">RELATE88</button><button type="button" class="tc-x" data-tcw="create">CREATE88</button><button type="button" class="tc-x" data-tcw="date">DATE88</button><button type="button" class="tc-x" data-tcw="sounds">Sounds</button><button type="button" class="tc-x" data-tcw="me">You</button></div>`;
+<button type="button" data-tcw="messages">Messages</button><button type="button" class="tc-more" aria-expanded="false">More</button><button type="button" class="tc-x" data-tcw="channels">Channels</button><button type="button" class="tc-x" data-tcw="activity">Activity</button><button type="button" class="tc-x" data-tcw="relate">RELATE88</button><button type="button" class="tc-x" data-tcw="create">CREATE88</button><button type="button" class="tc-x" data-tcw="date">DATE88</button><button type="button" class="tc-x" data-tcw="sounds">Sounds</button><button type="button" class="tc-x" data-tcw="me">You</button></div>`;
     const card = document.createElement("div"); card.id = "tcCard"; card.setAttribute("role", "region"); card.setAttribute("aria-label", "Their card");
     const head = d.querySelector(":scope>.shead"); if (head) head.after(s); else d.prepend(s); s.after(card);
     d.classList.add("tc-on"); if (!d.dataset.tc) d.dataset.tc = "none"; return s; }
@@ -6450,8 +6458,8 @@ html body #d-tribe #tcCard .tc-note{font-size:13px;opacity:.62;margin:12px 0 0}
   function roster() {
     const n = me(); if (!n || !n.arc) return null; const A = +n.arc, core = coreOf(A).map(Number), M = members(), N = net(), out = [];
     const real = N && N.joined ? N.circle.filter(p => p.arc) : [];
-    for (const m of M) { const a = +m.a, isCore = core.includes(a), rel = isCore ? "core" : "pi", c = V() ? V().clarity(m.s, m.h, rel) : 0;
-      out.push({ k: "s" + a, a, note: m.note, core: isCore, rel, c, label: V() ? V().label(rel, c) : "", live: Date.now() - (m.seen || 0) < 6e5, bloom: isFinite(+m.h) && +m.h >= .9, seen: m.seen, s: m.s, sample: true }); }
+    for (const m of samplesOn() ? M : []) { const a = +m.a, isCore = core.includes(a), rel = isCore ? "core" : "pi", c = V() ? V().clarity(m.s, m.h, rel) : 0;
+      out.push({ k: "s" + a, a, note: m.note, core: isCore, rel, c, label: V() ? V().label(rel, c) : "", live: Date.now() - (m.seen || 0) < 6e5, bloom: isFinite(+m.h) && +m.h >= .9, seen: m.seen, s: m.s, sample: true, p: who88(a) }); }
     for (const p of real) { const isCore = p.rel === "core"; out.push({ k: "r" + p.id, id: p.id, a: +p.arc, core: isCore, rel: p.rel, c: isFinite(+p.clarity) ? +p.clarity / 100 : 0, label: p.label, live: !!p.live, bloom: !!p.bloom, bloomId: p.bloom && p.bloom.id, name: p.handle, s: p.state, chord: p.chord, sample: false }); }
     /* inner ring: Core (math), real first; outer: the rest of the circle, by how cleanly each sounds with your arc */
     const rank = x => CONS.indexOf(pc(A, x.a));
@@ -6473,7 +6481,7 @@ html body #d-tribe #tcCard .tc-note{font-size:13px;opacity:.62;margin:12px 0 0}
     const s = mount(); if (!s) return; const R = roster(); if (!R) return; const svg = s.querySelector("svg"), defs = svg.querySelector("defs");
     const inner = place(R.inner, 92, -Math.PI / 2), outer = place(R.outer, 152, -Math.PI / 2 + Math.PI / Math.max(R.outer.length, 1));
     const all = inner.concat(outer), myC = V() ? V().ceil(R.n.code, R.n.h) : 0;
-    const key = JSON.stringify([V() && V().fv ? V().fv() : 0, R.A, R.n.code, Math.round(myC * 50), sel, selReal, all.map(x => [x.k, Math.round(x.c * 50), x.live, x.bloom, x.label])]);
+    const key = JSON.stringify([V() && V().fv ? V().fv() : 0, PP() ? (PP().on() ? 1 : 2) : 0, R.A, R.n.code, Math.round(myC * 50), sel, selReal, all.map(x => [x.k, Math.round(x.c * 50), x.live, x.bloom, x.label])]);
     if (key !== lastKey) { lastKey = key;
       /* lines from you to your Core */
       const L = svg.querySelector(".tc-lines"); L.textContent = "";
@@ -6494,15 +6502,16 @@ html body #d-tribe #tcCard .tc-note{font-size:13px;opacity:.62;margin:12px 0 0}
       for (const x of all) { const r = x.core ? 26 : 20, id = "tcc_" + x.k, h = hue(x.a);
         let c = defs.querySelector("#" + id); if (!c) { c = el("clipPath", { id }); c.appendChild(el("circle", { r })); defs.appendChild(c); } c.firstChild.setAttribute("cx", x.x.toFixed(1)); c.firstChild.setAttribute("cy", x.y.toFixed(1)); c.firstChild.setAttribute("r", r);
         const g = el("g", { class: "tc-n" + (x.live ? " live" : "") + (x.bloom ? " bloom" : "") + ((x.sample ? sel === x.a && !selReal : selReal === x.id) ? " sel" : ""), tabindex: 0, role: "button", "data-k": x.k,
-          "aria-label": `${x.name ? x.name + ", " : ""}arc ${x.a}${x.sample ? " (sample)" : ""}. ${String(x.label || "").replace(/\.$/, "")}${x.live ? ". Here now" : ""}${x.bloom ? ". Radiant" : ""}` });
+          "aria-label": `${x.name ? x.name + ", " : x.p ? x.p.first + ", sample profile, " : ""}arc ${x.a}${x.sample && !x.p ? " (sample)" : ""}. ${String(x.label || "").replace(/\.$/, "")}${x.live ? ". Here now" : ""}${x.bloom ? ". Radiant" : ""}` });
         g.appendChild(el("circle", { class: "tc-glow", cx: x.x.toFixed(1), cy: x.y.toFixed(1), r: r + 9, fill: x.bloom ? "#ffd27a" : `hsl(${h},85%,62%)`, "fill-opacity": x.bloom ? .5 : .32 }));
         const fu = faceUrl(x); if (fu) g.appendChild(el("image", { href: fu, x: (x.x - r).toFixed(1), y: (x.y - r).toFixed(1), width: 2 * r, height: 2 * r, "clip-path": `url(#${id})`, preserveAspectRatio: "xMidYMid slice" }));
         else g.appendChild(el("circle", { cx: x.x.toFixed(1), cy: x.y.toFixed(1), r, fill: `hsl(${h},70%,48%)` }));
         g.appendChild(el("circle", { class: "tc-rim", cx: x.x.toFixed(1), cy: x.y.toFixed(1), r, fill: "none", stroke: x.sample ? `hsl(${h},75%,64%)` : "#fff", "stroke-width": x.sample ? 1.6 : 2.4 }));
-        const t = el("text", { x: x.x.toFixed(1), y: (x.y + r + 12).toFixed(1), "text-anchor": "middle" }); t.textContent = x.name ? String(x.name).slice(0, 10) : String(x.a); g.appendChild(t);
+        if (x.sample) { g.appendChild(el("rect", { x: (x.x - 15).toFixed(1), y: (x.y + r - 6).toFixed(1), width: 30, height: 10, rx: 5, fill: `hsl(${h},55%,32%)`, "fill-opacity": .92 })); const sm = el("text", { class: "tc-sm", x: x.x.toFixed(1), y: (x.y + r + 1.4).toFixed(1), "text-anchor": "middle" }); sm.textContent = "SAMPLE"; g.appendChild(sm); }
+        const t = el("text", { x: x.x.toFixed(1), y: (x.y + r + 14).toFixed(1), "text-anchor": "middle" }); t.textContent = x.name ? String(x.name).slice(0, 10) : x.p ? x.p.first.slice(0, 10) : String(x.a); g.appendChild(t);
         G.appendChild(g); }
       const cap = s.querySelector(".tc-cap"), N = R.N;
-      cap.textContent = R.real ? "Tap a face. Real people in white." : N && N.joined ? "Tap a face. Sample arcs until your people connect." : "Tap a face. Sample arcs until real people join.";
+      cap.textContent = !samplesOn() && !R.real ? "Your circle fills as real people join." : R.real ? "Tap a face. Real people in white." : N && N.joined ? "Tap a face. Samples until your people connect." : "Tap a face. Samples until real people join.";
       if (focus === "person") card(); }
   }
   /* ── the moment line: what just happened, one at a time ── */
@@ -6517,12 +6526,13 @@ html body #d-tribe #tcCard .tc-note{font-size:13px;opacity:.62;margin:12px 0 0}
   function pick() { const R = roster(); if (!R) return null; const all = R.inner.concat(R.outer); return all.find(x => selReal ? x.id === selReal : x.sample && x.a === sel) || null; }
   function card() { const c = document.getElementById("tcCard"), x = pick(), R = roster(); if (!c || !x || !R) return; const h = hue(x.a);
     c.style.setProperty("--tc-c", `hsl(${h},72%,52%)`);
-    const iv = x.chord ? x.chord.replace(/^an? /, "") : ivName(R.A, x.a), who = x.name ? esc(x.name) + " · Arc " + x.a : "Arc " + x.a + (x.note ? " · " + esc(x.note) : "");
+    const iv = x.chord ? x.chord.replace(/^an? /, "") : ivName(R.A, x.a), q = x.sample ? x.p : null, who = x.name ? esc(x.name) + " · Arc " + x.a : q ? esc(q.n) + " · Arc " + x.a : "Arc " + x.a + (x.note ? " · " + esc(x.note) : "");
+    const LANE = { relate: "RELATE88", create: "CREATE88", date: "Open to DATE88", work: "Work" };
     const word = x.s && (x.core || !x.sample) && x.c > 0 ? WORD[String(x.s).toUpperCase()] : "";
-    const acts = x.sample ? `<button type="button" class="p" data-tca="hear">Hear your interval</button><button type="button" data-tca="world">See their world</button><button type="button" data-tca="close">Back to your circle</button>`
+    const acts = x.sample ? `<button type="button" class="p" data-tca="hear">Hear your interval</button>${q && PP() ? `<button type="button" data-tca="posts">See them in Channels</button>` : `<button type="button" data-tca="world">See their world</button>`}<button type="button" data-tca="close">Back to your circle</button>`
       : `<button type="button" class="p" data-tt="start" data-id="${x.id}">Tune in</button>${x.bloomId ? `<button type="button" data-tca="echo" data-b="${x.bloomId}">Echo</button><button type="button" data-tca="hold" data-b="${x.bloomId}">Hold</button>` : ""}<button type="button" data-tca="hear">Hear your interval</button><button type="button" data-tca="close">Back to your circle</button>`;
-    const html = `<div class="tc-h"><canvas width="168" height="168" aria-hidden="true"></canvas><div><b>${who}</b><small>${esc(x.label)}</small><small>${esc(iv)} with your arc${word ? " · " + word : ""}${x.live ? " · here now" : ""}${x.bloom ? " · radiant" : ""}</small></div></div>
-<div class="tc-a">${acts}</div>${x.sample ? `<p class="tc-note">Sample arc. The face emerges when the math says you're in tune.</p>` : ""}`;
+    const html = `<div class="tc-h"><canvas width="168" height="168" aria-hidden="true"></canvas><div>${x.sample ? `<span class="tc-pill">Sample profile</span>` : ""}<b>${who}</b>${q ? `<small>${esc(q.w)} · ${esc(q.c)}</small>` : ""}<small>${esc(x.label)}</small><small>${esc(iv)} with your arc${word ? " · " + word : ""}${x.live ? " · here now" : ""}${x.bloom ? " · radiant" : ""}</small></div></div>
+${q ? `<p class="tc-line">${esc(q.l)}</p><div class="tc-lanes">${q.g.map(g => `<span>${LANE[g] || g}</span>`).join("")}</div>` : ""}<div class="tc-a">${acts}</div>${x.sample ? `<p class="tc-note">${q ? "Sample profile, not a real person. Samples keep TRIBE warm until people join, and never message you." : "Sample arc."} The face emerges when the math says you're in tune.</p>` : ""}`;
     if (c.dataset.h !== html) { c.dataset.h = html; c.innerHTML = html; }
     const cv = c.querySelector("canvas"), k = x.k + ":" + x.c.toFixed(2); if (cv.dataset.k !== k) { cv.dataset.k = k; const fu = !x.sample && window.G88TRIBENET && G88TRIBENET.faceUrl(x.id);
       if (fu) { const im = new Image(); im.onload = () => { const g = cv.getContext("2d"); g.save(); g.beginPath(); g.arc(84, 84, 84, 0, 6.2832); g.clip(); g.drawImage(im, 0, 0, 168, 168); g.restore(); }; im.src = fu; }
@@ -6534,11 +6544,11 @@ html body #d-tribe #tcCard .tc-note{font-size:13px;opacity:.62;margin:12px 0 0}
     [[f, 0], [f2, .9]].forEach(([hz, d]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = hz; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.16, t + d + .25); g.gain.setTargetAtTime(0, t + 3.4, .5); o.connect(g); g.connect(ac.destination); o.start(t + d); o.stop(t + 6); }); } catch (e) { } }
 
   /* ── focus: one place under the circle shows one thing ── */
-  function setFocus(f) { const d = document.getElementById("d-tribe"), s = document.getElementById("tcStage"); if (!d || !s) return; focus = f === focus && f !== "person" ? "" : f;
-    d.dataset.tc = focus === "me" || focus === "sounds" || focus === "person" ? focus : focus ? "room" : "none";
+  function setFocus(f, keep) { const d = document.getElementById("d-tribe"), s = document.getElementById("tcStage"); if (!d || !s) return; focus = f === focus && f !== "person" && !keep ? "" : f;
+    d.dataset.tc = focus === "me" || focus === "sounds" || focus === "person" || focus === "channels" ? focus : focus ? "room" : "none";
     s.querySelectorAll("[data-tcw]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tcw === focus)));
     if (focus !== "person") { sel = 0; selReal = ""; lastKey = ""; }
-    if (focus) setTimeout(() => { const t = focus === "person" ? document.getElementById("tcCard") : focus === "me" ? document.getElementById("g88TrMe") : focus === "sounds" ? document.getElementById("pgTr") : document.getElementById("trb"); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }
+    if (focus) setTimeout(() => { const t = focus === "person" ? document.getElementById("tcCard") : focus === "channels" ? document.getElementById("tcChan") : focus === "me" ? document.getElementById("g88TrMe") : focus === "sounds" ? document.getElementById("pgTr") : document.getElementById("trb"); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }
   function room(r) { const b = document.querySelector(`#g88TrRooms [data-rm="${r}"]`) || document.getElementById("trT_" + r); if (b) b.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
   document.addEventListener("click", e => {
     const t = e.target; if (!t || !t.closest) return;
@@ -6546,6 +6556,7 @@ html body #d-tribe #tcCard .tc-note{font-size:13px;opacity:.62;margin:12px 0 0}
     if (mr) { e.preventDefault(); const on = mr.getAttribute("aria-expanded") !== "true"; mr.setAttribute("aria-expanded", String(on)); mr.parentElement.classList.toggle("more", on); mr.textContent = on ? "Less" : "More"; return; }
     const w = t.closest("#tcStage [data-tcw]");
     if (w) { e.preventDefault(); const k = w.dataset.tcw;
+      if ((k === "channels" || k === "messages") && PP()) { if (focus === "channels" && PP().mode && PP().mode() === "ch") { setFocus(""); return; } s0("channels"); PP().open("ch"); return; }   /* Messages opens the one place: Channels first, Direct one tap over (Dec 27: no third chip in the default view) */
       if (k === "messages" || k === "activity") { room("home"); setFocus(k); setTimeout(() => { const b = document.getElementById(k === "messages" ? "trMesh" : "toAct"); if (b) b.click(); }, 120); }
       else if (k === "relate" || k === "create" || k === "date") { if (focus !== k) room(k); setFocus(k); }
       else setFocus(k); return; }
@@ -6555,6 +6566,7 @@ html body #d-tribe #tcCard .tc-note{font-size:13px;opacity:.62;margin:12px 0 0}
     const a = t.closest("#tcCard [data-tca]");
     if (a) { e.preventDefault(); const x = pick(), k = a.dataset.tca;
       if (k === "close") setFocus("");
+      else if (k === "posts" && x && x.p && PP()) { const L = x.p.g.includes("work") ? "work" : x.p.g.includes("create") ? "create" : "signal"; s0("channels"); PP().open("ch", L); }
       else if (k === "hear") hear(x);
       else if (k === "world" && x) { const b = document.querySelector(`#g88TrStories button[data-a="${x.a}"]`); setFocus("relate"); if (b) b.dispatchEvent(new MouseEvent("click", { bubbles: true })); else room("relate"); }
       else if ((k === "echo" || k === "hold") && window.G88TRIBENET && G88TRIBENET.echo) { G88TRIBENET.echo(a.dataset.b, k); a.textContent = k === "hold" ? "Holding" : "Echoed"; a.disabled = true; } } });
@@ -6562,10 +6574,153 @@ html body #d-tribe #tcCard .tc-note{font-size:13px;opacity:.62;margin:12px 0 0}
 
   function tick() { if (document.body.dataset.dest !== "tribe" && document.getElementById("tcStage")) return; try { paint(); if (focus === "person") card(); } catch (x) { } }
   setInterval(tick, 1000); tick();   /* Dec 27: the moment line lives in Activity now; the circle stays still */
-  window.G88CIRCLE = { paint, focus: f => setFocus(f || ""), roster, state: () => ({ focus, sel, selReal }) };
+  function s0(k) { const s = document.getElementById("tcStage"); if (s) s.querySelectorAll("[data-tcw]").forEach(b => { b.dataset.on = k === "messages" ? "dm" : "ch"; }); }
+  window.G88CIRCLE = { paint, focus: f => setFocus(f || "", f === "channels"), roster, state: () => ({ focus, sel, selReal }) };
 })();
 </script>
-<script>__p(90,"/* c104 \u00b7 calm (owner, Dec 25 22:53 UTC: KEEP working on cl")</script><script>
+<script>__p(90,"/* c99people \u00b7 TRIBE's living bank and Channels (owner 27 De")</script><script>
+/* c99people · TRIBE's living bank and Channels (owner 27 Dec 13:20 MST "develop a bank of profiles so that the signal does not
+   fill alone up on launch … as we get real users, we can eliminate the simulated profiles … tribe to also have a Channel 🐝
+   much like Slack meets Whatsap … Everything that you need is in moonshine").
+   Honesty line, held everywhere: every sample profile wears a visible Sample mark on its face, card and posts; samples never
+   message, request, match or tune in with a real person; one switch hides them (yours, or TRIBE_SAMPLES="0" on the server).
+   Channels = group rooms (Slack side). Direct = one-to-one with real people you're connected to (WhatsApp side).
+   No scores, no counts, no ranking (D-156). */
+(function () {
+  "use strict";
+  if (window.G88PEOPLE) return;
+  const BANK = [{"a":1,"n":"Wren K.","c":"Phoenix","w":"Sound healer","l":"Gongs on Sundays, emails never.","g":["relate","create","date"]},{"a":2,"n":"Kai M.","c":"Denver","w":"Social worker","l":"Showing up, again and again.","g":["relate","create"]},{"a":3,"n":"Noor A.","c":"Asheville","w":"Permaculture farmer","l":"Growing food that grows community.","g":["relate","work"]},{"a":4,"n":"Rio S.","c":"Sedona","w":"Film editor","l":"Finding the story between the frames.","g":["relate","create"]},{"a":5,"n":"Sage T.","c":"Santa Fe","w":"Neuroscientist","l":"Studying how sound changes the brain.","g":["relate","create","date"]},{"a":6,"n":"Jules B.","c":"São Paulo","w":"Physical therapist","l":"Bodies keep the score. I help them settle it.","g":["relate","work"]},{"a":7,"n":"Remy D.","c":"Glendale","w":"Venture partner","l":"Backing founders who build with care.","g":["relate","create","work"]},{"a":8,"n":"Sasha V.","c":"Copenhagen","w":"Hotel founder","l":"Hospitality as healing.","g":["relate","create"]},{"a":9,"n":"Ari L.","c":"Brooklyn","w":"Recruiter","l":"Matching people to work that fits them.","g":["relate","date","work"]},{"a":10,"n":"Quinn O.","c":"Barcelona","w":"Rock climber","l":"The wall teaches patience.","g":["relate","create"]},{"a":11,"n":"Rowan H.","c":"Joshua Tree","w":"Woodworker","l":"Every table has a grain worth following.","g":["relate","create"]},{"a":12,"n":"Nico P.","c":"Bali","w":"Cyclist and coach","l":"Hill repeats are my therapy.","g":["relate","work"]},{"a":13,"n":"Eden W.","c":"Honolulu","w":"Chef","l":"Cooking by feel, plating by the moon.","g":["relate","create","date"]},{"a":14,"n":"Marlow F.","c":"Lisbon","w":"Jazz pianist","l":"Playing the spaces between notes.","g":["relate","create"]},{"a":15,"n":"Indigo R.","c":"Seoul","w":"Pastry chef","l":"Butter, flour and a lot of patience.","g":["relate","work"]},{"a":16,"n":"Sol N.","c":"Dubai","w":"Session guitarist","l":"Played on records you've heard.","g":["relate","create"]},{"a":17,"n":"Phoenix J.","c":"Berlin","w":"Teacher, special education","l":"Every kid has a frequency.","g":["relate","create","date"]},{"a":18,"n":"Avery C.","c":"Bogotá","w":"Data scientist","l":"Finding the signal in the noise, literally.","g":["relate","work"]},{"a":19,"n":"Kiran G.","c":"Nashville","w":"Fashion designer","l":"Clothes that feel like a deep exhale.","g":["relate","create"]},{"a":20,"n":"Lux E.","c":"Medellín","w":"Community organizer","l":"Bringing neighbors back to the table.","g":["relate","create"]},{"a":21,"n":"Teo Y.","c":"Miami","w":"Sommelier","l":"Every bottle is a place and a year.","g":["relate","date","work"]},{"a":22,"n":"Harper Z.","c":"Kyoto","w":"Violinist","l":"Bach before breakfast.","g":["relate","create"]},{"a":23,"n":"Shay I.","c":"Atlanta","w":"Breathwork guide","l":"Four in, seven hold, eight out.","g":["relate","create"]},{"a":24,"n":"Milan U.","c":"Mumbai","w":"Barista and roaster","l":"Light roast, warm heart.","g":["relate","work"]},{"a":25,"n":"River Q.","c":"Toronto","w":"Photographer","l":"Chasing golden hour on every continent.","g":["relate","create","date"]},{"a":26,"n":"Dakota X.","c":"Montréal","w":"Tattoo artist","l":"Permanent art for people in transition.","g":["relate","create"]},{"a":27,"n":"Emery A.","c":"Austin","w":"Animator","l":"Bringing still things to life.","g":["relate","work"]},{"a":28,"n":"Ren B.","c":"Nairobi","w":"Climate scientist","l":"Reading the planet's pulse.","g":["relate","create"]},{"a":29,"n":"Blair C.","c":"Boulder","w":"Copywriter","l":"Fewer words, more feeling.","g":["relate","create","date"]},{"a":30,"n":"Cruz D.","c":"Mexico City","w":"Product manager","l":"Roadmaps, retros and a lot of tea.","g":["relate","work"]},{"a":31,"n":"Mika E.","c":"Chicago","w":"Event producer","l":"Turning a room into a moment.","g":["relate","create"]},{"a":32,"n":"Ellis F.","c":"Tbilisi","w":"Product designer","l":"Making hard things feel simple.","g":["relate","create"]},{"a":33,"n":"Haven G.","c":"London","w":"Midwife","l":"Twenty years of first cries.","g":["relate","date","work"]},{"a":34,"n":"Noa H.","c":"Oaxaca","w":"Videographer","l":"Weddings, festivals, quiet portraits.","g":["relate","create"]},{"a":35,"n":"Toni I.","c":"Accra","w":"Startup advisor","l":"Helping founders not burn out.","g":["relate","create","work"]},{"a":36,"n":"Ezra J.","c":"Melbourne","w":"Massage therapist","l":"Hands that listen.","g":["relate","work"]},{"a":37,"n":"Briar K.","c":"Vancouver","w":"Yoga teacher","l":"Slow flow, strong roots.","g":["relate","create","date"]},{"a":38,"n":"Skyler L.","c":"Cape Town","w":"Pediatric dentist","l":"Making the scariest chair the friendliest.","g":["relate","create"]},{"a":39,"n":"Lumi M.","c":"Los Angeles","w":"Graphic designer","l":"Grids, gradients and good type.","g":["relate","work"]},{"a":40,"n":"Joss N.","c":"Tulum","w":"Game designer","l":"Building worlds you want to stay in.","g":["relate","create"]},{"a":41,"n":"Arden O.","c":"Portland","w":"Chief of staff","l":"Keeping a fast team calm.","g":["relate","create","date","work"]},{"a":42,"n":"Raine P.","c":"Paris","w":"Financial analyst","l":"Spreadsheets with a soul, I promise.","g":["relate","work"]},{"a":43,"n":"Tobi Q.","c":"Oakland","w":"Operations lead","l":"I make the trains run on time.","g":["relate","create","work"]},{"a":44,"n":"Sunny R.","c":"Marrakech","w":"Founder, wellness studio","l":"Building the room I needed ten years ago.","g":["relate","create"]},{"a":45,"n":"Oakley S.","c":"Phoenix","w":"Civil engineer","l":"Bridges, literal and otherwise.","g":["relate","date","work"]},{"a":46,"n":"Dev T.","c":"Denver","w":"Holistic nutritionist","l":"Food as a daily ritual.","g":["relate","create"]},{"a":47,"n":"Kit U.","c":"Asheville","w":"Pilot","l":"Sunrise at 35,000 feet never gets old.","g":["relate","create"]},{"a":48,"n":"Val V.","c":"Sedona","w":"Paramedic","l":"Steady hands, soft voice.","g":["relate","work"]},{"a":49,"n":"Jamie W.","c":"Santa Fe","w":"Doula","l":"Holding space for first breaths.","g":["relate","create","date"]},{"a":50,"n":"Ocean X.","c":"São Paulo","w":"Journalist","l":"Asking the question nobody wants to.","g":["relate","create"]},{"a":51,"n":"Rory Y.","c":"Glendale","w":"ICU nurse","l":"Twelve-hour shifts, long breaths after.","g":["relate","work"]},{"a":52,"n":"Finley Z.","c":"Copenhagen","w":"Brand strategist","l":"Helping good companies say true things.","g":["relate","create","work"]},{"a":53,"n":"Cass A.","c":"Brooklyn","w":"Life coach","l":"Helping people hear their own yes.","g":["relate","create","date"]},{"a":54,"n":"Bay B.","c":"Barcelona","w":"Ceramicist","l":"Wheel, kiln, repeat.","g":["relate","work"]},{"a":55,"n":"Reese C.","c":"Joshua Tree","w":"Hip-hop artist","l":"Bars about healing, beats about joy.","g":["relate","create"]},{"a":56,"n":"Zion D.","c":"Bali","w":"DJ and producer","l":"Sets that start at 72 bpm and climb.","g":["relate","create"]},{"a":57,"n":"Morgan E.","c":"Honolulu","w":"Voice actor","l":"A hundred characters, one breath at a time.","g":["relate","date","work"]},{"a":58,"n":"Lane F.","c":"Lisbon","w":"Ethnobotanist","l":"Plants, people and old knowledge.","g":["relate","create"]},{"a":59,"n":"Robin G.","c":"Seoul","w":"Acupuncturist","l":"Tiny needles, big quiet.","g":["relate","create"]},{"a":60,"n":"Tate H.","c":"Dubai","w":"Florist","l":"Arranging what the season gives.","g":["relate","work"]},{"a":61,"n":"Nova I.","c":"Berlin","w":"Marine biologist","l":"Happiest twenty meters down.","g":["relate","create","date"]},{"a":62,"n":"Shiloh J.","c":"Bogotá","w":"Children's book illustrator","l":"Drawing brave little animals.","g":["relate","create"]},{"a":63,"n":"Drew K.","c":"Nashville","w":"Software engineer","l":"Shipping code, then going outside.","g":["relate","work"]},{"a":64,"n":"Frankie L.","c":"Medellín","w":"Psychotherapist","l":"Curious about what's under the story.","g":["relate","create"]},{"a":65,"n":"Logan M.","c":"Miami","w":"Cinematographer","l":"Light is the whole story.","g":["relate","create","date"]},{"a":66,"n":"Emerson N.","c":"Kyoto","w":"UX researcher","l":"I ask why until it hurts, kindly.","g":["relate","work"]},{"a":67,"n":"Darby O.","c":"Atlanta","w":"Choir director","l":"Forty voices, one breath.","g":["relate","create"]},{"a":68,"n":"Peyton P.","c":"Mumbai","w":"Firefighter","l":"Calm under pressure is a practice.","g":["relate","create"]},{"a":69,"n":"Jesse Q.","c":"Toronto","w":"Electrician","l":"Wiring homes and the occasional synth.","g":["relate","date","work"]},{"a":70,"n":"Sawyer R.","c":"Montréal","w":"Architect","l":"Designing homes that breathe with the sun.","g":["relate","create"]},{"a":71,"n":"Ash S.","c":"Austin","w":"Astrophotographer","l":"Up at 3 a.m. for the Milky Way.","g":["relate","create"]},{"a":72,"n":"Bo T.","c":"Nairobi","w":"Mobile developer","l":"Apps that respect your attention.","g":["relate","work"]},{"a":73,"n":"Micah U.","c":"Boulder","w":"High school counselor","l":"Mostly listening, sometimes snacks.","g":["relate","create","date"]},{"a":74,"n":"Riley V.","c":"Mexico City","w":"Interior designer","l":"Rooms that hold you.","g":["relate","create"]},{"a":75,"n":"Parker W.","c":"Chicago","w":"Corporate attorney","l":"Contracts by day, cello by night.","g":["relate","work"]},{"a":76,"n":"Onyx X.","c":"Tbilisi","w":"Gardener","l":"Soil first, everything else follows.","g":["relate","create"]},{"a":77,"n":"Hayden Y.","c":"London","w":"Drummer","l":"Heartbeat is the original kick.","g":["relate","create","date"]},{"a":78,"n":"Kendall Z.","c":"Oaxaca","w":"Dancer","l":"Moving what words can't.","g":["relate","work"]},{"a":79,"n":"Lou A.","c":"Accra","w":"Biotech researcher","l":"Small molecules, big hopes.","g":["relate","create"]},{"a":80,"n":"Yael B.","c":"Melbourne","w":"Poet","l":"Writing what the body already knows.","g":["relate","create"]},{"a":81,"n":"Gray C.","c":"Vancouver","w":"Ocean engineer","l":"Turning tides into power.","g":["relate","date","work"]},{"a":82,"n":"Ellery D.","c":"Cape Town","w":"Music teacher","l":"Teaching kids to hear their own note.","g":["relate","create"]},{"a":83,"n":"Charlie E.","c":"Los Angeles","w":"Surf coach","l":"Read the set, trust the wave.","g":["relate","create"]},{"a":84,"n":"Max F.","c":"Tulum","w":"Investment banker","l":"Learning to leave work at work.","g":["relate","work"]},{"a":85,"n":"Dani G.","c":"Portland","w":"Herbalist","l":"Teas, tinctures and patience.","g":["relate","create","date"]},{"a":86,"n":"Cam H.","c":"Paris","w":"Real estate developer","l":"Building neighborhoods with gardens first.","g":["relate","create","work"]},{"a":87,"n":"Casey I.","c":"Oakland","w":"Muralist","l":"Painting walls nobody else would touch.","g":["relate","work"]},{"a":88,"n":"Jordan J.","c":"Marrakech","w":"Meditation teacher","l":"Sit. Breathe. Notice. Repeat.","g":["relate","create"]}];
+  const CH = {"signal":{"t":"the signal","d":"How everyone is landing today.","p":19,"lane":"relate","x":["Woke up in STABILIZE and stayed there. Quiet wins count.","Ten minutes of the Settle journey before standup changed my whole morning.","Anyone else notice the chord line slows down when you finally exhale?","Hit OPTIMIZE after a long walk. No coffee needed.","Rough night. Recovery mode today, and that's fine.","Saw my face clear up a little in my own circle. Strange how good that feels.","Grateful for slow Sundays and loud music.","My pulse sets the tempo and today it's a ballad.","Second day in a row near PEAK. Going to protect this.","Reminder to self: the veil lifts when I'm honest, not when I perform.","Sunset, headphones, nothing else.","Breathing with the swell on the chord line is weirdly the best part of my day."]},"recovery":{"t":"recovery","d":"Rest, settling and Bioregenesis.","p":23,"lane":"relate","x":["Fifteen minutes of Bioregenesis after a double shift. Body says thank you.","Permission slip for today: do less, on purpose.","Sleep was short. Taking the long journey at lunch.","Low H this morning. Not fixing it, just listening to it.","Warm tea, low lights, the Settle journey on repeat.","Recovery isn't quitting. It's the part where it sticks.","Took a nap without guilt for the first time in months.","Grief comes in waves. So does the music. Riding both today.","Cold plunge, then the sound bath. Reset complete.","Back from burnout. Small steps, steady breath."]},"create":{"t":"create88","d":"Making things together: sound, art, words, ideas.","p":13,"lane":"create","x":["Built a loop in the Studio around my own heartbeat. It's slow and I love it.","Painting to the chord line today. Colors keep matching the key.","Finished a poem about the space between two notes.","Working on a mural that changes with the light. Halfway there.","Tried writing lyrics in a minor key on purpose. Felt honest.","Sketching faces as they come out of the veil. Hard and beautiful.","Recorded rain on my porch and tuned it to my arc.","Short film idea: two strangers whose faces clear up as they talk.","Clay is the most patient teacher I know.","Remixed my Studio session with a live cello take. Goosebumps.","Writing every morning before my phone. Day 41.","Built a little synth from parts. It only plays fifths."]},"work":{"t":"work","d":"Careers, teams and getting through the work week well.","p":11,"lane":"work","x":["Moved my hardest meeting to after a breathing break. Went better.","Negotiated a four-day week. Ask for it.","Leading a team through a reorg. Protecting their calm is half the job.","Left a job that paid well and drained me. Six months later, no regrets.","Quarter close done. Taking the afternoon for real.","Tip: put recovery blocks on your calendar like meetings. Nobody questions them.","Interviewing feels different when you walk in settled instead of wired.","Our standup is now five minutes and starts with one breath. Everyone shows up.","Corporate life and coherence can live together. It takes boundaries.","Freelancing year two. Fewer clients, better ones.","Wrote a one-page doc instead of a twenty-slide deck. Decision in a day.","Mentoring two new hires. Best part of the job so far."]},"sound":{"t":"sound","d":"What you're hearing, playing and healing with.","p":17,"lane":"create","x":["Settle journey plus rain outside is the best combination.","Found out my arc sits near a minor key. Explains my whole playlist.","432 versus 440: I just like how 432 feels on my chest.","Drum circle energy in my living room tonight.","Listening to my chord line on a long drive. It moved with traffic.","Gong bath this morning. Ears still ringing in a good way.","Hearing the interval with someone in my circle was a perfect fifth. Of course it was.","New favorite: Bioregenesis with noise-cancelling and the lights off.","Practicing scales slowly. Breath first, fingers second.","The heartbeat as kick drum idea is genius. Can't unhear it."]},"gratitude":{"t":"gratitude","d":"Good things, out loud.","p":29,"lane":"relate","x":["My kid hummed the chord line at breakfast.","Grateful for friends who notice when I go quiet.","Clear skies and a long phone call with my mom.","Someone held the door, smiled, and meant it.","First swim of the year. Cold and perfect.","My plants survived the winter. So did I.","Grateful for this little corner of the internet that feels human.","A stranger complimented my laugh today."]}};
+  const ORDER = ["signal", "work", "create", "recovery", "sound", "gratitude"], STATES = ["STABILIZE", "OPTIMIZE", "OPTIMIZE", "PEAK", "RECOVERY"];
+  const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const hue = a => Math.round(((+a || 1) - 1) / 88 * 330 + 270) % 360;
+  const TK = "g88.tribe.token", OFF = "g88.samples.off", MINE = "g88.ch.mine";
+  const me = () => { try { return window.G88NOW && G88NOW.get(); } catch (x) { return null; } };
+  const members = () => { try { return (window.G88TRIBE && G88TRIBE.members()) || []; } catch (x) { return []; } };
+  const coreOf = a => { try { return ((window.G88TRIBE && G88TRIBE.coreOf(a)) || []).map(Number); } catch (x) { return []; } };
+  const net = () => { try { return window.G88TRIBENET && G88TRIBENET.data ? G88TRIBENET.data() : null; } catch (x) { return null; } };
+  const token = () => { try { return localStorage.getItem(TK) || ""; } catch (x) { return ""; } };
+  const myId = () => token().split(".")[0] || "";
+  function keepOn() { const sw = [...document.querySelectorAll('input[role="switch"],input[type="checkbox"]')].find(i => { const l = i.closest("label,.sw,.row,div"); return l && /keep my data on this device/i.test(l.textContent) && !/birth/i.test(l.textContent); }); return !!(sw && sw.checked); }
+  const store = () => keepOn() ? localStorage : sessionStorage;
+  const ago = ms => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 60 ? "now" : s < 3600 ? Math.floor(s / 60) + "m" : s < 86400 ? Math.floor(s / 3600) + "h" : Math.floor(s / 86400) + "d"; };
+
+  /* ── the switch: yours on this device, or the server's for everyone (TRIBE_SAMPLES="0") ── */
+  let srvOff = false;
+  try { fetch("/api/tribe/status", { cache: "no-store", credentials: "omit" }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.samples === false) { srvOff = true; changed(); } }).catch(() => { }); } catch (x) { }
+  function on() { if (srvOff) return false; try { return localStorage.getItem(OFF) !== "1" && sessionStorage.getItem(OFF) !== "1"; } catch (x) { return true; } }
+  function setOn(v) { try { localStorage.removeItem(OFF); sessionStorage.removeItem(OFF); if (!v) store().setItem(OFF, "1"); } catch (x) { } changed(); }
+  function changed() { shellKey = ""; logKey = ""; try { window.G88CIRCLE && G88CIRCLE.paint(true); } catch (x) { } paint(); }
+
+  /* ── the bank ── */
+  function person(a) { const p = BANK[(+a | 0) - 1]; if (!p) return null; return Object.assign({ first: p.n.split(" ")[0], sample: true }, p); }
+  function sFace(a) { const V = window.G88VEIL; if (!V) return ""; const n = me(), A = n && +n.arc, M = members(), m = M.find(x => +x.a === +a);
+    const rel = A && coreOf(A).includes(+a) ? "core" : m ? "pi" : "stranger", s = (m && m.s) || STATES[a % 5];
+    try { return V.url(+a, V.clarity(s, m && m.h, rel)); } catch (x) { return ""; } }
+
+  /* ── what's said in a channel: sample voices on a slow clock, real posts from TRIBE, and yours ── */
+  function samplePosts(ch) { if (!on()) return []; const C = CH[ch]; if (!C) return []; const P = C.p * 60e3, K = C.x.length, idx = Math.floor(Date.now() / P), W = Math.min(9, K);
+    const au = BANK.filter(b => b.g.includes(C.lane)).map(b => b.a), out = [];
+    for (let j = idx - W + 1; j <= idx; j++) out.push({ s: 1, a: au[((j * 7) % au.length + au.length) % au.length], text: C.x[((j % K) + K) % K], at: j * P, k: "s" + j });
+    return out; }
+  const real = {}, dms = {}; let mine = {};
+  try { mine = JSON.parse(localStorage.getItem(MINE) || sessionStorage.getItem(MINE) || "{}") || {}; } catch (x) { mine = {}; }
+  function saveMine() { try { localStorage.removeItem(MINE); sessionStorage.removeItem(MINE); store().setItem(MINE, JSON.stringify(mine)); } catch (x) { } }
+  async function api(p, method, body) { const t = token(); if (!t) return null; try { const r = await fetch("/api/tribe/" + p, { method: method || "GET", headers: { "content-type": "application/json", authorization: "Bearer " + t }, body: body ? JSON.stringify(body) : undefined, credentials: "omit", cache: "no-store" });
+    const j = await r.json().catch(() => null); return { ok: r.ok, j }; } catch (x) { return null; } }
+  async function pull() { if (!token() || !visible()) return;
+    if (mode === "ch") { const r = await api("channels/" + cur); if (r && r.ok && r.j) { real[cur] = r.j.posts || []; logKey = ""; paint(); } }
+    else if (dmWith) { const r = await api("dm/" + dmWith); if (r && r.ok && r.j) { dms[dmWith] = r.j.posts || []; logKey = ""; paint(); } } }
+  function rows() {
+    const id = myId();
+    if (mode === "dm") return (dms[dmWith] || []).map(p => ({ me: p.member === id, name: p.handle, a: +p.arc, id: p.member, text: p.text, at: +p.at, k: "d" + p.id })).sort((x, y) => x.at - y.at);
+    const out = samplePosts(cur).map(p => { const q = person(p.a); return { s: 1, a: p.a, name: q.n, text: p.text, at: p.at, k: p.k }; });
+    for (const p of real[cur] || []) out.push({ me: p.member === id, name: p.handle, a: +p.arc, id: p.member, text: p.text, at: +p.at, k: "r" + p.id });
+    for (const p of mine[cur] || []) out.push({ me: 1, local: 1, text: p.text, at: p.at, k: "m" + p.at });
+    return out.sort((x, y) => x.at - y.at).slice(-40); }
+
+  /* ── css ── */
+  const P = "html body #d-tribe #tcChan";
+  const st = document.createElement("style"); st.id = "c99peoplecss"; st.textContent = `
+${P}{display:none;max-width:460px;margin:10px auto 0;padding:12px 12px 10px;border-radius:22px;background:color-mix(in srgb,currentColor 5%,transparent);border:1px solid color-mix(in srgb,currentColor 12%,transparent);text-align:left}
+html body #d-tribe[data-tc="channels"] #tcChan{display:block}
+${P} .ch-seg{display:flex;gap:4px;padding:3px;border-radius:999px;background:color-mix(in srgb,currentColor 7%,transparent);margin:0 0 10px}
+${P} .ch-seg button{all:unset;flex:1;text-align:center;cursor:pointer;padding:9px 0;border-radius:999px;font:700 13.5px/1 -apple-system,system-ui,sans-serif;opacity:.7}
+${P} .ch-seg button[aria-selected="true"]{opacity:1;background:var(--ch-c,#9b5de5);color:#fff}
+${P} .ch-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 0 8px;margin:0 -2px}
+${P} .ch-tabs::-webkit-scrollbar{display:none}
+${P} .ch-tabs button,${P} .ch-dl button{all:unset;flex:none;cursor:pointer;padding:8px 12px;border-radius:999px;font:600 13px/1 -apple-system,system-ui,sans-serif;border:1px solid color-mix(in srgb,currentColor 20%,transparent)}
+${P} .ch-tabs button[aria-selected="true"]{border-color:var(--ch-c,#9b5de5);background:color-mix(in srgb,var(--ch-c,#9b5de5) 16%,transparent)}
+${P} .ch-about{margin:0 2px 8px;font-size:12.5px;opacity:.66}
+${P} .ch-log{height:min(50vh,420px);overflow-y:auto;overscroll-behavior:contain;padding:4px 2px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+${P} .ch-m{display:flex;gap:9px;align-items:flex-end;max-width:92%}
+${P} .ch-m.me{align-self:flex-end;flex-direction:row-reverse}
+${P} .ch-f{width:34px;height:34px;border-radius:50%;flex:none;object-fit:cover;background:var(--f,#888)}
+${P} .ch-b{padding:8px 11px;border-radius:16px 16px 16px 5px;background:color-mix(in srgb,currentColor 8%,transparent)}
+${P} .ch-m.me .ch-b{border-radius:16px 16px 5px 16px;background:var(--ch-c,#9b5de5);color:#fff}
+${P} .ch-w{display:flex;gap:6px;align-items:baseline;font-size:12px;margin-bottom:2px}
+${P} .ch-w b{font-size:12.5px}${P} .ch-w time{opacity:.55;margin-left:auto}
+${P} .ch-s{font:700 9.5px/1 -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:2px 5px;border-radius:5px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);opacity:.75}
+${P} .ch-b p{margin:0;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}
+${P} .ch-say{display:flex;gap:8px;margin:10px 0 0}
+${P} .ch-say input{flex:1;min-width:0;font:15px -apple-system,system-ui,sans-serif;padding:11px 14px;border-radius:999px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);background:transparent;color:inherit}
+${P} .ch-say button{all:unset;cursor:pointer;padding:0 16px;border-radius:999px;background:var(--ch-c,#9b5de5);color:#fff;font:700 14px/1 -apple-system,system-ui,sans-serif}
+${P} .ch-foot{margin:9px 2px 0;font-size:12px;opacity:.62;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+${P} .ch-foot button{all:unset;cursor:pointer;text-decoration:underline;font-weight:600}
+${P} .ch-empty{margin:6px 2px 8px;font-size:14px;opacity:.78;line-height:1.4}
+${P} .ch-dl{display:flex;flex-direction:column;gap:8px}${P} .ch-dl button{display:flex;gap:10px;align-items:center;border-radius:16px;padding:8px 10px}
+${P} button:focus-visible,${P} input:focus-visible{outline:2px solid #c552c8;outline-offset:2px}`;
+  document.head.appendChild(st);
+
+  /* ── the panel, under the circle, in the same place everything in TRIBE opens ── */
+  let mode = "ch", cur = "signal", dmWith = "", shellKey = "", logKey = "", note = "";
+  const visible = () => { const d = document.getElementById("d-tribe"); return !!(d && d.dataset.tc === "channels" && document.body.dataset.dest === "tribe"); };
+  function mount() { const d = document.getElementById("d-tribe"); if (!d) return null; let c = document.getElementById("tcChan");
+    const after = document.getElementById("tcCard") || document.getElementById("tcStage"); if (!after || after.parentElement !== d) return null;
+    if (!c) { c = document.createElement("div"); c.id = "tcChan"; c.setAttribute("role", "region"); c.setAttribute("aria-label", "Channels and direct messages"); }
+    if (after.nextElementSibling !== c) after.after(c); return c; }
+  function shell(c) { const n = me(), A = n && +n.arc, N = net(), joined = !!token(); c.style.setProperty("--ch-c", `hsl(${hue(A || 41)},70%,50%)`);
+    const seg = `<div class="ch-seg" role="tablist" aria-label="Channels or direct"><button type="button" role="tab" data-chm="ch" aria-selected="${mode === "ch"}">Channels</button><button type="button" role="tab" data-chm="dm" aria-selected="${mode === "dm"}">Direct</button></div>`;
+    if (mode === "ch") { const C = CH[cur];
+      return seg + `<div class="ch-tabs" role="tablist" aria-label="Channels">${ORDER.map(k => `<button type="button" role="tab" data-ch="${k}" aria-selected="${k === cur}"># ${esc(CH[k].t)}</button>`).join("")}</div>
+<p class="ch-about">${esc(C.d)}</p><div class="ch-log" role="log" aria-live="polite" aria-label="# ${esc(C.t)}"></div>
+<form class="ch-say" data-chs><input type="text" maxlength="600" enterkeyhint="send" autocomplete="off" placeholder="Message # ${esc(C.t)}" aria-label="Message # ${esc(C.t)}"><button type="submit">Send</button></form>
+<p class="ch-foot">${joined ? "" : "<span>Only you see your posts until you're in TRIBE.</span>"}${srvOff ? "" : on() ? `<span>Voices marked Sample keep TRIBE warm until people arrive. They're not real people.</span><button type="button" data-chx="off">Hide samples</button>` : `<span>Samples hidden.</span><button type="button" data-chx="on">Show samples</button>`}</p>`; }
+    if (!joined) return seg + `<p class="ch-empty">Direct messages are for real people you're connected with in TRIBE. Samples never take or send messages.</p>`;
+    const people = ((N && N.circle) || []).filter(p => p && p.id);
+    if (!dmWith) return seg + (people.length ? `<div class="ch-dl">${people.map(p => { const f = window.G88TRIBENET && G88TRIBENET.faceUrl(p.id);
+      return `<button type="button" data-chd="${esc(p.id)}"><img class="ch-f" alt="" style="--f:hsl(${hue(p.arc)},70%,50%)"${f ? ` src="${esc(f)}"` : ""}><span><b>${esc(p.handle || "Someone")}</b><br><small>${esc(p.label || "")}</small></span></button>`; }).join("")}</div>` : `<p class="ch-empty">Connect with someone in your circle and your conversation opens here.</p>`);
+    const p = people.find(x => x.id === dmWith) || {};
+    return seg + `<div class="ch-dl"><button type="button" data-chd="">‹ ${esc(p.handle || "Back")}</button></div><div class="ch-log" role="log" aria-live="polite" aria-label="Conversation"></div>
+<form class="ch-say" data-chs><input type="text" maxlength="600" enterkeyhint="send" autocomplete="off" placeholder="Message ${esc(p.handle || "")}" aria-label="Message ${esc(p.handle || "")}"><button type="submit">Send</button></form>`; }
+  function rowHtml(r) { const f = r.me ? "" : r.s ? sFace(r.a) : (window.G88TRIBENET && G88TRIBENET.faceUrl(r.id)) || "";
+    return `<div class="ch-m${r.me ? " me" : ""}">${r.me ? "" : `<img class="ch-f" alt="" style="--f:hsl(${hue(r.a)},70%,50%)"${f ? ` src="${esc(f)}"` : ""}>`}<div class="ch-b"><div class="ch-w">${r.me ? "<b>You</b>" : `<b>${esc(r.name || "Someone")}</b>`}${r.s ? `<span class="ch-s">Sample</span>` : ""}<time>${ago(r.at)}</time></div><p>${esc(r.text)}</p></div></div>`; }
+  function paint() { const c = mount(); if (!c) return; if (!visible() && shellKey) return;
+    const sk = JSON.stringify([mode, cur, dmWith, on(), !!token(), mode === "dm" && !dmWith ? ((net() || {}).circle || []).map(p => p.id + (p.label || "")) : 0]);
+    if (sk !== shellKey) { shellKey = sk; logKey = ""; c.innerHTML = shell(c); }
+    const log = c.querySelector(".ch-log"); if (!log) return;
+    const R = rows(), html = R.length ? R.map(rowHtml).join("") : `<p class="ch-empty">Nothing here yet.</p>`;
+    if (html !== logKey) { const near = !log.dataset.k || log.scrollHeight - log.scrollTop - log.clientHeight < 80; logKey = html; log.innerHTML = html; log.dataset.k = "1"; if (near) log.scrollTop = log.scrollHeight; } }
+  async function send(text) { text = String(text || "").trim().slice(0, 600); if (!text) return;
+    if (mode === "ch") { if (token()) { const r = await api("channels/" + cur, "POST", { text }); if (r && r.ok) { await pull(); return; } }
+      (mine[cur] = mine[cur] || []).push({ text, at: Date.now() }); mine[cur] = mine[cur].slice(-30); saveMine(); logKey = ""; paint(); return; }
+    if (dmWith) { const r = await api("dm/" + dmWith, "POST", { text }); if (r && r.ok) await pull(); } }
+  function open(m, ch) { if (m === "dm" || m === "ch") mode = m; if (ch && CH[ch]) { cur = ch; mode = "ch"; } shellKey = ""; mount();
+    try { if (window.G88CIRCLE) G88CIRCLE.focus("channels"); } catch (x) { } paint(); pull(); }
+
+  document.addEventListener("click", e => { const t = e.target; if (!t || !t.closest || !t.closest("#tcChan")) return;
+    const m = t.closest("[data-chm]"); if (m) { e.preventDefault(); mode = m.dataset.chm; dmWith = ""; paint(); pull(); return; }
+    const ch = t.closest("[data-ch]"); if (ch) { e.preventDefault(); cur = ch.dataset.ch; paint(); pull(); return; }
+    const d = t.closest("[data-chd]"); if (d) { e.preventDefault(); dmWith = d.dataset.chd; paint(); pull(); return; }
+    const x = t.closest("[data-chx]"); if (x) { e.preventDefault(); setOn(x.dataset.chx === "on"); } });
+  document.addEventListener("submit", e => { const f = e.target; if (!f || !f.matches || !f.matches("#tcChan [data-chs]")) return; e.preventDefault(); const i = f.querySelector("input"); const v = i.value; i.value = ""; send(v); });
+  setInterval(() => { if (visible()) paint(); }, 15000); setInterval(pull, 20000);
+  setInterval(() => { if (!document.getElementById("tcChan")) mount(); }, 1500);
+  window.G88PEOPLE = { mode: () => mode, on, set: setOn, person, face: sFace, bank: () => BANK.slice(), open, channels: () => ORDER.map(k => ({ id: k, name: CH[k].t })), paint };
+})();
+
+</script>
+<script>__p(91,"/* c104 \u00b7 calm (owner, Dec 25 22:53 UTC: KEEP working on cl")</script><script>
 /* c104 · calm (owner, Dec 25 22:53 UTC: "KEEP working on cleaning this app. UX/UI upgrade immediately. Take it to another level.
    You know what better is. its still WAY to busy. Every page. It does NOT feel unified. Is it to much for an APP?").
    Each page opens on one clean screen: the hero, one banner (greeting, your state, H, SHINE and the page's one play button),
@@ -6613,7 +6768,7 @@ html body[data-dest="vibe"] #g88Row .gr-go${X},html body[data-dest="tribe"] #g88
 })();
 
 </script>
-<script>__p(91,"/* c105 \u00b7 your chord line (owner, Dec 26 05:12 UTC, with a s")</script><script>
+<script>__p(92,"/* c105 \u00b7 your chord line (owner, Dec 26 05:12 UTC, with a s")</script><script>
 /* c105 · your chord line (owner, Dec 26 05:12 UTC, with a screen recording of voice lines moving through chords: "this is the
    chord consideration that pulls all pages together as one unified expression, makes it musical, comes to life on many levels
    and can act as a unique one of a kind visualization masterpiece not offered elsewhere... Make it so pretty please").
@@ -6987,7 +7142,7 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
   document.addEventListener("visibilitychange", () => { if (document.hidden && PLAY) stop(); lastClk = 0; tick(); });
 })();
 </script>
-<script>__p(92,"g88herosound")</script><script id="g88herosound">/* g88herosound · D-336 (owner 25 Dec 2026 22:33): "It adds to hero as replacing the billowing pattern when necessary.
+<script>__p(93,"g88herosound")</script><script id="g88herosound">/* g88herosound · D-336 (owner 25 Dec 2026 22:33): "It adds to hero as replacing the billowing pattern when necessary.
    Do not mess up hero. The patterns switch. Like the video I referenced, the light follows the line video animation style.
    And variations in chords / notes changes the tune, as it should as often as it should. We're illustrating that we're paying
    detailed attention to the signal whilst generating proper data to deliver good experiences."
@@ -7050,7 +7205,7 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
   function label() { const n = notes.slice(0, 4).map(nameOf); return ["LIVE SOUND", n.length ? n.join(" · ") : "LISTENING"]; }
   W.G88HEROSOUND = { rest, draw, label, on: () => m > .5, notes: () => notes.slice(), energy: () => energy };
 })();</script>
-<script>__p(93,"/* c106 \u00b7 the bridge (owner, Dec 26 20:23 UTC, with the same")</script><script>
+<script>__p(94,"/* c106 \u00b7 the bridge (owner, Dec 26 20:23 UTC, with the same")</script><script>
 /* c106 · the bridge (owner, Dec 26 20:23 UTC, with the same screen recording: "Make the entire app merge into this expression in
    our brand look and feel. It's the bridge that brings it all together. NOT just another card! Gel, flow, beautifully blend").
    Your chord line is no longer a box: it runs the full width under the banner, and the same four voices now run softly behind
@@ -7157,7 +7312,7 @@ html body #c106dk${X}{position:absolute;left:0;right:0;top:0;width:100%;height:1
 })();
 
 </script>
-<script>__p(94,"/* c107 \u00b7 one surface (owner, Dec 26 22:11 UTC: KEEP FUCKIN")</script><script>
+<script>__p(95,"/* c107 \u00b7 one surface (owner, Dec 26 22:11 UTC: KEEP FUCKIN")</script><script>
 /* c107 · one surface (owner, Dec 26 22:11 UTC: "KEEP FUCKING GOING ON THIS!!! NOT FINISHED! WHERE IS THE EXPERIENCE>>???? To much
    sepation of cards and NOT ENOUGH COHESIAN! COLLABORATION! ALL IS ONE!!!!!!!!!"; with Dec 26 20:23: "Make the entire app merge into
    this expression in our brand look and feel... NOT just another card! Gel, flow, beautifully blend.")
@@ -7218,7 +7373,7 @@ html body .me-qr${X}{background:#fff!important}`;
   window.G88ONE = { css };
 })();
 </script>
-<script>__p(95,"/* c108 \u00b7 ATLAS Here and now joins the page (owner, Dec 26")</script><script>
+<script>__p(96,"/* c108 \u00b7 ATLAS Here and now joins the page (owner, Dec 26")</script><script>
 /* c108 · ATLAS "Here and now" joins the page (owner, Dec 26 22:11 UTC: "To much sepation of cards and NOT ENOUGH COHESIAN!...
    ALL IS ONE!!!"; Dec 19: "CLEAN SEMETRY thruoaht ALL page").
    On a phone the Here-and-now readings sat in a small frosted box over the bottom of the ATLAS map, cut off after the first line
@@ -7253,7 +7408,7 @@ html body #g88Bl${X}{background:${VOICE} top/100% 1px no-repeat!important;border
 })();
 
 </script>
-<script>__p(96,"/* c109 \u00b7 ATLAS labels never sit on top of each other (owner")</script><script>
+<script>__p(97,"/* c109 \u00b7 ATLAS labels never sit on top of each other (owner")</script><script>
 /* c109 · ATLAS labels never sit on top of each other (owner, Dec 19: "CLEAN SEMETRY thruoaht ALL page"; Dec 26 23:12: "Continue
    optimizing everything that requires love"). On the ATLAS chart your node's name, your mirror node's name (it often sits close
    by, e.g. Norwegian Sea and Gulf Stream), the Schumann mode labels and street names could print over one another or run off the
@@ -7297,7 +7452,7 @@ html body #g88Bl${X}{background:${VOICE} top/100% 1px no-repeat!important;border
 })();
 
 </script>
-<script>__p(97,"/* c114 \u00b7 an app, not a website (owner, Dec 27 14:51 UTC: T")</script><script>
+<script>__p(98,"/* c114 \u00b7 an app, not a website (owner, Dec 27 14:51 UTC: T")</script><script>
 /* c114 · an app, not a website (owner, Dec 27 14:51 UTC: "The app feels like a compressed website. I actually need help here. I've asked
    several diff ways to get over this hump. It's our issue. Priority number one"; Dec 27 00:04: "it cannot feel like ... separate ... Pages").
    The shell stops being a web document:
@@ -7401,7 +7556,7 @@ html.c114 header.top .hdr-r{font-variant-numeric:tabular-nums}
 })();
 
 </script>
-<script>__p(98,"/* c110 \u00b7 one piece (owner, Dec 26 23:31 UTC: It's starting")</script><script>
+<script>__p(99,"/* c110 \u00b7 one piece (owner, Dec 26 23:31 UTC: It's starting")</script><script>
 /* c110 · one piece (owner, Dec 26 23:31 UTC: "It's starting to look pretty good yet. Adhesiveness is not quite obvious yet. How do we
    unify all these pages once and for all?"; with Dec 26 22:11 "ALL IS ONE", 20:23 "Gel, flow, beautifully blend").
    The five pages become five movements of one piece, held together by your state and your chord line:
@@ -7536,7 +7691,7 @@ html{--st:#3dc1a2}
 })();
 
 </script>
-<script>__p(99,"/* c111 \u00b7 one journey, not five pages (owner, Dec 27 00:04 U")</script><script>
+<script>__p(100,"/* c111 \u00b7 one journey, not five pages (owner, Dec 27 00:04 U")</script><script>
 /* c111 · one journey, not five pages (owner, Dec 27 00:04 UTC: "The app still feels like a website... it cannot feel like ... separate
    ... Pages ever ever ever ... it all needs to work together ... make it not a problem at all immediately").
    MOONSHINE becomes one continuous journey. You never "change page": at the end of each movement your chord line carries you on, and
@@ -7652,7 +7807,7 @@ html{--st:#3dc1a2}
 })();
 
 </script>
-<script>__p(100,"/* c115 \u00b7 the signal is the person (owner, Dec 27 14:56 UTC:")</script><script>
+<script>__p(101,"/* c115 \u00b7 the signal is the person (owner, Dec 27 14:56 UTC:")</script><script>
 /* c115 · the signal is the person (owner, Dec 27 14:56 UTC: "Signal is the human, NOT necessarily a page that has us fucking a doorknob").
    No doorway, no hub to open: the person's live state shapes the whole stage wherever they are. A soft light at the edges of the screen
    takes their state colour, beats with their heartbeat and swells with their breath; when their signal is dysregulated the beat runs
@@ -7693,7 +7848,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
 })();
 
 </script>
-<script>__p(101,"/* c116 \u00b7 the right movement when it makes sense (owner, Dec")</script><script>
+<script>__p(102,"/* c116 \u00b7 the right movement when it makes sense (owner, Dec")</script><script>
 /* c116 · the right movement when it makes sense (owner, Dec 27 14:58 UTC: "Signal can visit ALL this. WHEN IT MAKES SENSE."; 14:56:
    "Signal is the human, NOT necessarily a page that has us fucking a doorknob").
    Every movement stays reachable; the app brings forward the one that fits the person's state right now:
@@ -7754,7 +7909,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
 })();
 
 </script>
-<script>__p(102,"/* c117 \u00b7 your shift, proven in action (owner, Dec 27 15:14 ")</script><script>
+<script>__p(103,"/* c117 \u00b7 your shift, proven in action (owner, Dec 27 15:14 ")</script><script>
 /* c117 · your shift, proven in action (owner, Dec 27 15:14 UTC: "What makes this app better than the others? How are we proving that?
    Not in words, rather in action. High performance!!").
    Other apps give you a score. MOONSHINE shows you moving: right under the readings line, on every movement, a live trace of your
@@ -7839,7 +7994,7 @@ html body main>#g88Row:not(:has(details[open]))~#c117${X}{display:none!important
 })();
 
 </script>
-<script>__p(103,"/* c118 G88STEADY (owner Dec 27 15:25 Mindful of glitches. ")</script><script>
+<script>__p(104,"/* c118 G88STEADY (owner Dec 27 15:25 Mindful of glitches. ")</script><script>
 /* c118 G88STEADY (owner Dec 27 15:25 "Mindful of glitches. The screen jumps around no matter the page."):
    the screen stays where you are. Whatever grows, loads or moves above you, your place holds.
    1. Own scroll anchoring for the app pane (iPhone Safari has none): the thing you're looking at stays put.
@@ -7969,7 +8124,7 @@ html body main>#g88Row:not(:has(details[open]))~#c117${X}{display:none!important
 })();
 
 </script>
-<script>__p(104,"/* c119 G88ONE (owner Dec 27 16:05: It is not unified it is")</script><script>
+<script>__p(105,"/* c119 G88ONE (owner Dec 27 16:05: It is not unified it is")</script><script>
 /* c119 G88ONE (owner Dec 27 16:05: "It is not unified it is not unified. It is not unified make it fucking so."
    and his rule "nothing removed, depth one tap deeper"):
    1. One signal bar, not three: the floating mini pill folds into the signal chip in the top bar, which gains
@@ -8048,5 +8203,5 @@ html body main>#g88Row:not(:has(details[open]))~#c117${X}{display:none!important
 })();
 
 </script>
-<script>__p(105,"END")</script></body>
+<script>__p(106,"END")</script></body>
 </html>
