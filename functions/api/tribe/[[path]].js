@@ -21,6 +21,7 @@ const LEVELS = [10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 const PARTS = ["face", "arc", "state", "radiance", "sky", "layers", "quotients", "place", "music", "creations"];
 const DEF = { core: ["face", "arc", "state", "radiance", "music"], pi: ["face", "arc", "radiance"], date: ["face", "arc", "sky"], aligned: ["face", "arc"], everyone: ["face", "arc"] };   /* T10: strangers see the veil at half their ceiling */
 const STALE_MS = 12 * 3600e3, DAY = 86400e3;
+const CHANNELS = ["signal", "work", "create", "recovery", "sound", "gratitude"];
 const REL_WORD = { core: "Core Resonance", pi: "PI Circle", date: "DATE88 match" };
 const HELD = { stranger: "Not aligned. Clarity limited.", aligned: "In tune by the math. Connect to see more.", linked: "Connected. Not aligned by the math yet." };
 
@@ -78,7 +79,7 @@ export async function onRequest(ctx) {
   const { request: req, env, params } = ctx, db = env.TRIBE_DB; if (!db) return err("TRIBE database not connected", 503);
   const path = (params.path || []).join("/"), M = req.method, t = now();
   try {
-    if (path === "status" && M === "GET") return json({ open: env.TRIBE_OPEN === "1", levels: LEVELS });
+    if (path === "status" && M === "GET") return json({ open: env.TRIBE_OPEN === "1", levels: LEVELS, samples: env.TRIBE_SAMPLES !== "0" });   /* TRIBE_SAMPLES = "0" hides every sample profile for everyone */
     /* join: closed until the owner opens TRIBE; an invite code works meanwhile */
     if (path === "join" && M === "POST") { const b = await body(req, 4e3);
       if (env.TRIBE_OPEN !== "1" && !(env.TRIBE_INVITE_HASH && typeof b.invite === "string" && b.invite.length >= 16 && eq(await sha(b.invite), env.TRIBE_INVITE_HASH))) return err("TRIBE opens soon", 403);
@@ -90,7 +91,7 @@ export async function onRequest(ctx) {
     const me = await auth(req, db); if (!me) return err("sign in first", 401);
     if (path === "me" && M === "GET") { return json({ me: await card(db, me, "self", me, t), lens: lensOf(me) }); }
     if (path === "me" && M === "DELETE") { await db.batch([db.prepare("DELETE FROM faces WHERE member=?1").bind(me.id), db.prepare("DELETE FROM links WHERE a=?1 OR b=?1").bind(me.id),
-        db.prepare("DELETE FROM blooms WHERE member=?1").bind(me.id), db.prepare("DELETE FROM activity WHERE to_member=?1 OR from_member=?1").bind(me.id), db.prepare("DELETE FROM tunes WHERE a=?1 OR b=?1").bind(me.id), db.prepare("DELETE FROM members WHERE id=?1").bind(me.id)]); return json({ deleted: true }); }
+        db.prepare("DELETE FROM blooms WHERE member=?1").bind(me.id), db.prepare("DELETE FROM activity WHERE to_member=?1 OR from_member=?1").bind(me.id), db.prepare("DELETE FROM tunes WHERE a=?1 OR b=?1").bind(me.id), db.prepare("DELETE FROM posts WHERE member=?1 OR room LIKE ?2").bind(me.id, "%" + me.id + "%"), db.prepare("DELETE FROM members WHERE id=?1").bind(me.id)]); return json({ deleted: true }); }
     /* a live reading from the device (the app computes H and state with GATE88's own math; the server only stores them) */
     if (path === "reading" && M === "POST") { const b = await body(req, 2e3); const arc = Math.round(+b.arc); if (!(arc >= 1 && arc <= 88)) return err("arc must be 1 to 88");
       const h = isFinite(+b.h) ? clamp(+b.h) : null; await db.prepare("UPDATE members SET arc=?2,state=?3,h=?4,reading_at=?5 WHERE id=?1").bind(me.id, arc, st(b.state), h, t).run(); return json({ ok: true }); }
@@ -157,6 +158,22 @@ export async function onRequest(ctx) {
         const rel = await relation(db, me.id, oid); if (rel === "stranger" || rel === "aligned") continue;
         out.push({ id: x.id, role: x.a === me.id ? "asked" : "invited", status: x.ended || x.until <= t ? "ended" : x.at ? "live" : "pending", at: x.at, until: x.until, mine: me.arc, other: await card(db, m, rel, me, t) }); }
       return json({ now: t, tunes: out }); }
+    /* Channels (27 Dec "Slack meets WhatsApp"): group rooms everyone in TRIBE can read and post in; Direct: one-to-one, only
+       between people who've connected (a link both accepted). Samples live on the device only and never post here. */
+    const chm = path.match(/^channels\/([a-z0-9]{2,16})$/), dmm = path.match(/^dm\/([a-f0-9]{32})$/);
+    if (chm || dmm) { let room;
+      if (chm) { if (!CHANNELS.includes(chm[1])) return err("no such channel", 404); room = "ch:" + chm[1]; }
+      else { const o = dmm[1]; if (o === me.id) return err("who?");
+        const ok = await db.prepare("SELECT 1 FROM links WHERE status='accepted' AND ((a=?1 AND b=?2) OR (a=?2 AND b=?1))").bind(me.id, o).first(); if (!ok) return err("connect first", 403);
+        room = "dm:" + [me.id, o].sort().join(":"); }
+      if (M === "GET") { const r = await db.prepare("SELECT p.id,p.member,p.text,p.at,m.handle,m.arc,m.lens FROM posts p JOIN members m ON m.id=p.member WHERE p.room=?1 ORDER BY p.at DESC LIMIT 60").bind(room).all();
+        const posts = (r.results || []).reverse().map(x => { const o = { id: x.id, member: x.member, handle: x.handle, text: x.text, at: x.at }; if (x.member === me.id || dmm || shows(lensOf(x), "everyone", "arc", t)) o.arc = x.arc; return o; });
+        return json({ posts }); }
+      if (M === "POST") { const b = await body(req, 4e3), text = String(b.text || "").replace(/\s+/g, " ").trim().slice(0, 600); if (!text) return err("say something");
+        const last = await db.prepare("SELECT at FROM posts WHERE member=?1 ORDER BY at DESC LIMIT 1").bind(me.id).first(); if (last && t - last.at < 2500) return err("one moment", 429);
+        const id = rid(12); await db.prepare("INSERT INTO posts (id,room,member,text,at) VALUES (?1,?2,?3,?4,?5)").bind(id, room, me.id, text, t).run();
+        if (dmm) await note(db, dmm[1], me.id, "dm", room, `${me.handle || "Someone"} sent you a message`);
+        return json({ id, at: t }, 201); } }
     if (path === "activity" && M === "GET") { const r = await db.prepare("SELECT id,from_member,kind,ref,text,at FROM activity WHERE to_member=?1 ORDER BY at DESC LIMIT 100").bind(me.id).all(); return json({ activity: r.results || [] }); }
     return err("unknown", 404);
   } catch (e) { return err(String(e && e.message || e).slice(0, 120), /too large/.test(String(e)) ? 413 : 400); }

@@ -41,3 +41,9 @@ CREATE TABLE IF NOT EXISTS tunes (
 );
 CREATE INDEX IF NOT EXISTS tunes_a ON tunes(a);
 CREATE INDEX IF NOT EXISTS tunes_b ON tunes(b);
+CREATE TABLE IF NOT EXISTS posts (
+  id TEXT PRIMARY KEY, room TEXT NOT NULL,   -- ch:<channel> or dm:<id>:<id> (sorted)
+  member TEXT NOT NULL, text TEXT NOT NULL, at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS posts_room ON posts(room, at);
+CREATE INDEX IF NOT EXISTS posts_member ON posts(member, at);
