@@ -7231,7 +7231,10 @@ html{--st:#3dc1a2}
     ctx.clearRect(0, 0, W, H);
     const beat = still ? 0 : (t * bpm / 60) % 1;
     for (const q of PAGES) {
-      const a = ANG[q] * Math.PI / 180, ex = cx + Math.cos(a) * (R - 26), ey = cy + Math.sin(a) * (R - 26), sx = cx + Math.cos(a) * (C / 2 + 4), sy = cy + Math.sin(a) * (C / 2 + 4);
+      const a = ANG[q] * Math.PI / 180, dx = cx + Math.cos(a) * R, dy = cy + Math.sin(a) * R;
+      /* the line stops at the edge of the dock (icon and its words), never running through them */
+      let k = C / 2 + 6; while (k < R) { const x = cx + Math.cos(a) * k, y = cy + Math.sin(a) * k; if (Math.abs(x - dx) < 50 && y > dy - 26 && y < dy + 74) break; k += 2; }
+      const ex = cx + Math.cos(a) * (k - 4), ey = cy + Math.sin(a) * (k - 4), sx = cx + Math.cos(a) * (C / 2 + 4), sy = cy + Math.sin(a) * (C / 2 + 4);
       const on = q === p, nx = -Math.sin(a), ny = Math.cos(a), len = Math.hypot(ex - sx, ey - sy), steps = 28;
       ctx.beginPath();
       for (let i = 0; i <= steps; i++) {
