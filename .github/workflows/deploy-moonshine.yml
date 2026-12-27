@@ -1,14 +1,15 @@
 # Puts the MOONSHINE site (the site/ folder on this branch) live on the existing
 # Cloudflare Pages project "moonshine-app" every time this branch changes.
-# Needs two repository secrets: CLOUDFLARE_API_TOKEN (Cloudflare Pages: Edit only)
-# and CLOUDFLARE_ACCOUNT_ID. Free plans only. The voice files on main and its
-# GitHub Pages site are not touched.
+# Needs two repository secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Free plans only.
+# TRIBE's backend (functions/ + the D1 database "tribe") goes up with the site only when the token can also
+# reach D1 (token permission "D1: Edit" next to "Cloudflare Pages: Edit"). Without it, the site deploys exactly
+# as before and TRIBE stays on this phone. The voice files on main and its GitHub Pages site are not touched.
 name: Deploy MOONSHINE to Cloudflare Pages
 
 on:
   push:
     branches: [moonshine-site]
-    paths: ["site/**", ".github/workflows/deploy-moonshine.yml"]
+    paths: ["site/**", "functions/**", "tribe-schema.sql", "wrangler.toml", ".github/workflows/deploy-moonshine.yml"]
   workflow_dispatch:
 
 permissions:
@@ -35,6 +36,29 @@ jobs:
           fi
           test -f site/index.html
           echo "Files to deploy: $(find site -type f | wc -l)"
+
+      - name: TRIBE database (skipped if the token can't reach D1)
+        id: d1
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          echo "ok=0" >> "$GITHUB_OUTPUT"
+          test -f wrangler.toml && test -d functions || { echo "No TRIBE backend in this commit."; exit 0; }
+          npm i -g wrangler@3 >/dev/null 2>&1
+          if ! wrangler d1 list --json > /tmp/d1.json 2>/tmp/d1.err; then echo "::warning::The Cloudflare token can't reach D1 yet (add D1: Edit). Deploying the site without TRIBE's backend."; cat /tmp/d1.err | tail -3; exit 0; fi
+          id() { node -e "const l=JSON.parse(require('fs').readFileSync('/tmp/d1.json','utf8'));const d=l.find(x=>x.name==='tribe');process.stdout.write(d?(d.uuid||d.database_id||''):'')"; }
+          ID=$(id)
+          if [ -z "$ID" ]; then wrangler d1 create tribe && wrangler d1 list --json > /tmp/d1.json && ID=$(id); fi
+          if [ -z "$ID" ]; then echo "::warning::Couldn't create the TRIBE database."; exit 0; fi
+          sed -i "s/SET_WHEN_CREATED/$ID/" wrangler.toml
+          wrangler d1 execute tribe --remote --file tribe-schema.sql
+          echo "ok=1" >> "$GITHUB_OUTPUT"
+
+      - name: Site only, when TRIBE's database isn't reachable
+        if: steps.d1.outputs.ok != '1'
+        run: rm -rf functions wrangler.toml
 
       - name: Deploy site/ to moonshine-app
         uses: cloudflare/wrangler-action@v3
