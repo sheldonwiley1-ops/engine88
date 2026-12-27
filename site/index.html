@@ -6170,7 +6170,7 @@ ${T} svg image.vl-img{pointer-events:none}`;
 (function () {
   "use strict";
   if (window.G88CIRCLE) return;
-  const NS = "http://www.w3.org/2000/svg", T = "html body #d-tribe.tc-on[data-tc]";
+  const NS = "http://www.w3.org/2000/svg", T = "html body #d-tribe.tc-on[data-tc]:not(#g88zE):not(#g88zF):not(#g88zG)";
   const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const hue = a => Math.round(((+a || 1) - 1) / 88 * 330 + 270) % 360;
   const CONS = [7, 5, 4, 3, 8, 9, 0, 2, 10, 1, 11, 6], pc = (a, b) => ((((+b - +a) % 12) + 12) % 12);
