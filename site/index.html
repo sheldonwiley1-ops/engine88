@@ -6116,12 +6116,11 @@ window.G88FACES = {"1":"data:image/webp;base64,UklGRvoEAABXRUJQVlA4IO4EAABwGACdA
     if (!src || c <= 0) { const g = x.createRadialGradient(W * .38, H * .34, W * .05, W / 2, H / 2, W * .55); g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(.35, `hsl(${h},72%,58%)`); g.addColorStop(1, `hsl(${h},72%,28%)`); x.fillStyle = g; x.fillRect(0, 0, W, H); x.restore(); return; }
     if (c >= .999) { x.drawImage(src, 0, 0, W, H); x.restore(); return; }
     const N = Math.max(5, Math.round(6 + 58 * c)), cell = W / N, o = document.createElement("canvas"); o.width = o.height = N; const ox = o.getContext("2d"); ox.drawImage(src, 0, 0, N, N);
-    let d = null; try { d = ox.getImageData(0, 0, N, N).data; } catch (e) { }
+    /* Dec 27: no pixel read (some browsers refuse getImageData, which left every tile the arc colour); the tiles are a clip, the face is drawn once through it, then the arc tint */
     x.fillStyle = `hsl(${h},72%,58%)`; x.fillRect(0, 0, W, H);
-    const t = .45 * (1 - c), [tr, tg, tb] = hslRgb(h / 360, .72, .58), rad = cell * .32;
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = (j * N + i) * 4; const pr = d ? d[k] : tr, pg = d ? d[k + 1] : tg, pb = d ? d[k + 2] : tb;
-      x.fillStyle = `rgb(${Math.round(pr + (tr - pr) * t)},${Math.round(pg + (tg - pg) * t)},${Math.round(pb + (tb - pb) * t)})`; const gp = Math.min(.4, cell * .08), px = i * cell + gp, py = j * cell + gp, s = cell - 2 * gp;   /* Dec 27: the gap scales with the tile, so small faces (the circle draws them at 40-52 px) show the portrait, not the background */
-      x.beginPath(); if (x.roundRect) x.roundRect(px, py, s, s, rad); else x.rect(px, py, s, s); x.fill(); }
+    const t = .45 * (1 - c), rad = cell * .32, gp = Math.min(.4, cell * .08), s = cell - 2 * gp; x.beginPath();
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const px = i * cell + gp, py = j * cell + gp; if (x.roundRect) x.roundRect(px, py, s, s, rad); else x.rect(px, py, s, s); }
+    x.clip(); x.imageSmoothingEnabled = false; x.drawImage(o, 0, 0, W, H); x.globalAlpha = t; x.fillRect(0, 0, W, H); x.globalAlpha = 1;
     x.restore(); }
   function hslRgb(h, s, l) { const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q, f = t => { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
     return [f(h + 1 / 3), f(h), f(h - 1 / 3)].map(v => Math.round(v * 255)); }
