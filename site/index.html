@@ -4796,8 +4796,9 @@ html body #d-shine #c98Fit${X}{display:block!important;margin:18px 0 0!important
     if (html !== fitSig) { fitSig = html; c.innerHTML = html; }
   }
   const tick = () => { try { sound(); } catch (x) { } try { fit(); } catch (x) { } };
-  const go = () => { tick(); setInterval(tick, 1500); addEventListener("hashchange", () => setTimeout(tick, 80)); };
-  if (document.readyState === "complete") setTimeout(go, 500); else addEventListener("load", () => setTimeout(go, 500));
+  const go = () => { try { tick(); } catch (x) { } setInterval(tick, 1500); addEventListener("hashchange", () => setTimeout(tick, 80)); };
+  /* Dec 27: placed as soon as the page is parsed, so "How your numbers fit" takes its place before the chord line does, never after */
+  if (document.readyState !== "loading") go(); else addEventListener("DOMContentLoaded", go);
 })();
 
 </script>
