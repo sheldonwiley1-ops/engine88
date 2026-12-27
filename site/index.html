@@ -7488,7 +7488,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
   function settle() {
     if (shown) return; const now = performance.now();
     const m = main(), hero = m && m.firstElementChild, read = !hero || !/Not read yet/i.test(hero.textContent || "");
-    if (loaded && ((read && now - last > 600) || now - lt > 10000)) { show(); requestAnimationFrame(() => { lockHeader(); pick(); }); return; }
+    if (loaded && ((read && now - last > 1500) || now - lt > 10000)) { show(); requestAnimationFrame(() => { lockHeader(); pick(); }); return; }
     setTimeout(settle, 100);
   }
   let LS = false;
