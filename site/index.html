@@ -7713,7 +7713,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
       read = (!hero || !/Not read yet/i.test(hero.textContent || "")) && (!row || !/not read yet/i.test(row.textContent || ""));
     /* the app has placed its movements once one of them is on (the main module can run well after the page loads) */
     const on = document.querySelector("main .dest.on"); if (on && !settle.on) settle.on = now;
-    if (!shown && loaded && settle.on && now - settle.on > 350) show();
+    if (!shown && loaded && settle.on && now - settle.on > 350 && now - last > 500) show();
     if (shown && !done) { floors(); return; }
     setTimeout(settle, 100);
   }
@@ -7723,7 +7723,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
      any section growing or shrinking while it loads keeps the page hidden a little longer. */
   const rzH = new WeakMap(), rzLog = [];
   try { const rz = new ResizeObserver(es => { if (done) return; const now = performance.now(); for (const e of es) { const t = e.target, r = e.contentRect, k = (t.id || t.className || t.tagName) + "", h = Math.round(r.height); if (rzH.get(t) !== h) { rzH.set(t, h); last = now; rzLog.push(k.slice(0, 24) + " " + h + "@" + (now / 1000).toFixed(1)); if (rzLog.length > 6) rzLog.shift(); } } }), seen = new WeakSet();
-    const watch = () => { const m = main(); if (!m) return setTimeout(watch, 50); Array.from(m.children).forEach(c => { if (!seen.has(c)) { seen.add(c); rz.observe(c); } }); if (!done) setTimeout(watch, 250); else rz.disconnect(); };
+    const watch = () => { const m = main(); if (!m) return setTimeout(watch, 50); const pc = m.querySelector(".g88-page-container"); Array.from(m.children).concat(pc ? Array.from(pc.children) : []).forEach(c => { if (!seen.has(c)) { seen.add(c); rz.observe(c); } }); if (!done) setTimeout(watch, 250); else rz.disconnect(); };
     watch(); } catch (x) { }
   if (!LS) try { const r0 = new ResizeObserver(() => { last = performance.now(); }); const QUIET = "#g88Chord,#c117,#c111sig,#c119pl,canvas,svg,[aria-live],.hov-wave";
     const m0 = new MutationObserver(ms => { for (const x of ms) { const n = x.target.nodeType === 1 ? x.target : x.target.parentElement; if (n && !n.closest(QUIET)) { last = performance.now(); return; } } });
