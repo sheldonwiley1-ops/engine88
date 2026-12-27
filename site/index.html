@@ -5452,6 +5452,8 @@ html body #hzNow.hzempty${X}>.hzrow,html body #hzNow.hzempty${X}>canvas{display:
   document.head.appendChild(fcss);
   function apply() {
     for (const f of F) {
+      /* Dec 27: once TRIBE is one living circle, its chips open rooms and sounds; no second fold row for them */
+      if ((f.id === "trooms" || f.id === "tsnd") && document.querySelector("#d-tribe.tc-on")) { document.body.classList.remove("flw-c-" + f.id); const r0 = document.getElementById("flwr-" + f.id); if (r0) r0.remove(); continue; }
       let els; try { els = (f.el() || []).filter(Boolean); } catch (x) { els = []; }
       const on = open.has(f.id);
       document.body.classList.toggle("flw-c-" + f.id, !on);
@@ -7684,12 +7686,18 @@ html.c113open #c115a,html.c113open #c115b{display:none}
   const show = () => { if (shown) return; shown = true; document.documentElement.classList.add("g88in"); };
   function settle() {
     if (shown) return; const now = performance.now();
-    const m = main(), hero = m && m.firstElementChild, read = !hero || !/Not read yet/i.test(hero.textContent || "");
+    const m = main(), hero = m && m.firstElementChild, row = document.getElementById("g88Row"),
+      read = (!hero || !/Not read yet/i.test(hero.textContent || "")) && (!row || !/not read yet/i.test(row.textContent || ""));
     if (loaded && ((read && now - last > 1500) || now - lt > 10000)) { show(); requestAnimationFrame(() => { lockHeader(); pick(); }); return; }
     setTimeout(settle, 100);
   }
   let LS = false;
   try { new PerformanceObserver(l => { const m = main(); if (l.getEntries().some(e => (e.sources || []).some(s => s.node && m && m.contains(s.node)))) last = performance.now(); }).observe({ type: "layout-shift", buffered: true }); LS = true; } catch (x) { }
+  /* Dec 27 17:00: layout-shift entries skip the parts still faded out, so sizes of the page's own sections count too:
+     any section growing or shrinking while it loads keeps the page hidden a little longer. */
+  try { const rz = new ResizeObserver(() => { if (!shown) last = performance.now(); }), seen = new WeakSet();
+    const watch = () => { const m = main(); if (!m) return setTimeout(watch, 50); Array.from(m.children).forEach(c => { if (!seen.has(c)) { seen.add(c); rz.observe(c); } }); if (!shown) setTimeout(watch, 250); else rz.disconnect(); };
+    watch(); } catch (x) { }
   if (!LS) try { const r0 = new ResizeObserver(() => { last = performance.now(); }); const QUIET = "#g88Chord,#c117,#c111sig,#c119pl,canvas,svg,[aria-live],.hov-wave";
     const m0 = new MutationObserver(ms => { for (const x of ms) { const n = x.target.nodeType === 1 ? x.target : x.target.parentElement; if (n && !n.closest(QUIET)) { last = performance.now(); return; } } });
     const arm = () => { const m = main(); if (!m) return setTimeout(arm, 50); r0.observe(m); Array.from(m.children).forEach(c => r0.observe(c)); m0.observe(m, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "style"] }); setTimeout(() => { r0.disconnect(); m0.disconnect(); }, 15000); };
