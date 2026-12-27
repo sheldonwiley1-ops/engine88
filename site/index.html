@@ -6206,7 +6206,7 @@ ${T} .tn-code{font-family:ui-monospace,monospace;font-size:11.5px;word-break:bre
     else { h += `<p class="bl-sub">Your TRIBE code, to give a friend: <span class="tn-code">${esc(token.split(".")[0])}</span></p><div class="bl-row"><input type="text" data-tn="code" maxlength="40" placeholder="A friend's TRIBE code" aria-label="A friend's TRIBE code"><button type="button" class="bl-s" data-tn="add">Connect</button></div><p class="bl-sub">You choose who you connect with. Whether it's Core or circle is the math's call, from your two arcs.</p>`;
       const asks = acts.filter(a => a.kind === "asked" && !circle.some(c => c.id === a.from_member)).slice(0, 10);
       if (asks.length) h += `<p class="bl-k" style="margin-top:12px">Asking to join you</p>` + asks.map(a => `<div class="tn-p"><span class="tn-t"><b>${a.ref === "date" ? "A DATE88 match would like to connect" : "A member would like to connect"}</b></span><button type="button" class="bl-s" data-tn="accept" data-id="${a.from_member}" data-k="${esc(a.ref)}">Accept</button></div>`).join("");
-      h += `<p class="bl-k" style="margin-top:12px">Your circle</p>` + (circle.length ? circle.map(p => person(p, (p.bloom ? `<button type="button" class="bl-s" data-tn="echo" data-b="${p.bloom.id}">Echo</button><button type="button" class="bl-s" data-tn="hold" data-b="${p.bloom.id}">Hold</button>` : "") + (p.rel === "core" ? `<button type="button" class="bl-s" data-tn="anchor" data-id="${p.id}" aria-pressed="${anchors.includes(p.id)}">Anchor</button>` : ""))).join("") : `<p class="bl-sub">Give a friend your code, or add theirs.</p>`);
+      h += `<p class="bl-k" style="margin-top:12px">Your circle</p>` + (circle.length ? circle.map(p => person(p, (p.bloom ? `<button type="button" class="bl-s" data-tn="echo" data-b="${p.bloom.id}">Echo</button><button type="button" class="bl-s" data-tn="hold" data-b="${p.bloom.id}">Hold</button>` : "") + `<button type="button" class="bl-s" data-tt="start" data-id="${p.id}">Tune in</button>` + (p.rel === "core" ? `<button type="button" class="bl-s" data-tn="anchor" data-id="${p.id}" aria-pressed="${anchors.includes(p.id)}">Anchor</button>` : ""))).join("") : `<p class="bl-sub">Give a friend your code, or add theirs.</p>`);
       const ask = p => p.asked ? `<button type="button" class="bl-s" disabled>Asked</button>` : `<button type="button" class="bl-s" data-tn="addid" data-id="${p.id}">Connect</button>`,
         grp = [["core", "In your Core by the math"], ["pi", "In your circle by the math"], [null, "Also in TRIBE now"]];
       for (const [tn, title] of grp) { const g = people.filter(p => (p.tune || null) === tn).slice(0, tn ? 11 : 12); if (g.length) h += `<p class="bl-k" style="margin-top:12px">${title}</p>` + g.map(p => person(p, ask(p))).join(""); }
@@ -6235,6 +6235,73 @@ ${T} .tn-code{font-family:ui-monospace,monospace;font-size:11.5px;word-break:bre
     if (k === "send") { const who = (document.querySelector('#g88Bl [data-bl="who"]') || {}).value; if (who && who !== "none") { const line = ((document.querySelector('#g88Bl [data-bl="line"]') || {}).value || "").slice(0, 80);
         call("bloom", "POST", { audience: who === "core" ? "core" : who === "pi" ? "pi" : who === "date" ? "date" : "core", line }).then(r => { if (r.s === 201) say("Your Bloom reached your real circle too."); }); } }
     if (k === "anchorsend") call("company", "POST", {}); }, false);
+  /* ── Tune in together (owner 27 Dec 15:11 "Yes"). Two connected people hear their two arcs as one interval
+     (GATE88 SPINE_88 pitch, the interval named from your arc), breathe to one shared clock (6 breaths a minute),
+     and their veils lift side by side over the first minute, never past what each has earned. No numbers, no scores. ── */
+  const BR = 10000, BIN = 4000, LIFT = 60000; let tunes = [], tune = null, skew = 0, ac = null, vox = null, raf = 0, lastPoll = 0, dismissed = {}, endedAt = 0;
+  const tst = document.createElement("style"); tst.textContent = `
+#tnTune{position:fixed;inset:0;z-index:2147481000;display:flex;align-items:center;justify-content:center;color:#fff;font:15px/1.4 -apple-system,system-ui,sans-serif;background:radial-gradient(circle at 50% 42%,var(--tt1,#2a2050),#07060d 72%);opacity:0;transition:opacity .8s;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom)}
+#tnTune.on{opacity:1}#tnTune .tt-in{width:100%;max-width:420px;text-align:center}
+#tnTune .tt-faces{position:relative;height:190px;display:flex;align-items:center;justify-content:center;gap:34px}
+#tnTune .tt-f{width:112px;height:112px;border-radius:50%;background-size:cover;background-position:center;box-shadow:0 0 40px var(--tt2,#7c6cff55);transition:filter .3s linear,opacity .3s linear;position:relative;z-index:2}
+#tnTune .tt-ring{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;border:1.5px solid #ffffff40;box-shadow:0 0 60px #ffffff18 inset;z-index:1}
+#tnTune .tt-chord{font-size:18px;font-weight:600;margin:22px 0 4px}#tnTune .tt-cue{font-size:26px;font-weight:300;letter-spacing:.02em;margin:10px 0 6px;min-height:36px}
+#tnTune .tt-sub{opacity:.72;font-size:13px;margin:4px 0}#tnTune button{margin-top:26px;background:#ffffff1c;color:#fff;border:1px solid #ffffff40;border-radius:999px;padding:11px 24px;font:inherit}
+#tnToast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2147480900;background:#14121fee;color:#fff;border:1px solid #ffffff30;border-radius:18px;padding:12px 14px;display:flex;gap:8px;align-items:center;font:14px/1.35 -apple-system,system-ui,sans-serif;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#tnToast span{flex:1 1 auto}#tnToast button{background:#ffffff1c;color:#fff;border:1px solid #ffffff40;border-radius:999px;padding:8px 13px;font:inherit}#tnToast button.p{background:#fff;color:#111}`;
+  document.head.appendChild(tst);
+  const sNow = () => Date.now() + skew, nm = p => p ? (p.handle || (p.arc ? "Arc " + p.arc : "Your friend")) : "Your friend";
+  const pcOf = (a, b) => ((((+b - +a) % 12) + 12) % 12);
+  function pitch(mine, other) { let f = 0; try { f = window.G88BIO && G88BIO.hz ? +G88BIO.hz(mine) : 0; } catch (x) { } if (!(f > 0)) f = 432 * Math.pow(2, (mine - 49) / 12);
+    while (f >= 262) f /= 2; while (f < 131) f *= 2; return [f, f * Math.pow(2, (other ? pcOf(mine, other) || 12 : 12) / 12)]; }   /* the exact interval, played upward from your arc */
+  function breath(t) { const x = ((t % BR) + BR) % BR; return x < BIN ? 0.5 - 0.5 * Math.cos(Math.PI * x / BIN) : 0.5 + 0.5 * Math.cos(Math.PI * (x - BIN) / (BR - BIN)); }
+  function audioOn() { try { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); } if (ac.state === "suspended") ac.resume(); } catch (x) { } }
+  function voicesStart(fs) { if (!ac || vox) return; const out = ac.createGain(); out.gain.value = 0; out.connect(ac.destination);
+    const o = fs.map((f, i) => { const g = ac.createGain(); g.gain.value = i ? .5 : .55; g.connect(out); const a = ac.createOscillator(); a.type = "sine"; a.frequency.value = f; a.connect(g); a.start();
+      const b = ac.createOscillator(); b.type = "triangle"; b.frequency.value = f * 2; const bg = ac.createGain(); bg.gain.value = .07; b.connect(bg); bg.connect(g); b.start(); return [a, b]; });
+    vox = { out, o }; }
+  function voicesStop() { if (!vox || !ac) return; const v = vox; vox = null; try { v.out.gain.setTargetAtTime(0, ac.currentTime, .4); setTimeout(() => v.o.forEach(p => p.forEach(x => { try { x.stop(); } catch (e) { } })), 2500); } catch (x) { } }
+  function myFace() { const B = window.G88BLOOM, c = meCard && isFinite(+meCard.clarity) ? +meCard.clarity / 100 : 0; try { if (B && B.render && B.hasImg && B.hasImg() && c > 0) return B.render(c, 224); } catch (x) { } return null; }
+  function orb(a) { return `radial-gradient(circle at 38% 34%,#fff,hsl(${hue(a || 1)},72%,58%) 35%,hsl(${hue(a || 1)},72%,24%))`; }
+  function overlay() { let o = document.getElementById("tnTune"); if (o) return o; o = document.createElement("div"); o.id = "tnTune"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Tuned in");
+    o.innerHTML = `<div class="tt-in"><div class="tt-faces"><span class="tt-ring" aria-hidden="true"></span><span class="tt-f" data-w="me"></span><span class="tt-f" data-w="them"></span></div><p class="tt-chord"></p><p class="tt-cue" aria-live="polite"></p><p class="tt-sub"></p><button type="button" data-tt="leave">Leave</button></div>`;
+    document.body.appendChild(o); requestAnimationFrame(() => o.classList.add("on")); return o; }
+  function close() { cancelAnimationFrame(raf); raf = 0; voicesStop(); const o = document.getElementById("tnTune"); if (o) { o.classList.remove("on"); setTimeout(() => o.remove(), 800); } tune = null; }
+  function frame() { raf = requestAnimationFrame(frame); const o = document.getElementById("tnTune"); if (!o || !tune) return; const T = tune, P = T.other, t = sNow();
+    const fs = pitch(T.mine, P.arc), q = o.querySelector.bind(o);
+    o.style.setProperty("--tt1", `hsl(${hue(T.mine || 1)},45%,18%)`); o.style.setProperty("--tt2", `hsla(${hue(P.arc || 1)},80%,65%,.45)`);
+    q(".tt-chord").textContent = P.arc ? `Arc ${T.mine} and Arc ${P.arc} · ${P.chord || "one interval"}` : `Arc ${T.mine} with ${nm(P)}`;
+    const me = q('[data-w="me"]'), th = q('[data-w="them"]'); if (!me.dataset.set) { const u = myFace(); me.style.background = u ? `center/cover url("${u}")` : orb(T.mine); me.dataset.set = "1"; }
+    const f = FACES.get(P.id), fu = f && f.u ? f.u : ""; if (th.dataset.u !== fu) { th.dataset.u = fu; th.style.background = fu ? `center/cover url("${fu}")` : orb(P.arc); }
+    let cue = "", sub = P.label || "", b = .5, lift = 0;
+    if (T.status === "ended") { cue = endedAt && T.left ? "Until next time." : `${nm(P)} stepped away.`; sub = ""; if (vox && ac) vox.out.gain.setTargetAtTime(0, ac.currentTime, .5); if (!endedAt) endedAt = Date.now(); if (Date.now() - endedAt > 3500) { endedAt = 0; close(); } }
+    else if (T.status === "pending") { cue = T.role === "asked" ? `Waiting for ${nm(P)}…` : "Joining…"; b = breath(t); }
+    else if (t < T.at) { cue = "Together in a moment"; b = 0; }
+    else { b = breath(t - T.at); const x = (((t - T.at) % BR) + BR) % BR; cue = x < BIN ? "Breathe in" : "Breathe out"; lift = Math.min(1, (t - T.at) / LIFT);
+      if (ac && !vox) voicesStart(fs); if (vox) vox.out.gain.setTargetAtTime(.05 + .11 * b, ac.currentTime, .08);
+      if (t > T.until) { T.status = "ended"; T.left = true; } }
+    q(".tt-cue").textContent = cue; q(".tt-sub").textContent = sub ? sub + (lift < 1 && T.status === "live" ? " · your veils lift together" : "") : "";
+    q(".tt-ring").style.transform = `scale(${(.78 + .34 * b).toFixed(3)})`;
+    for (const el of [me, th]) { el.style.filter = `blur(${((1 - lift) * 10).toFixed(1)}px)`; el.style.opacity = (.45 + .55 * lift).toFixed(2); } }
+  function open(T) { tune = T; overlay(); if (!raf) raf = requestAnimationFrame(frame); }
+  function toast() { let el = document.getElementById("tnToast"); const inv = tunes.find(x => x.role === "invited" && x.status === "pending" && !dismissed[x.id] && (!tune || tune.id !== x.id));
+    if (!inv) { if (el) el.remove(); return; } if (!el) { el = document.createElement("div"); el.id = "tnToast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+    const h = `<span>${esc(nm(inv.other))}${inv.other.arc ? " · Arc " + inv.other.arc : ""} would like to tune in with you</span><button type="button" class="p" data-tt="join" data-id="${inv.id}">Tune in</button><button type="button" data-tt="later" data-id="${inv.id}">Not now</button>`;
+    if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } }
+  async function pollTune() { if (!token) return; const r = await call("tune"); if (r.s !== 200 || !r.j) return; skew = r.j.now - Date.now(); tunes = r.j.tunes || [];
+    for (const x of tunes) if (x.other && x.other.face && !FACES.get(x.other.id)) await face(x.other.id, x.other.face);
+    if (tune) { const n = tunes.find(x => x.id === tune.id); if (n) { const left = tune.left; Object.assign(tune, n); if (left) tune.left = true; } }
+    toast(); }
+  window.addEventListener("click", async e => { const t = e.target.closest && e.target.closest("[data-tt]"); if (!t) return; e.preventDefault(); e.stopPropagation(); const k = t.dataset.tt;
+    try {
+      if (k === "start") { audioOn(); const r = await call("tune", "POST", { to: t.dataset.id }); if (r.s !== 201) { say((r.j && r.j.error) || "Couldn't tune in just now."); return; }
+        const P = circle.find(p => p.id === t.dataset.id) || { id: t.dataset.id }; open({ id: r.j.id, role: "asked", status: "pending", at: 0, until: Date.now() + 3e5, mine: (now() || {}).arc, other: P }); await pollTune(); return; }
+      if (k === "join") { audioOn(); const id = t.dataset.id, x = tunes.find(y => y.id === id); const r = await call("tune/join", "POST", { id }); if (r.s !== 200) { dismissed[id] = 1; toast(); return; }
+        if (x) open(Object.assign({}, x, { status: "pending" })); await pollTune(); return; }
+      if (k === "later") { dismissed[t.dataset.id] = 1; toast(); return; }
+      if (k === "leave") { if (tune) { const id = tune.id; tune.status = "ended"; tune.left = true; call("tune/leave", "POST", { id }); } else close(); return; }
+    } catch (x) { } }, true);
+  setInterval(() => { if (!token) return; const fast = !!tune && tune.status !== "ended"; if (fast || Date.now() - lastPoll > 15000) { lastPoll = Date.now(); pollTune(); } }, 2000);
   /* ── loop ── */
   let busy = false;
   async function tick(force) { if (busy && !force) return; busy = true;
@@ -6243,7 +6310,7 @@ ${T} .tn-code{font-family:ui-monospace,monospace;font-size:11.5px;word-break:bre
       if (token) { await syncReading(); await syncLens(); await syncFace(); await pull(); await Promise.all([...circle, ...people].map(p => face(p.id, p.face))); }
       paint(); } catch (x) { } busy = false; }
   tick(); setInterval(tick, 15000);
-  window.G88TRIBENET = { tick, joined: () => !!token };
+  window.G88TRIBENET = { tick, joined: () => !!token, pollTune, tune: () => tune, breath, pitch };
 })();
 </script>
 <script>__p(88,"/* c104 \u00b7 calm (owner, Dec 25 22:53 UTC: KEEP working on cl")</script><script>

@@ -34,3 +34,10 @@ CREATE TABLE IF NOT EXISTS activity (
 CREATE INDEX IF NOT EXISTS act_to ON activity (to_member, at);
 CREATE INDEX IF NOT EXISTS bloom_member ON blooms (member, until);
 CREATE INDEX IF NOT EXISTS links_b ON links (b);
+CREATE TABLE IF NOT EXISTS tunes (
+  id TEXT PRIMARY KEY, a TEXT NOT NULL, b TEXT NOT NULL,   -- a asked b to tune in
+  created INTEGER NOT NULL, at INTEGER NOT NULL DEFAULT 0, -- at: shared start, set when b joins
+  until INTEGER NOT NULL, ended INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS tunes_a ON tunes(a);
+CREATE INDEX IF NOT EXISTS tunes_b ON tunes(b);

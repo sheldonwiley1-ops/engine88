@@ -90,7 +90,7 @@ export async function onRequest(ctx) {
     const me = await auth(req, db); if (!me) return err("sign in first", 401);
     if (path === "me" && M === "GET") { return json({ me: await card(db, me, "self", me, t), lens: lensOf(me) }); }
     if (path === "me" && M === "DELETE") { await db.batch([db.prepare("DELETE FROM faces WHERE member=?1").bind(me.id), db.prepare("DELETE FROM links WHERE a=?1 OR b=?1").bind(me.id),
-        db.prepare("DELETE FROM blooms WHERE member=?1").bind(me.id), db.prepare("DELETE FROM activity WHERE to_member=?1 OR from_member=?1").bind(me.id), db.prepare("DELETE FROM members WHERE id=?1").bind(me.id)]); return json({ deleted: true }); }
+        db.prepare("DELETE FROM blooms WHERE member=?1").bind(me.id), db.prepare("DELETE FROM activity WHERE to_member=?1 OR from_member=?1").bind(me.id), db.prepare("DELETE FROM tunes WHERE a=?1 OR b=?1").bind(me.id), db.prepare("DELETE FROM members WHERE id=?1").bind(me.id)]); return json({ deleted: true }); }
     /* a live reading from the device (the app computes H and state with GATE88's own math; the server only stores them) */
     if (path === "reading" && M === "POST") { const b = await body(req, 2e3); const arc = Math.round(+b.arc); if (!(arc >= 1 && arc <= 88)) return err("arc must be 1 to 88");
       const h = isFinite(+b.h) ? clamp(+b.h) : null; await db.prepare("UPDATE members SET arc=?2,state=?3,h=?4,reading_at=?5 WHERE id=?1").bind(me.id, arc, st(b.state), h, t).run(); return json({ ok: true }); }
@@ -141,6 +141,22 @@ export async function onRequest(ctx) {
       const kind = b.kind === "hold" ? "hold" : "echo"; await note(db, bl.member, me.id, kind, bl.id, kind === "hold" ? `Arc ${me.arc} held your note` : `Arc ${me.arc} echoed you`); return json({ ok: true }); }
     /* Anchors: only the member's own tap sends this, and it carries no state and no number */
     if (path === "company" && M === "POST") { const L = lensOf(me); for (const a of L.anchors) await note(db, a, me.id, "company", null, `Arc ${me.arc} would like company`); return json({ told: L.anchors.length }); }
+    /* Tune in together: two connected people hear their two arcs as one interval and breathe to one shared clock.
+       Their veils lift side by side, never past what each has earned. */
+    if (path === "tune" && M === "POST") { const b = await body(req, 1e3); if (!/^[a-f0-9]{32}$/.test(b.to || "")) return err("who?");
+      const rel = await relation(db, me.id, b.to); if (rel === "self" || rel === "stranger" || rel === "aligned") return err("connect first", 403);
+      await db.prepare("UPDATE tunes SET ended=1 WHERE (a=?1 OR b=?1) AND ended=0").bind(me.id).run();
+      const id = rid(16); await db.prepare("INSERT INTO tunes (id,a,b,created,at,until,ended) VALUES (?1,?2,?3,?4,0,?5,0)").bind(id, me.id, b.to, t, t + 5 * 60e3).run();
+      await note(db, b.to, me.id, "tune", id, `Arc ${me.arc} would like to tune in with you`); return json({ id }, 201); }
+    if (path === "tune/join" && M === "POST") { const b = await body(req, 1e3); const x = await db.prepare("SELECT * FROM tunes WHERE id=?1 AND b=?2 AND ended=0 AND until>?3").bind(String(b.id || ""), me.id, t).first(); if (!x) return err("that moment has passed", 404);
+      if (!x.at) { await db.prepare("UPDATE tunes SET ended=1 WHERE (a=?1 OR b=?1) AND ended=0 AND id<>?2").bind(me.id, x.id).run(); await db.prepare("UPDATE tunes SET at=?2, until=?3 WHERE id=?1").bind(x.id, t + 3000, t + 3000 + 10 * 60e3).run(); }
+      return json({ ok: true }); }
+    if (path === "tune/leave" && M === "POST") { const b = await body(req, 1e3); await db.prepare("UPDATE tunes SET ended=1 WHERE id=?1 AND (a=?2 OR b=?2)").bind(String(b.id || ""), me.id).run(); return json({ ok: true }); }
+    if (path === "tune" && M === "GET") { const r = await db.prepare("SELECT * FROM tunes WHERE (a=?1 OR b=?1) AND (until>?2 OR ended=1) AND created>?3 ORDER BY created DESC LIMIT 3").bind(me.id, t, t - 30 * 60e3).all(), out = [];
+      for (const x of r.results || []) { const oid = x.a === me.id ? x.b : x.a, m = await db.prepare("SELECT * FROM members WHERE id=?1").bind(oid).first(); if (!m) continue;
+        const rel = await relation(db, me.id, oid); if (rel === "stranger" || rel === "aligned") continue;
+        out.push({ id: x.id, role: x.a === me.id ? "asked" : "invited", status: x.ended || x.until <= t ? "ended" : x.at ? "live" : "pending", at: x.at, until: x.until, mine: me.arc, other: await card(db, m, rel, me, t) }); }
+      return json({ now: t, tunes: out }); }
     if (path === "activity" && M === "GET") { const r = await db.prepare("SELECT id,from_member,kind,ref,text,at FROM activity WHERE to_member=?1 ORDER BY at DESC LIMIT 100").bind(me.id).all(); return json({ activity: r.results || [] }); }
     return err("unknown", 404);
   } catch (e) { return err(String(e && e.message || e).slice(0, 120), /too large/.test(String(e)) ? 413 : 400); }
