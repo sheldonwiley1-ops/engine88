@@ -4683,7 +4683,7 @@ html body #d-vibe>#c98Snd${X}{order:-3!important;display:block!important;margin:
 html body #d-shine #c98Fit${X}{display:block!important;margin:18px 0 0!important;padding:0!important;background:none!important;border:0!important}
 html body main>#g88Row:not(:has(details[open]))~#c98Fit${X}{display:none!important}   /* Dec 27 18:39 "ABC/123": how your numbers fit opens with All readings, one tap deeper */
 html body #c98Snd .c98-g:not(.more) .c98-x${X}{display:none!important}
-html body #c99Studio:not(:has(.c99-bdr.flw-on)):not(:has(.c99-go.on))${X}{display:none!important}   /* the studio opens from its door, and stays while it plays */
+html body main #c99Studio:has(#c99Board[hidden]):not(:has(.c99-go.on))${X}:not(#g88s1):not(#g88s2):not(#g88s3){display:none!important}   /* the studio opens from its door, and stays while it plays */
 #c98Snd .c98-k,#c98Fit .c98-k{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin:0;background:${G};-webkit-background-clip:text;background-clip:text;color:transparent}
 #c98Snd h2{margin:6px 0 4px;font-size:clamp(26px,6vw,34px);line-height:1.08;font-weight:800;color:var(--ink,#16131f);letter-spacing:-.01em}
 #c98Snd .c98-sub{margin:0 0 16px;font-size:14px;line-height:1.5;color:var(--mut,#6b6880)}
