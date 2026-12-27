@@ -6451,7 +6451,7 @@ html body #d-tribe #tcCard .tc-note{font-size:12px;opacity:.62;margin:12px 0 0}
       for (const x of all) { const r = x.core ? 26 : 20, id = "tcc_" + x.k, h = hue(x.a);
         let c = defs.querySelector("#" + id); if (!c) { c = el("clipPath", { id }); c.appendChild(el("circle", { r })); defs.appendChild(c); } c.firstChild.setAttribute("cx", x.x.toFixed(1)); c.firstChild.setAttribute("cy", x.y.toFixed(1)); c.firstChild.setAttribute("r", r);
         const g = el("g", { class: "tc-n" + (x.live ? " live" : "") + (x.bloom ? " bloom" : "") + ((x.sample ? sel === x.a && !selReal : selReal === x.id) ? " sel" : ""), tabindex: 0, role: "button", "data-k": x.k,
-          "aria-label": `${x.name ? x.name + ", " : ""}arc ${x.a}${x.sample ? " (sample)" : ""}. ${x.label}${x.live ? ". Here now" : ""}${x.bloom ? ". Radiant" : ""}` });
+          "aria-label": `${x.name ? x.name + ", " : ""}arc ${x.a}${x.sample ? " (sample)" : ""}. ${String(x.label || "").replace(/\.$/, "")}${x.live ? ". Here now" : ""}${x.bloom ? ". Radiant" : ""}` });
         g.appendChild(el("circle", { class: "tc-glow", cx: x.x.toFixed(1), cy: x.y.toFixed(1), r: r + 9, fill: x.bloom ? "#ffd27a" : `hsl(${h},85%,62%)`, "fill-opacity": x.bloom ? .5 : .32 }));
         const fu = faceUrl(x); if (fu) g.appendChild(el("image", { href: fu, x: (x.x - r).toFixed(1), y: (x.y - r).toFixed(1), width: 2 * r, height: 2 * r, "clip-path": `url(#${id})`, preserveAspectRatio: "xMidYMid slice" }));
         else g.appendChild(el("circle", { cx: x.x.toFixed(1), cy: x.y.toFixed(1), r, fill: `hsl(${h},70%,48%)` }));
