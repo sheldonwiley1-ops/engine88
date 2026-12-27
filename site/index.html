@@ -6569,7 +6569,7 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
     /* SHINE puts "How your numbers fit" right under the banner (c98); the line follows it there instead of trading places with it */
     const nx = row.nextElementSibling, at0 = nx && nx.id === "c98Fit" ? nx : row;
     if (at0.nextElementSibling !== EL) at0.after(EL);
-    EL.hidden = row.hidden || !model;
+    EL.hidden = row.hidden; size();   /* Dec 27: full size from the first frame, so the chord arriving moves nothing */
     return true;
   }
   function size() {
@@ -7559,7 +7559,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
 #c117 .s-d b${X}{font-weight:800}
 #c117 .s-d .up${X}{color:#1fa37f}#c117 .s-d .dn${X}{color:#d9506f}
 #c117 canvas${X}{display:block;width:100%;height:64px;margin-top:6px}
-#c117 .s-f${X}{display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:color-mix(in srgb,var(--ink,#16131f) 50%,transparent);margin-top:2px}
+#c117 .s-f${X}{display:flex;min-height:1.4em;justify-content:space-between;font-size:10.5px;font-weight:700;color:color-mix(in srgb,var(--ink,#16131f) 50%,transparent);margin-top:2px}
 `;
   (document.head || document.documentElement).appendChild(css);
   const now = () => { try { return G88NOW.get() || {}; } catch (x) { return {}; } };
@@ -7612,7 +7612,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
     el.setAttribute("aria-label", `Your shift this visit: H ${f.h.toFixed(2)} when you opened MOONSHINE, ${l.h.toFixed(2)} now${f.s !== l.s ? `, from ${f.s} to ${l.s}` : ""}.`);
   }
   function tick() { try { sample(); draw(); } catch (x) { } }
-  setTimeout(tick, 1500); setInterval(() => { if (!document.hidden) tick(); }, EVERY);
+  tick(); setInterval(() => { if (!document.hidden) tick(); }, EVERY); { let n = 0; const early = setInterval(() => { try { if (mount() || ++n > 80) clearInterval(early); } catch (x) { clearInterval(early); } }, 100); }   /* Dec 27: in place from the start, so it never pushes the page later */
   setInterval(() => { try { mount(); } catch (x) { } }, 1000);
   addEventListener("hashchange", () => setTimeout(() => { try { draw(); } catch (x) { } }, 120));
   addEventListener("resize", () => { try { draw(); } catch (x) { } });
