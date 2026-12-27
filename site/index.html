@@ -6515,9 +6515,15 @@ html body #d-tribe #tcCard .tc-lanes span{font:600 11.5px/1 -apple-system,system
         const t = el("text", { x: x.x.toFixed(1), y: (x.y + r + 14).toFixed(1), "text-anchor": "middle" }); t.textContent = x.name ? String(x.name).slice(0, 10) : x.p ? x.p.first.slice(0, 10) : String(x.a); g.appendChild(t);
         G.appendChild(g); }
       const cap = s.querySelector(".tc-cap"), N = R.N;
-      cap.textContent = !samplesOn() && !R.real ? "Your circle fills as real people join." : R.real ? "Tap a face. Real people in white." : N && N.joined ? "Tap a face. Samples until your people connect." : "Tap a face. Samples until real people join.";
+      cap.textContent = !samplesOn() && !R.real ? "Your circle fills as real people join." : R.real ? "Tap a face. Real people in white." : N && N.joined ? "Tap a face. Samples until your people connect." : "Tap a face. Samples until real people join."; cap.dataset.base = cap.textContent;
       if (focus === "person") card(); }
+    tcTime(s);
   }
+  /* Dec 27 (owner: "complements the human rather than extracting"): after 12 minutes in TRIBE the caption says so, once, gently; no pop-up, no lock */
+  let tIn = 0;
+  function tcTime(s) { const cap = s.querySelector(".tc-cap"); if (!cap) return; const here = document.body.dataset.dest === "tribe" && !document.hidden;
+    if (!here) { tIn = 0; return; } const now = Date.now(); if (!tIn) tIn = now; const m = Math.floor((now - tIn) / 6e4);
+    const txt = m >= 12 ? `${m} minutes here. They'll be here later.` : (cap.dataset.base || cap.textContent); if (cap.textContent !== txt) cap.textContent = txt; }
   /* ── the moment line: what just happened, one at a time ── */
   function moments() { const out = [], N = net();
     if (N && N.joined) for (const a of N.acts || []) if (a.text && Date.now() - a.at < 864e5) out.push(a.text);
@@ -6598,7 +6604,7 @@ ${q ? `<p class="tc-line">${esc(q.l)}</p><div class="tc-lanes">${q.g.map(g => `<
   const ORDER = ["signal", "work", "create", "recovery", "sound", "gratitude"], STATES = ["STABILIZE", "OPTIMIZE", "OPTIMIZE", "PEAK", "RECOVERY"];
   const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const hue = a => Math.round(((+a || 1) - 1) / 88 * 330 + 270) % 360;
-  const TK = "g88.tribe.token", OFF = "g88.samples.off", MINE = "g88.ch.mine";
+  const TK = "g88.tribe.token", OFF = "g88.samples.off", MINE = "g88.ch.mine", SEEN = "g88.ch.seen";
   const me = () => { try { return window.G88NOW && G88NOW.get(); } catch (x) { return null; } };
   const members = () => { try { return (window.G88TRIBE && G88TRIBE.members()) || []; } catch (x) { return []; } };
   const coreOf = a => { try { return ((window.G88TRIBE && G88TRIBE.coreOf(a)) || []).map(Number); } catch (x) { return []; } };
@@ -6672,12 +6678,13 @@ ${P} .ch-say button{all:unset;cursor:pointer;padding:0 16px;border-radius:999px;
 ${P} .ch-foot{margin:9px 2px 0;font-size:12px;opacity:.62;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 ${P} .ch-foot button{all:unset;cursor:pointer;text-decoration:underline;font-weight:600}
 ${P} .ch-empty{margin:6px 2px 8px;font-size:14px;opacity:.78;line-height:1.4}
+${P} .ch-new,${P} .ch-end{align-self:center;margin:2px 0;font-size:12px;opacity:.6;text-align:center}${P} .ch-new{opacity:.8;font-weight:600}${P} .ch-end{padding:6px 0 2px}
 ${P} .ch-dl{display:flex;flex-direction:column;gap:8px}${P} .ch-dl button{display:flex;gap:10px;align-items:center;border-radius:16px;padding:8px 10px}
 ${P} button:focus-visible,${P} input:focus-visible{outline:2px solid #c552c8;outline-offset:2px}`;
   document.head.appendChild(st);
 
   /* ── the panel, under the circle, in the same place everything in TRIBE opens ── */
-  let mode = "ch", cur = "signal", dmWith = "", shellKey = "", logKey = "", note = "";
+  let mode = "ch", cur = "signal", dmWith = "", shellKey = "", logKey = "", note = ""; const seenPrev = {};
   const visible = () => { const d = document.getElementById("d-tribe"); return !!(d && d.dataset.tc === "channels" && document.body.dataset.dest === "tribe"); };
   function mount() { const d = document.getElementById("d-tribe"); if (!d) return null; let c = document.getElementById("tcChan");
     const after = document.getElementById("tcCard") || document.getElementById("tcStage"); if (!after || after.parentElement !== d) return null;
@@ -6703,7 +6710,12 @@ ${P} button:focus-visible,${P} input:focus-visible{outline:2px solid #c552c8;out
     const sk = JSON.stringify([mode, cur, dmWith, on(), !!token(), mode === "dm" && !dmWith ? ((net() || {}).circle || []).map(p => p.id + (p.label || "")) : 0]);
     if (sk !== shellKey) { shellKey = sk; logKey = ""; c.innerHTML = shell(c); }
     const log = c.querySelector(".ch-log"); if (!log) return;
-    const R = rows(), html = R.length ? R.map(rowHtml).join("") : `<p class="ch-empty">Nothing here yet.</p>`;
+    /* Dec 27: a channel has an end. New since you were here, then "You're caught up"; nothing pulls you to scroll forever */
+    let prev = 0; if (mode === "ch") { if (seenPrev[cur] === undefined) { let S = {}; try { S = JSON.parse(store().getItem(SEEN) || "{}") || {}; } catch (x) { }
+      seenPrev[cur] = +S[cur] || 0; S[cur] = Date.now(); try { store().setItem(SEEN, JSON.stringify(S)); } catch (x) { } } prev = seenPrev[cur]; }
+    const R = rows(); let html = "", put = !prev;
+    for (const r of R) { if (!put && !r.me && r.at > prev) { html += `<p class="ch-new">New since you were here</p>`; put = true; } html += rowHtml(r); }
+    html = R.length ? html + `<p class="ch-end">${mode === "ch" ? "You're caught up. In the order it was said: no algorithm, no counts." : "You're caught up."}</p>` : `<p class="ch-empty">Nothing here yet.</p>`;
     if (html !== logKey) { const near = !log.dataset.k || log.scrollHeight - log.scrollTop - log.clientHeight < 80; logKey = html; log.innerHTML = html; log.dataset.k = "1"; if (near) log.scrollTop = log.scrollHeight; } }
   async function send(text) { text = String(text || "").trim().slice(0, 600); if (!text) return;
     if (mode === "ch") { if (token()) { const r = await api("channels/" + cur, "POST", { text }); if (r && r.ok) { await pull(); return; } }
@@ -6717,7 +6729,13 @@ ${P} button:focus-visible,${P} input:focus-visible{outline:2px solid #c552c8;out
     const ch = t.closest("[data-ch]"); if (ch) { e.preventDefault(); cur = ch.dataset.ch; paint(); pull(); return; }
     const d = t.closest("[data-chd]"); if (d) { e.preventDefault(); dmWith = d.dataset.chd; paint(); pull(); return; }
     const x = t.closest("[data-chx]"); if (x) { e.preventDefault(); setOn(x.dataset.chx === "on"); } });
-  document.addEventListener("submit", e => { const f = e.target; if (!f || !f.matches || !f.matches("#tcChan [data-chs]")) return; e.preventDefault(); const i = f.querySelector("input"); const v = i.value; i.value = ""; send(v); });
+  const HARSH = /\b(hate|hates|stupid|idiot|idiots|dumb|shut up|loser|losers|trash|kill|worst|disgusting|pathetic|moron|morons)\b/i;
+  /* Dec 27: glimmers, not triggers. A post that reads harsh gets one breath first (here, privately); the person decides, and nothing is blocked */
+  document.addEventListener("submit", e => { const f = e.target; if (!f || !f.matches || !f.matches("#tcChan [data-chs]")) return; e.preventDefault(); const i = f.querySelector("input"); const v = i.value;
+    const letters = v.replace(/[^A-Za-z]/g, ""), loud = letters.length >= 8 && letters === letters.toUpperCase();
+    const ab = document.querySelector("#tcChan .ch-about"), b = f.querySelector("button");
+    if (mode === "ch" && !f.dataset.ok && (HARSH.test(v) || loud)) { f.dataset.ok = "1"; if (b) b.textContent = "Send anyway"; if (ab) { ab.dataset.d = ab.dataset.d || ab.textContent; ab.textContent = "Take a breath? Real people read this. Soften it, or send anyway."; } return; }
+    f.dataset.ok = ""; if (b) b.textContent = "Send"; if (ab && ab.dataset.d) ab.textContent = ab.dataset.d; i.value = ""; send(v); });
   setInterval(() => { if (visible()) paint(); }, 15000); setInterval(pull, 20000);
   setInterval(() => { if (!document.getElementById("tcChan")) mount(); }, 1500);
   window.G88PEOPLE = { mode: () => mode, on, set: setOn, person, face: sFace, bank: () => BANK.slice(), open, channels: () => ORDER.map(k => ({ id: k, name: CH[k].t })), paint };
