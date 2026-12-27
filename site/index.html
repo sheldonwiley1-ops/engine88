@@ -7739,7 +7739,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
      this phone, so the page under them never rises and falls as the text changes; kept between visits */
   try { const GK = "c118g:" + Math.round(innerWidth / 20), GH = JSON.parse(localStorage.getItem(GK) || "{}"), GS = new WeakSet();
     const gro = new ResizeObserver(es => { for (const e of es) { const t = e.target, h = Math.round(t.getBoundingClientRect().height); if (h > (GH[t.id] || 0) && h < 3000) { GH[t.id] = h; t.style.minHeight = h + "px"; try { localStorage.setItem(GK, JSON.stringify(GH)); } catch (x) { } } } });
-    const arm = () => { for (const id of ["c90Card"]) { const e = document.getElementById(id); if (e && !GS.has(e)) { GS.add(e); if (GH[id]) e.style.minHeight = GH[id] + "px"; gro.observe(e); } } };
+    const arm = () => { for (const id of ["c90Card", "c117"]) { const e = document.getElementById(id); if (e && !GS.has(e)) { GS.add(e); if (GH[id]) e.style.minHeight = GH[id] + "px"; gro.observe(e); } } };
     arm(); setInterval(arm, 1000); } catch (x) { }
   window.G88STEADY = { v: 1, rz: () => rzLog.join(" | "), held: () => hold, anchor: () => A };
 })();
