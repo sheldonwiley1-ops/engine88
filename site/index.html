@@ -7713,7 +7713,9 @@ html.c113open #c115a,html.c113open #c115b{display:none}
       read = (!hero || !/Not read yet/i.test(hero.textContent || "")) && (!row || !/not read yet/i.test(row.textContent || ""));
     /* the app has placed its movements once one of them is on (the main module can run well after the page loads) */
     const want = ((location.hash || "").slice(1).split("?")[0]) || document.body.dataset.dest || "shine", on = document.querySelector("main #d-" + want + ".dest.on") || (!document.getElementById("d-" + want) && document.querySelector("main .dest.on")); if (on && !settle.on) settle.on = now;
-    if (!shown && loaded && settle.on && now - settle.on > 1200 && now - last > 700) show();
+    /* and once your chord line has its chord: that is the last thing the app places on open */
+    let ch = false; try { ch = !!(window.G88CHORD && G88CHORD.get()); } catch (x) { } if (ch && !settle.ch) settle.ch = now;
+    if (!shown && loaded && settle.on && settle.ch && now - settle.on > 600 && now - settle.ch > 500 && now - last > 500) show();
     if (shown && !done) { floors(); return; }
     setTimeout(settle, 100);
   }
