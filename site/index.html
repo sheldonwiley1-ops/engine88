@@ -7730,7 +7730,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
 #c117 .s-d b${X}{font-weight:800}
 #c117 .s-d .up${X}{color:#1fa37f}#c117 .s-d .dn${X}{color:#d9506f}
 #c117 canvas${X}{display:block;width:100%;height:64px;margin-top:6px}
-html body main>#g88Row:not(:has(details[open]))+#c117${X}{display:none!important}
+html body main>#g88Row:not(:has(details[open]))~#c117${X}{display:none!important}   /* Dec 27 18:39 "ABC/123": your shift opens with All readings, one tap deeper */
 #c117 .s-f${X}{display:flex;min-height:1.4em;justify-content:space-between;font-size:10.5px;font-weight:700;color:color-mix(in srgb,var(--ink,#16131f) 50%,transparent);margin-top:2px}
 `;
   (document.head || document.documentElement).appendChild(css);
@@ -7755,7 +7755,7 @@ html body main>#g88Row:not(:has(details[open]))+#c117${X}{display:none!important
   }
   function mount() {
     const row = document.getElementById("g88Row"); if (!row || !row.parentNode || !row.offsetHeight) { if (!mount.h) mount.h = performance.now(); if (el && el.isConnected && performance.now() - mount.h > 1500) el.remove(); return false; } mount.h = 0;   /* the readings line blinks while it rebuilds; only a lasting absence takes this away */
-    if (!el) build(); const at = row; if (at.nextElementSibling !== el) at.after(el);   /* Dec 27 18:39 "ABC/123": your shift sits under All readings, one tap deeper */ return true;   /* after the chord line, which keeps its own place under the readings line */
+    if (!el) build(); const ch = document.getElementById("g88Chord"), at = ch && ch.parentNode === row.parentNode && !ch.hidden ? ch : row; if (at.nextElementSibling !== el) at.after(el); return true;   /* after the chord line, which keeps its own place under the readings line */
   }
   function draw() {
     if (!mount()) return;
