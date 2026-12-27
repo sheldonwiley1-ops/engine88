@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
-<head><style>html:not(.g88in) body>main{opacity:0}html.g88in body>main{opacity:1;transition:opacity .28s ease}@media (prefers-reduced-motion:reduce){html.g88in body>main{transition:none}}</style><script>setTimeout(function(){document.documentElement.classList.add('g88in')},9000);</script><script>window.__c116h=location.hash;try{if(!location.hash&&!/[?&]zoomout\b/.test(location.search)&&!sessionStorage.getItem("c116open")){var f=localStorage.getItem("c116fit");if(/^(shine|vibe|twinkl|atlas|tribe)$/.test(f||""))history.replaceState(null,"",location.pathname+location.search+"#"+f);}sessionStorage.setItem("c116open","1");}catch(e){}(function(){var P=window.__G88P=[],N=window.__G88PN=[];window.__p=function(i,n){P.push([i,performance.now()]);N[i]=n;};
+<head><style>html:not(.g88in) body>main>*:not(:first-child){opacity:0}html.g88in body>main>*{transition:opacity .35s ease}@media (prefers-reduced-motion:reduce){html.g88in body>main>*{transition:none}}</style><script>setTimeout(function(){document.documentElement.classList.add('g88in')},14000);</script><script>window.__c116h=location.hash;try{if(!location.hash&&!/[?&]zoomout\b/.test(location.search)&&!sessionStorage.getItem("c116open")){var f=localStorage.getItem("c116fit");if(/^(shine|vibe|twinkl|atlas|tribe)$/.test(f||""))history.replaceState(null,"",location.pathname+location.search+"#"+f);}sessionStorage.setItem("c116open","1");}catch(e){}(function(){var P=window.__G88P=[],N=window.__G88PN=[];window.__p=function(i,n){P.push([i,performance.now()]);N[i]=n;};
 if(!/[?&]perf\b/.test(location.search))return;var lt=0,ln=0;try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){lt+=e.duration;ln++;});}).observe({type:"longtask",buffered:true});}catch(x){}
 addEventListener("load",function(){setTimeout(function(){var nv=performance.getEntriesByType("navigation")[0]||{},d=[];for(var k=1;k<P.length;k++)d.push([P[k][1]-P[k-1][1],N[P[k-1][0]]]);d.sort(function(a,b){return b[0]-a[0]});
 var el=document.createElement("pre");el.id="g88perf";el.style.cssText="position:fixed;left:6px;right:6px;top:70px;z-index:2147483647;background:#111;color:#0f0;font:11px/1.35 monospace;padding:8px;white-space:pre-wrap;max-height:70vh;overflow:auto";
@@ -7486,7 +7486,8 @@ html.c113open #c115a,html.c113open #c115b{display:none}
   const show = () => { if (shown) return; shown = true; document.documentElement.classList.add("g88in"); };
   function settle() {
     if (shown) return; const now = performance.now();
-    if (loaded && (now - last > 450 || now - lt > (LS ? 2500 : 1800))) { show(); requestAnimationFrame(() => { lockHeader(); pick(); }); return; }
+    const m = main(), hero = m && m.firstElementChild, read = !hero || !/Not read yet/i.test(hero.textContent || "");
+    if (loaded && ((read && now - last > 600) || now - lt > 10000)) { show(); requestAnimationFrame(() => { lockHeader(); pick(); }); return; }
     setTimeout(settle, 100);
   }
   let LS = false;
