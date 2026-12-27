@@ -7712,7 +7712,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
     const m = main(), hero = m && m.firstElementChild, row = document.getElementById("g88Row"),
       read = (!hero || !/Not read yet/i.test(hero.textContent || "")) && (!row || !/not read yet/i.test(row.textContent || ""));
     /* the app has placed its movements once one of them is on (the main module can run well after the page loads) */
-    const on = document.querySelector("main .dest.on"); if (on && !settle.on) settle.on = now;
+    const want = ((location.hash || "").slice(1).split("?")[0]) || document.body.dataset.dest || "shine", on = document.querySelector("main #d-" + want + ".dest.on") || (!document.getElementById("d-" + want) && document.querySelector("main .dest.on")); if (on && !settle.on) settle.on = now;
     if (!shown && loaded && settle.on && now - settle.on > 1200 && now - last > 700) show();
     if (shown && !done) { floors(); return; }
     setTimeout(settle, 100);
