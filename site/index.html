@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
-<head><style>html:not(.g88in) body>main>*:not(:first-child){opacity:0}html.g88in body>main>*{transition:opacity .35s ease}@media (prefers-reduced-motion:reduce){html.g88in body>main>*{transition:none}}</style><script>setTimeout(function(){document.documentElement.classList.add('g88in')},14000);</script><script>window.__c116h=location.hash;try{if(!location.hash&&!/[?&]zoomout\b/.test(location.search)&&!sessionStorage.getItem("c116open")){var f=localStorage.getItem("c116fit");if(/^(shine|vibe|twinkl|atlas|tribe)$/.test(f||""))history.replaceState(null,"",location.pathname+location.search+"#"+f);}sessionStorage.setItem("c116open","1");}catch(e){}(function(){var P=window.__G88P=[],N=window.__G88PN=[];window.__p=function(i,n){P.push([i,performance.now()]);N[i]=n;};
+<head><style>html:not(.g88in) body>main>*:not(:first-child){opacity:0}html.g88in body>main>*{transition:opacity .25s ease}@media (prefers-reduced-motion:reduce){html.g88in body>main>*{transition:none}}html:not(.g88done) body>main>#g88Row{min-height:73px}html:not(.g88done) body>main>#g88Chord{min-height:446px}html:not(.g88done) body>main>#c117{min-height:125px}</style><script>setTimeout(function(){document.documentElement.classList.add('g88in')},3000);</script><script>window.__c116h=location.hash;try{if(!location.hash&&!/[?&]zoomout\b/.test(location.search)&&!sessionStorage.getItem("c116open")){var f=localStorage.getItem("c116fit");if(/^(shine|vibe|twinkl|atlas|tribe)$/.test(f||""))history.replaceState(null,"",location.pathname+location.search+"#"+f);}sessionStorage.setItem("c116open","1");}catch(e){}try{(function(){var k="c118h:"+Math.round(innerWidth/20)+":"+((location.hash||"#").slice(1)||"-"),h=JSON.parse(localStorage.getItem(k)||"null");if(!h)return;var s="";for(var i in h)if(/^[a-zA-Z0-9]+$/.test(i)&&h[i]>0&&h[i]<2000)s+="html:not(.g88done) body>main>#"+i+"{min-height:"+(h[i]|0)+"px!important}";var e=document.createElement("style");e.id="c118res";e.textContent=s;document.head.appendChild(e);})();}catch(e){}(function(){var P=window.__G88P=[],N=window.__G88PN=[];window.__p=function(i,n){P.push([i,performance.now()]);N[i]=n;};
 if(!/[?&]perf\b/.test(location.search))return;var lt=0,ln=0;try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){lt+=e.duration;ln++;});}).observe({type:"longtask",buffered:true});}catch(x){}
 addEventListener("load",function(){setTimeout(function(){var nv=performance.getEntriesByType("navigation")[0]||{},d=[];for(var k=1;k<P.length;k++)d.push([P[k][1]-P[k-1][1],N[P[k-1][0]]]);d.sort(function(a,b){return b[0]-a[0]});
 var el=document.createElement("pre");el.id="g88perf";el.style.cssText="position:fixed;left:6px;right:6px;top:70px;z-index:2147483647;background:#111;color:#0f0;font:11px/1.35 monospace;padding:8px;white-space:pre-wrap;max-height:70vh;overflow:auto";
@@ -7685,15 +7685,24 @@ html.c113open #c115a,html.c113open #c115b{display:none}
     requestAnimationFrame(() => { lockHeader(); pick(); });
     return true;
   }
-  /* the page appears once: it stays hidden while the app is still placing things (measured Dec 27: 14 layout moves in the first
-     7 s), then shows in one fade when nothing has moved for half a second. Never longer than 4 s after load. */
-  let last = performance.now(), loaded = document.readyState !== "loading", lt = 0, shown = false;
-  const show = () => { if (shown) return; shown = true; document.documentElement.classList.add("g88in"); };
+  /* the page shows at once: the sections above the fold (readings line, chord line, your shift) keep the size they had last
+     time on this phone, set before first paint, so content arriving can't push anything (coordinator 17:00: visible under about
+     a second, zero shifts). Once nothing has changed size for 1.5 s the sizes are kept for next time and the floors are lifted. */
+  let last = performance.now(), loaded = document.readyState !== "loading", lt = 0, shown = false, done = false;
+  const RK = () => "c118h:" + Math.round(innerWidth / 20) + ":" + ((location.hash || "#").slice(1) || "-");
+  const show = () => { if (shown) return; shown = true; document.documentElement.classList.add("g88in"); requestAnimationFrame(() => { lockHeader(); pick(); }); };
+  function keep() {
+    if (done) return; done = true; const h = {};
+    ["g88Row", "g88Chord", "c117"].forEach(id => { const e = document.getElementById(id); if (e && e.parentElement === main()) { const r = e.getBoundingClientRect(); if (r.height > 0) h[id] = Math.round(r.height); } });
+    try { localStorage.setItem(RK(), JSON.stringify(h)); } catch (x) { }
+    document.documentElement.classList.add("g88done");
+  }
   function settle() {
-    if (shown) return; const now = performance.now();
+    const now = performance.now();
     const m = main(), hero = m && m.firstElementChild, row = document.getElementById("g88Row"),
       read = (!hero || !/Not read yet/i.test(hero.textContent || "")) && (!row || !/not read yet/i.test(row.textContent || ""));
-    if (loaded && ((read && now - last > 1500) || now - lt > 10000)) { show(); requestAnimationFrame(() => { lockHeader(); pick(); }); return; }
+    if (!shown && loaded && (read || now - lt > 800)) show();
+    if (shown && !done && ((read && now - last > 1500) || now - lt > 12000)) { keep(); return; }
     setTimeout(settle, 100);
   }
   let LS = false;
@@ -7701,8 +7710,8 @@ html.c113open #c115a,html.c113open #c115b{display:none}
   /* Dec 27 17:00: layout-shift entries skip the parts still faded out, so sizes of the page's own sections count too:
      any section growing or shrinking while it loads keeps the page hidden a little longer. */
   const rzH = new WeakMap(), rzLog = [];
-  try { const rz = new ResizeObserver(es => { if (shown) return; const now = performance.now(); for (const e of es) { const t = e.target, r = e.contentRect, k = (t.id || t.className || t.tagName) + "", h = Math.round(r.height); if (rzH.get(t) !== h) { rzH.set(t, h); last = now; rzLog.push(k.slice(0, 24) + " " + h + "@" + (now / 1000).toFixed(1)); if (rzLog.length > 6) rzLog.shift(); } } }), seen = new WeakSet();
-    const watch = () => { const m = main(); if (!m) return setTimeout(watch, 50); Array.from(m.children).forEach(c => { if (!seen.has(c)) { seen.add(c); rz.observe(c); } }); if (!shown) setTimeout(watch, 250); else rz.disconnect(); };
+  try { const rz = new ResizeObserver(es => { if (done) return; const now = performance.now(); for (const e of es) { const t = e.target, r = e.contentRect, k = (t.id || t.className || t.tagName) + "", h = Math.round(r.height); if (rzH.get(t) !== h) { rzH.set(t, h); last = now; rzLog.push(k.slice(0, 24) + " " + h + "@" + (now / 1000).toFixed(1)); if (rzLog.length > 6) rzLog.shift(); } } }), seen = new WeakSet();
+    const watch = () => { const m = main(); if (!m) return setTimeout(watch, 50); Array.from(m.children).forEach(c => { if (!seen.has(c)) { seen.add(c); rz.observe(c); } }); if (!done) setTimeout(watch, 250); else rz.disconnect(); };
     watch(); } catch (x) { }
   if (!LS) try { const r0 = new ResizeObserver(() => { last = performance.now(); }); const QUIET = "#g88Chord,#c117,#c111sig,#c119pl,canvas,svg,[aria-live],.hov-wave";
     const m0 = new MutationObserver(ms => { for (const x of ms) { const n = x.target.nodeType === 1 ? x.target : x.target.parentElement; if (n && !n.closest(QUIET)) { last = performance.now(); return; } } });
