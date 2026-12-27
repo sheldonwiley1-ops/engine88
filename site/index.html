@@ -7162,6 +7162,7 @@ html{--st:#3dc1a2}
 #c113hub .u-pl${X}{color:#fff;background:linear-gradient(90deg,#9b5de5,#ef5186 55%,#f4a32f)}
 #c113hub .u-bk${X}{color:var(--ink,#16131f);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ink,#16131f) 22%,transparent) inset}
 html.c113open,html.c113open body{overflow:hidden!important}
+html.c113open #rfJourney,html.c113open nav.dock,html.c113open #c106dk,html.c113open #c110mini{visibility:hidden!important}
 `;
   (document.head || document.documentElement).appendChild(css);
 
@@ -7219,7 +7220,7 @@ html.c113open,html.c113open body{overflow:hidden!important}
   function layout() {
     const st = el.querySelector(".u-st"), w = st.clientWidth, h = st.clientHeight; if (!w || !h) return;
     if (W === w && H === h) return; W = w; H = h;
-    R = Math.max(112, Math.min(w / 2 - 64, (h - 150) / 2, 210)); C = Math.round(Math.max(118, Math.min(170, R * .8)));
+    R = Math.max(112, Math.min(w / 2 - 64, (h - 150) / 2, 210)); C = Math.round(Math.max(112, Math.min(156, R * .72)));
     cx = w / 2; cy = Math.max(R + 50, Math.min(h / 2 - 10, h - R * .81 - 112));
     const dpr = Math.min(2, devicePixelRatio || 1); cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     Object.assign(el.querySelector(".u-c").style, { width: C + "px", height: C + "px", left: cx - C / 2 + "px", top: cy - C / 2 + "px" });
