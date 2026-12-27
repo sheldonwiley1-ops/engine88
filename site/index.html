@@ -7513,7 +7513,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
    2. Long explanations and chart legends fold under a quiet "How it works", so each movement reads as one scene;
       every word is still there, one tap deeper. */
 (function () {
-  if (window.G88ONE) return;
+  if (window.G88FOLD) return;
   const st = document.createElement("style");
   st.textContent =
     "#c110mini{display:none!important}" +
@@ -7580,7 +7580,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
     return true;
   }
   if (!boot()) addEventListener("DOMContentLoaded", boot);
-  window.G88ONE = { v: 1, fold };
+  window.G88FOLD = { v: 1, fold };
 })();
 
 </script>
