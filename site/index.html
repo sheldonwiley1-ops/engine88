@@ -7626,6 +7626,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
   const st = document.createElement("style");
   st.textContent = "body>main{overflow-anchor:none!important;scroll-behavior:auto}" +
     "body>main>*{overflow-anchor:none}" +
+    "#g88Row .gr-top{font-variant-numeric:tabular-nums}" +
     "#g88Row .gr-top:not(:has(>.c104-g))::before{content:\"\";display:block;flex:0 0 100%;width:100%;height:17px}" +
     "@media (max-width:760px){#oscSlot #hov .hov-st:not(:has(#g88Bio))::after{content:\"\";flex:0 0 100%;height:16px}}";
   (document.head || document.documentElement).appendChild(st);
@@ -7720,7 +7721,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
     setTimeout(settle, 100);
   }
   let LS = false;
-  try { new PerformanceObserver(l => { const m = main(); if (l.getEntries().some(e => (e.sources || []).some(s => s.node && m && m.contains(s.node)))) last = performance.now(); }).observe({ type: "layout-shift", buffered: true }); LS = true; } catch (x) { }
+  try { new PerformanceObserver(l => { const m = main(); if (l.getEntries().some(e => (e.sources || []).some(s => s.node && m && m.contains(s.node) && (Math.abs(s.currentRect.y - s.previousRect.y) > 1 || Math.abs(s.currentRect.height - s.previousRect.height) > 1)))) last = performance.now();   /* up-down moves only: a line re-centring its text does not hold the page back */ }).observe({ type: "layout-shift", buffered: true }); LS = true; } catch (x) { }
   /* Dec 27 17:00: layout-shift entries skip the parts still faded out, so sizes of the page's own sections count too:
      any section growing or shrinking while it loads keeps the page hidden a little longer. */
   const rzH = new WeakMap(), rzLog = [];
