@@ -2608,7 +2608,7 @@ ${sun ? `<dt>The sun</dt><dd>Overhead at <b>${lat} ${lon}</b> right now</dd>` : 
     if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "g88SigTog"; b.setAttribute("aria-pressed", "true"); b.setAttribute("aria-label", "SIGNAL line: tap to hide");
       b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="g88pg" x1="0" x2="1"><stop offset="0" stop-color="#9b5de5"/><stop offset=".5" stop-color="#ef5186"/><stop offset="1" stop-color="#f4a32f"/></linearGradient></defs><path d="M1 12h5l2.5-6 4 13 3-9 2 2H23"/></svg>`;
       b.addEventListener("click", e => { e.preventDefault(); const hid = document.body.classList.toggle("g88-sighid"); b.setAttribute("aria-pressed", hid ? "false" : "true"); b.setAttribute("aria-label", hid ? "SIGNAL line: tap to show" : "SIGNAL line: tap to hide"); }); }
-    const wx = document.getElementById("wxTop"), anchor = wx || hd.querySelector("button");
+    const wx = document.getElementById("wxTop"), hr = hd.querySelector(".hdr-r"), anchor = wx || (hr && hr.firstElementChild) || hd.querySelector("button");   /* Dec 27: its place from the start, so the top bar never shifts when the weather arrives */
     if (anchor && b.nextElementSibling !== anchor) anchor.before(b);
     const el = document.getElementById("g88Sig"); if (el) b.style.setProperty("--beat", el.style.getPropertyValue("--beat") || "1s");
   }
@@ -7490,7 +7490,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
     setTimeout(settle, 100);
   }
   let LS = false;
-  try { new PerformanceObserver(l => { if (l.getEntries().length) last = performance.now(); }).observe({ type: "layout-shift", buffered: true }); LS = true; } catch (x) { }
+  try { new PerformanceObserver(l => { const m = main(); if (l.getEntries().some(e => (e.sources || []).some(s => s.node && m && m.contains(s.node)))) last = performance.now(); }).observe({ type: "layout-shift", buffered: true }); LS = true; } catch (x) { }
   if (!LS) try { const r0 = new ResizeObserver(() => { last = performance.now(); }); const QUIET = "#g88Chord,#c117,#c111sig,#c119pl,canvas,svg,[aria-live],.hov-wave";
     const m0 = new MutationObserver(ms => { for (const x of ms) { const n = x.target.nodeType === 1 ? x.target : x.target.parentElement; if (n && !n.closest(QUIET)) { last = performance.now(); return; } } });
     const arm = () => { const m = main(); if (!m) return setTimeout(arm, 50); r0.observe(m); Array.from(m.children).forEach(c => r0.observe(c)); m0.observe(m, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "style"] }); setTimeout(() => { r0.disconnect(); m0.disconnect(); }, 15000); };
