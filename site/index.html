@@ -7423,7 +7423,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
   st.textContent = "body>main{overflow-anchor:none!important;scroll-behavior:auto}" +
     "body>main>*{overflow-anchor:none}";
   (document.head || document.documentElement).appendChild(st);
-  let M = null, A = null, aPos = 0, hold = 0, ro = null, mo = null, hdr = null, hMax = 0, hW = 0;
+  let quiet = 0, qt = 0, M = null, A = null, aPos = 0, hold = 0, ro = null, mo = null, hdr = null, hMax = 0, hW = 0;
   const main = () => document.querySelector("body>main");
   const docPos = el => el.getBoundingClientRect().top + M.scrollTop;
   function pick() {
@@ -7436,8 +7436,10 @@ html.c113open #c115a,html.c113open #c115b{display:none}
     while (el.parentElement && el.parentElement !== M && (el.offsetHeight < 8 || /^(CANVAS|SVG|PATH|G|CIRCLE|SPAN|B|I|EM|STRONG)$/i.test(el.tagName))) el = el.parentElement;
     A = el; aPos = docPos(el);
   }
+  /* the app moving you on purpose (a movement, a link, back to the top) is never undone */
+  function hush(ms) { quiet = performance.now() + ms; A = null; clearTimeout(qt); qt = setTimeout(pick, ms + 30); }
   function hold_() {
-    if (!M || !A) return;
+    if (!M || !A || performance.now() < quiet) return;
     if (!A.isConnected || !M.contains(A) || A.offsetParent === null) { A = null; return; }
     const d = docPos(A) - aPos;
     if (Math.abs(d) > 1 && M.scrollTop > 2) { hold++; M.scrollTop += d; }
@@ -7458,9 +7460,13 @@ html.c113open #c115a,html.c113open #c115b{display:none}
     mo.observe(M, { childList: true });
     M.querySelectorAll(".dest").forEach(d => mo.observe(d, { childList: true }));
     let fr = 0; M.addEventListener("scroll", () => { if (!fr) fr = requestAnimationFrame(() => { fr = 0; pick(); }); }, { passive: true });
-    addEventListener("hashchange", () => { A = null; setTimeout(pick, 60); });
+    addEventListener("hashchange", () => hush(900));
+    addEventListener("popstate", () => hush(900));
+    document.addEventListener("click", e => { const b = e.target && e.target.closest && e.target.closest("a,button,[role=tab],[data-j20],summary"); if (b) hush(700); }, true);
+    ["scrollTo", "scroll", "scrollBy"].forEach(k => { const f = window[k]; if (typeof f === "function") window[k] = function () { hush(700); return f.apply(this, arguments); }; });
+    const siv = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function () { hush(900); return siv.apply(this, arguments); };
     const h = document.querySelector("header.top"); if (h) watch(h);
-    lockHeader(); pick();
+    requestAnimationFrame(() => { lockHeader(); pick(); });
     return true;
   }
   if (!boot()) addEventListener("DOMContentLoaded", boot);
