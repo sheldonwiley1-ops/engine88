@@ -1,0 +1,15 @@
+# Cloudflare Pages project "moonshine-app" (free). The site is the site/ folder; this adds Pages Functions under /api/tribe/.
+name = "moonshine-app"
+pages_build_output_dir = "site"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "TRIBE_DB"
+database_name = "tribe"
+database_id = "SET_WHEN_CREATED"
+
+[vars]
+# TRIBE stays closed until Sheldon opens it: "0" means only invite codes can join.
+TRIBE_OPEN = "0"
+# sha-256 of the owner's invite code (the code itself is not in this file)
+TRIBE_INVITE_HASH = "4ec6c59f2b50cc5feee530377c27cf892ea06ae25c554039483207776675830b"
