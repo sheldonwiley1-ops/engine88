@@ -7089,7 +7089,7 @@ html{--st:#3dc1a2}
     if (!sig) { sig = document.createElement("span"); sig.id = "c111sig"; sig.setAttribute("role", "button"); sig.tabIndex = 0; sig.title = "Back to your signal"; sig.addEventListener("click", () => SO({ top: 0, behavior: RM() ? "auto" : "smooth" })); }
     const logo = bn.querySelector("#brandHome") || bn.querySelector("a, [role=link]"), host = logo ? logo.parentElement : bn;
     if (sig.parentElement !== host) { if (logo && logo.nextSibling) host.insertBefore(sig, logo.nextSibling); else host.appendChild(sig); }
-    const hero = document.querySelector("main > :first-child"), past = hero ? hero.getBoundingClientRect().bottom < 60 : false;
+    const hero = [...(document.querySelector("main") || { children: [] }).children].find(e => e.offsetHeight > 8), past = hero ? hero.getBoundingClientRect().bottom < 60 : false;
     sig.classList.toggle("on", past);
     const gg = [...host.children].find(e => e !== sig && e !== logo && /^\s*GATE88\s*$/.test(e.textContent || ""));
     if (gg) gg.classList.toggle("c111gg", past);
