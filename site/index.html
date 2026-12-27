@@ -7426,7 +7426,8 @@ html.c113open #c115a,html.c113open #c115b{display:none}
   if (window.G88STEADY) return;
   const st = document.createElement("style");
   st.textContent = "body>main{overflow-anchor:none!important;scroll-behavior:auto}" +
-    "body>main>*{overflow-anchor:none}";
+    "body>main>*{overflow-anchor:none}" +
+    "@media (max-width:760px){#oscSlot #hov .hov-st:not(:has(#g88Bio))::after{content:\"\";flex:0 0 100%;height:26px}}";
   (document.head || document.documentElement).appendChild(st);
   let touch = false, lastScroll = 0, quiet = 0, qt = 0, M = null, A = null, aPos = 0, hold = 0, ro = null, mo = null, hdr = null, hMax = 0, hW = 0;
   const main = () => document.querySelector("body>main");
@@ -7484,10 +7485,12 @@ html.c113open #c115a,html.c113open #c115b{display:none}
   const show = () => { if (shown) return; shown = true; document.documentElement.classList.add("g88in"); };
   function settle() {
     if (shown) return; const now = performance.now();
-    if (loaded && (now - last > 500 || now - lt > 4000)) { show(); requestAnimationFrame(() => { lockHeader(); pick(); }); return; }
+    if (loaded && (now - last > 450 || now - lt > (LS ? 2500 : 1800))) { show(); requestAnimationFrame(() => { lockHeader(); pick(); }); return; }
     setTimeout(settle, 100);
   }
-  try { const r0 = new ResizeObserver(() => { last = performance.now(); }); const QUIET = "#g88Chord,#c117,#c111sig,#c119pl,canvas,svg,[aria-live],.hov-wave";
+  let LS = false;
+  try { new PerformanceObserver(l => { if (l.getEntries().length) last = performance.now(); }).observe({ type: "layout-shift", buffered: true }); LS = true; } catch (x) { }
+  if (!LS) try { const r0 = new ResizeObserver(() => { last = performance.now(); }); const QUIET = "#g88Chord,#c117,#c111sig,#c119pl,canvas,svg,[aria-live],.hov-wave";
     const m0 = new MutationObserver(ms => { for (const x of ms) { const n = x.target.nodeType === 1 ? x.target : x.target.parentElement; if (n && !n.closest(QUIET)) { last = performance.now(); return; } } });
     const arm = () => { const m = main(); if (!m) return setTimeout(arm, 50); r0.observe(m); Array.from(m.children).forEach(c => r0.observe(c)); m0.observe(m, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "style"] }); setTimeout(() => { r0.disconnect(); m0.disconnect(); }, 15000); };
     arm(); } catch (x) { show(); }
