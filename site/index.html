@@ -6042,6 +6042,15 @@ ${T}.bl-gold #g88TrMe{background:linear-gradient(140deg,rgba(242,194,50,.18),rgb
     paint();
   }, true);
   function tick() { try { if (document.body.dataset.dest === "tribe" || document.getElementById("g88TrMe")) paint(); else { const n = me(); if (n) watch(n, clock()); } } catch (x) { } }
+  /* plug-in link (owner 27 Dec 20:00 "Plug me in"): #tribe-me=<base64 JPEG> becomes your one image on this phone, always
+     veiled like any other. The picture travels inside the link itself, so no server ever holds the clear image; the address
+     forgets it at once. It's kept after you close MOONSHINE only if Keep my data is on. */
+  (function plug() { const m = (location.hash || "").match(/tribe-me=([A-Za-z0-9_\-+/=%]+)/); if (!m) return; let b = ""; try { b = decodeURIComponent(m[1]); } catch (x) { return; }
+    b = b.replace(/-/g, "+").replace(/_/g, "/"); b += "=".repeat((4 - b.length % 4) % 4); try { history.replaceState(null, "", location.pathname + location.search + "#tribe"); } catch (x) { }
+    if (!/^\/9j\/[A-Za-z0-9+/=]{900,600000}$/.test(b)) return;           /* a JPEG and nothing else */
+    const st = load(); st.img = "data:image/jpeg;base64," + b; save(); plug.done = 1;
+    setTimeout(() => { try { location.hash = "#tribe"; } catch (x) { } }, 50);
+    let n = 0; const t = setInterval(() => { n++; if (EL || n > 40) { clearInterval(t); paint(); say(keepOn() ? "You're plugged in. Your picture is your one image, always veiled." : "You're plugged in. Your picture is your one image, always veiled. Turn on Keep my data to keep it on this phone."); } }, 250); })();
   tick(); setInterval(tick, 1000);
   /* for TRIBE's backend (c99tribenet): your one image rendered at a fixed veil level, and your Lens as you set it */
   function render(c, size) { const n = me(); if (!n || !n.arc || !img()) return null; const cv = document.createElement("canvas"); cv.width = cv.height = size || 192; draw(cv, n.arc, c);
@@ -6072,7 +6081,14 @@ ${T}.bl-gold #g88TrMe{background:linear-gradient(140deg,rgba(242,194,50,.18),rgb
   function hue(a) { return Math.round(((+a || 1) - 1) / 88 * 330 + 270) % 360; }
   function rnd(seed) { let s = (seed * 2654435761) >>> 0; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return (s % 10000) / 10000; }; }
   const SRC = new Map();
+  /* faceted pop-art portraits for the sample arcs (owner 27 Dec 20:00 "simulate the other profiles, the same way"), one file
+     per arc beside the page; until a file arrives (or where there is none, as in the claude.ai copy) the drawn portrait stands in */
+  const FIMG = new Map(); let FV = 0;
+  function faceFile(a) { a = +a; if (!(a >= 1 && a <= 88) || FIMG.has(a)) return FIMG.get(a); const im = new Image(); FIMG.set(a, im);
+    im.onload = () => { SRC.delete(a); URLS.clear(); FV++; }; im.onerror = () => { im.dead = 1; }; im.src = "tribe/faces/" + a + ".webp"; return im; }
   function portrait(a) {
+    const fi = faceFile(a); if (fi && fi.complete && fi.naturalWidth && !SRC.has("f" + a)) { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext && c.getContext("2d");
+      if (x) { x.drawImage(fi, 0, 0, 128, 128); SRC.set("f" + a, c); SRC.set(a, c); } }
     if (SRC.has(a)) return SRC.get(a);
     const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext && c.getContext("2d"); if (!x) return null;
     const r = rnd(+a || 1), h = hue(a), skin = [[28, 46, 82], [24, 40, 66], [22, 36, 52], [30, 52, 74], [20, 30, 38], [34, 56, 88]][Math.floor(r() * 6)];
@@ -6112,7 +6128,7 @@ ${T}.bl-gold #g88TrMe{background:linear-gradient(140deg,rgba(242,194,50,.18),rgb
     if (f.dur) { const p = Math.min(1, (now - f.t0) / f.dur); f.shown = f.from + (f.to - f.from) * (1 - Math.pow(1 - p, 3)); if (p >= 1) f.dur = 0; } else f.shown = f.to;
     return f; }
   const URLS = new Map();
-  function url(a, c) { const k = a + ":" + Math.round(c * 50); if (URLS.has(k)) return URLS.get(k); const cv = document.createElement("canvas"); cv.width = cv.height = 64; draw(cv, a, c);
+  function url(a, c) { const k = a + ":" + FV + ":" + Math.round(c * 50); if (URLS.has(k)) return URLS.get(k); const cv = document.createElement("canvas"); cv.width = cv.height = 64; draw(cv, a, c);
     let u = ""; try { u = cv.toDataURL("image/png"); } catch (e) { } if (URLS.size > 1500) URLS.clear(); URLS.set(k, u); return u; }
   /* ── the app (read only) ── */
   function me() { try { return window.G88NOW && G88NOW.get(); } catch (x) { return null; } }
@@ -6144,7 +6160,7 @@ ${T} svg image.vl-img{pointer-events:none}`;
       const a = +b.dataset.a, m = byA.get(a); if (!m) return; const rel = relOf(a, core), c = clarity(m.s, m.h, rel), f = aim("ring:" + a, a, c);
       const inner = b.querySelector(".rg>span"); if (!inner) return; let cv = inner.querySelector("canvas.vl");
       if (!cv) { cv = document.createElement("canvas"); cv.className = "vl"; cv.width = cv.height = 96; cv.setAttribute("aria-hidden", "true"); inner.insertBefore(cv, inner.firstChild); cv.dataset.k = ""; }
-      const k = a + ":" + f.shown.toFixed(3); if (cv.dataset.k !== k) { cv.dataset.k = k; draw(cv, a, f.shown); }
+      const k = a + ":" + FV + ":" + f.shown.toFixed(3); if (cv.dataset.k !== k) { cv.dataset.k = k; draw(cv, a, f.shown); }
       let l = b.querySelector(".vl-l"); if (!l) { l = document.createElement("span"); l.className = "vl-l"; b.appendChild(l); } const lt = c <= 0 ? "clarity held" : `${Math.round(c * 100)}% clarity`; if (l.textContent !== lt) l.textContent = lt;
       if (f.dur) anim.push(1); });
     /* 2 · the RELATE88 map: each node wears its veiled face */
@@ -6166,7 +6182,7 @@ ${T} svg image.vl-img{pointer-events:none}`;
     const sh = document.querySelector("#trb .rl-sheet"); if (sh) { const mm = (sh.getAttribute("aria-label") || "").match(/arc\s+(\d+)/i), a = mm ? +mm[1] : 0, m = byA.get(a);
       if (m) { const rel = relOf(a, core), c = clarity(m.s, m.h, rel), f = aim("ring:" + a, a, c); let box = sh.querySelector(".vl-face");
         if (!box) { box = document.createElement("div"); box.className = "vl-face"; box.innerHTML = `<canvas width="144" height="144" aria-hidden="true"></canvas><div><b></b><br><small>Sample portrait. The face emerges when the math says you're in tune.</small></div>`; const h4 = sh.querySelector("h4"); if (h4) h4.after(box); else sh.appendChild(box); }
-        box.style.setProperty("--vl-c", `hsl(${hue(a)},72%,58%)`); const cv = box.querySelector("canvas"), k = a + ":" + f.shown.toFixed(3); if (cv.dataset.k !== k) { cv.dataset.k = k; draw(cv, a, f.shown); }
+        box.style.setProperty("--vl-c", `hsl(${hue(a)},72%,58%)`); const cv = box.querySelector("canvas"), k = a + ":" + FV + ":" + f.shown.toFixed(3); if (cv.dataset.k !== k) { cv.dataset.k = k; draw(cv, a, f.shown); }
         const t = `Arc ${a} · ${label(rel, c)}`; const bb = box.querySelector("b"); if (bb.textContent !== t) bb.textContent = t; if (f.dur) anim.push(1); } }
     /* 4 · My Spacial: Top Core */
     document.querySelectorAll("#trb .r11-core li").forEach(li => { const inp = li.querySelector("[data-rlcn]"), dot = li.querySelector(".rl-dot"); if (!inp || !dot) return; const a = +inp.dataset.rlcn, m = byA.get(a); if (!m) return;
@@ -6180,7 +6196,7 @@ ${T} svg image.vl-img{pointer-events:none}`;
   function frame() { let a = 0; try { a = paint(); } catch (x) { } if (a) requestAnimationFrame(frame); else busy = false; }
   function tick() { if (document.body.dataset.dest !== "tribe") return; if (!busy) { busy = true; frame(); } }
   setInterval(tick, 600); tick();
-  window.G88VEIL = { clarity, ceil, label, EARN, MULT, face: k => FACE.get(k), draw, aim, url, hue };
+  window.G88VEIL = { clarity, ceil, label, EARN, MULT, face: k => FACE.get(k), draw, aim, url, hue, fv: () => FV };
 })();
 </script>
 <script>__p(88,"/* c99tribenet \u00b7 TRIBE with real people (owner 27 Dec 00:22 ")</script><script>
@@ -6457,7 +6473,7 @@ html body #d-tribe #tcCard .tc-note{font-size:13px;opacity:.62;margin:12px 0 0}
     const s = mount(); if (!s) return; const R = roster(); if (!R) return; const svg = s.querySelector("svg"), defs = svg.querySelector("defs");
     const inner = place(R.inner, 92, -Math.PI / 2), outer = place(R.outer, 152, -Math.PI / 2 + Math.PI / Math.max(R.outer.length, 1));
     const all = inner.concat(outer), myC = V() ? V().ceil(R.n.code, R.n.h) : 0;
-    const key = JSON.stringify([R.A, R.n.code, Math.round(myC * 50), sel, selReal, all.map(x => [x.k, Math.round(x.c * 50), x.live, x.bloom, x.label])]);
+    const key = JSON.stringify([V() && V().fv ? V().fv() : 0, R.A, R.n.code, Math.round(myC * 50), sel, selReal, all.map(x => [x.k, Math.round(x.c * 50), x.live, x.bloom, x.label])]);
     if (key !== lastKey) { lastKey = key;
       /* lines from you to your Core */
       const L = svg.querySelector(".tc-lines"); L.textContent = "";
