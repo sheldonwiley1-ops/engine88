@@ -8554,12 +8554,12 @@ html.c124 #c111br,html.c124 .c71-next,html.c124 section.dest nav.j20:not(#rfJour
     if (best) setLive(best); }
   /* what you are looking at stays still: when anything above it grows, shrinks or moves (a movement coming alive re-lays itself),
      the stream shifts by the same amount, so the place under your eyes never jumps */
-  let A = null, AT = 0, gl = 0;
+  let A = null, OFF = 0, gl = 0;
   function pickA() { const m = M(); if (!m) return; const y = innerHeight * .42; let el = document.elementFromPoint(innerWidth / 2, y);
     if (!el || !m.contains(el)) return; while (el.parentElement && el.parentElement !== m && el.getBoundingClientRect().height < 48) el = el.parentElement;
-    A = el; AT = el.getBoundingClientRect().top; }
+    A = el; OFF = el.getBoundingClientRect().top + m.scrollTop; }
   function keep() { const m = M(); if (!m || !A) return; if (!A.isConnected || !m.contains(A)) { A = null; return; } if (Date.now() < gl) return;
-    const d = A.getBoundingClientRect().top - AT; if (Math.abs(d) > .5) m.scrollTop += d; }
+    const off = A.getBoundingClientRect().top + m.scrollTop, d = off - OFF; if (Math.abs(d) > .5) { OFF = off; m.scrollTop += d; } }
   const top = (s, m) => s.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 12;
   function glide(d) { const s = document.getElementById("d-" + d), m = M(); if (!s || !m) return;
     hold = Date.now() + 1600; gl = Date.now() + 900; m.scrollTo({ top: Math.max(0, top(s, m)), behavior: "smooth" }); setTimeout(() => setLive(d), 60);
