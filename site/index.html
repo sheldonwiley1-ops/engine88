@@ -8554,12 +8554,16 @@ html.c124 #c111br,html.c124 .c71-next,html.c124 section.dest nav.j20:not(#rfJour
     if (best) setLive(best); }
   /* what you are looking at stays still: when anything above it grows, shrinks or moves (a movement coming alive re-lays itself),
      the stream shifts by the same amount, so the place under your eyes never jumps */
-  let A = null, OFF = 0, gl = 0;
-  function pickA() { const m = M(); if (!m) return; const y = innerHeight * .42; let el = document.elementFromPoint(innerWidth / 2, y);
-    if (!el || !m.contains(el)) return; while (el.parentElement && el.parentElement !== m && el.getBoundingClientRect().height < 48) el = el.parentElement;
-    A = el; OFF = el.getBoundingClientRect().top + m.scrollTop; }
-  function keep() { const m = M(); if (!m || !A) return; if (!A.isConnected || !m.contains(A)) { A = null; return; } if (Date.now() < gl) return;
-    const off = A.getBoundingClientRect().top + m.scrollTop, d = off - OFF; if (Math.abs(d) > .5) { OFF = off; m.scrollTop += d; } }
+  let AN = [], gl = 0; const MOVERS = "#c98Fit,#g88Row,#g88Chord,#c90Card,#c117,#c111br,.c71-next";
+  const shown = e => e && e.isConnected && e.getClientRects().length > 0;
+  function pickA() { const m = M(); if (!m) return; const L = [];
+    for (const f of [.42, .3, .56, .7, .18]) { let el = document.elementFromPoint(innerWidth / 2, innerHeight * f);
+      if (!el || !m.contains(el) || el.closest(MOVERS)) continue; while (el.parentElement && el.parentElement !== m && el.getBoundingClientRect().height < 48) el = el.parentElement;
+      if (el.closest(MOVERS) || L.some(x => x.el === el)) continue; L.push({ el, off: el.getBoundingClientRect().top + m.scrollTop }); if (L.length >= 3) break; }
+    if (L.length) AN = L; }
+  function keep() { const m = M(); if (!m || !AN.length || Date.now() < gl) return; const a = AN.find(x => shown(x.el) && m.contains(x.el)); if (!a) { AN = []; return; }
+    const off = a.el.getBoundingClientRect().top + m.scrollTop, d = off - a.off; if (Math.abs(d) <= .5 || Math.abs(d) > innerHeight * 1.6) return;
+    AN.forEach(x => { if (shown(x.el)) x.off = x.el.getBoundingClientRect().top + m.scrollTop; }); m.scrollTop += d; }
   const top = (s, m) => s.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 12;
   function glide(d) { const s = document.getElementById("d-" + d), m = M(); if (!s || !m) return;
     hold = Date.now() + 1600; gl = Date.now() + 900; m.scrollTo({ top: Math.max(0, top(s, m)), behavior: "smooth" }); setTimeout(() => setLive(d), 60);
