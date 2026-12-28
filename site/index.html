@@ -6462,9 +6462,10 @@ html body #d-tribe #tcCard .tc-lanes span{font:600 11.5px/1 -apple-system,system
   function roster() {
     const n = me(); if (!n || !n.arc) return null; const A = +n.arc, core = coreOf(A).map(Number), M = members(), N = net(), out = [];
     const real = N && N.joined ? N.circle.filter(p => p.arc) : [];
-    for (const m of samplesOn() ? M : []) { const a = +m.a, isCore = core.includes(a), rel = isCore ? "core" : "pi", c = V() ? V().clarity(m.s, m.h, rel) : 0;
+    const SF = window.G88SAFE, gone = k => !!(SF && SF.is("block", k));
+    for (const m of samplesOn() ? M : []) { const a = +m.a; if (gone("s" + a)) continue; const isCore = core.includes(a), rel = isCore ? "core" : "pi", c = V() ? V().clarity(m.s, m.h, rel) : 0;
       out.push({ k: "s" + a, a, note: m.note, core: isCore, rel, c, label: V() ? V().label(rel, c) : "", live: Date.now() - (m.seen || 0) < 6e5, bloom: isFinite(+m.h) && +m.h >= .9, seen: m.seen, s: m.s, sample: true, p: who88(a) }); }
-    for (const p of real) { const isCore = p.rel === "core"; out.push({ k: "r" + p.id, id: p.id, a: +p.arc, core: isCore, rel: p.rel, c: isFinite(+p.clarity) ? +p.clarity / 100 : 0, label: p.label, live: !!p.live, bloom: !!p.bloom, bloomId: p.bloom && p.bloom.id, name: p.handle, s: p.state, chord: p.chord, sample: false }); }
+    for (const p of real) { if (gone("r" + p.id)) continue; const isCore = p.rel === "core"; out.push({ k: "r" + p.id, id: p.id, a: +p.arc, core: isCore, rel: p.rel, c: isFinite(+p.clarity) ? +p.clarity / 100 : 0, label: p.label, live: !!p.live, bloom: !!p.bloom, bloomId: p.bloom && p.bloom.id, name: p.handle, s: p.state, chord: p.chord, sample: false }); }
     /* inner ring: Core (math), real first; outer: the rest of the circle, by how cleanly each sounds with your arc */
     const rank = x => CONS.indexOf(pc(A, x.a));
     const inner = out.filter(x => x.core).sort((x, y) => (x.sample - y.sample) || rank(x) - rank(y)).slice(0, 6);
@@ -6485,7 +6486,7 @@ html body #d-tribe #tcCard .tc-lanes span{font:600 11.5px/1 -apple-system,system
     const s = mount(); if (!s) return; const R = roster(); if (!R) return; const svg = s.querySelector("svg"), defs = svg.querySelector("defs");
     const inner = place(R.inner, 92, -Math.PI / 2), outer = place(R.outer, 152, -Math.PI / 2 + Math.PI / Math.max(R.outer.length, 1));
     const all = inner.concat(outer), myC = V() ? V().ceil(R.n.code, R.n.h) : 0;
-    const key = JSON.stringify([V() && V().fv ? V().fv() : 0, PP() ? (PP().on() ? 1 : 2) : 0, R.A, R.n.code, Math.round(myC * 50), sel, selReal, all.map(x => [x.k, Math.round(x.c * 50), x.live, x.bloom, x.label])]);
+    const key = JSON.stringify([window.G88SAFE ? G88SAFE.v() : 0, V() && V().fv ? V().fv() : 0, PP() ? (PP().on() ? 1 : 2) : 0, R.A, R.n.code, Math.round(myC * 50), sel, selReal, all.map(x => [x.k, Math.round(x.c * 50), x.live, x.bloom, x.label])]);
     if (key !== lastKey) { lastKey = key;
       /* lines from you to your Core */
       const L = svg.querySelector(".tc-lines"); L.textContent = "";
@@ -6542,7 +6543,7 @@ html body #d-tribe #tcCard .tc-lanes span{font:600 11.5px/1 -apple-system,system
     const acts = x.sample ? `<button type="button" class="p" data-tca="hear">Hear your interval</button>${q && PP() ? `<button type="button" data-tca="posts">See them in Channels</button>` : `<button type="button" data-tca="world">See their world</button>`}<button type="button" data-tca="close">Back to your circle</button>`
       : `<button type="button" class="p" data-tt="start" data-id="${x.id}">Tune in</button>${x.bloomId ? `<button type="button" data-tca="echo" data-b="${x.bloomId}">Echo</button><button type="button" data-tca="hold" data-b="${x.bloomId}">Hold</button>` : ""}<button type="button" data-tca="hear">Hear your interval</button><button type="button" data-tca="close">Back to your circle</button>`;
     const html = `<div class="tc-h"><canvas width="168" height="168" aria-hidden="true"></canvas><div>${x.sample ? `<span class="tc-pill">Sample profile</span>` : ""}<b>${who}</b>${q ? `<small>${esc(q.w)} · ${esc(q.c)}</small>` : ""}<small>${esc(x.label)}</small><small>${esc(iv)} with your arc${word ? " · " + word : ""}${x.live ? " · here now" : ""}${x.bloom ? " · radiant" : ""}</small></div></div>
-${q ? `<p class="tc-line">${esc(q.l)}</p><div class="tc-lanes">${q.g.map(g => `<span>${LANE[g] || g}</span>`).join("")}</div>` : ""}<div class="tc-a">${acts}</div>${x.sample ? `<p class="tc-note">${q ? "Sample profile, not a real person. Samples keep TRIBE warm until people join, and never message you." : "Sample arc."} The face emerges when the math says you're in tune.</p>` : ""}`;
+${q ? `<p class="tc-line">${esc(q.l)}</p><div class="tc-lanes">${q.g.map(g => `<span>${LANE[g] || g}</span>`).join("")}</div>` : ""}<div class="tc-a">${acts}</div>${window.G88SAFE ? G88SAFE.row(x.sample ? "s" + x.a : "r" + x.id, !x.sample) : ""}${x.sample ? `<p class="tc-note">${q ? "Sample profile, not a real person. Samples keep TRIBE warm until people join, and never message you." : "Sample arc."} The face emerges when the math says you're in tune.</p>` : ""}`;
     if (c.dataset.h !== html) { c.dataset.h = html; c.innerHTML = html; }
     const cv = c.querySelector("canvas"), k = x.k + ":" + x.c.toFixed(2); if (cv.dataset.k !== k) { cv.dataset.k = k; const fu = !x.sample && window.G88TRIBENET && G88TRIBENET.faceUrl(x.id);
       if (fu) { const im = new Image(); im.onload = () => { const g = cv.getContext("2d"); g.save(); g.beginPath(); g.arc(84, 84, 84, 0, 6.2832); g.clip(); g.drawImage(im, 0, 0, 168, 168); g.restore(); }; im.src = fu; }
@@ -6622,6 +6623,28 @@ ${q ? `<p class="tc-line">${esc(q.l)}</p><div class="tc-lanes">${q.g.map(g => `<
   function setOn(v) { try { localStorage.removeItem(OFF); sessionStorage.removeItem(OFF); if (!v) store().setItem(OFF, "1"); } catch (x) { } changed(); }
   function changed() { shellKey = ""; logKey = ""; try { window.G88CIRCLE && G88CIRCLE.paint(true); } catch (x) { } paint(); }
 
+  /* ── Dec 28 (audit: no block, mute or report): yours to set, kept with your other TRIBE settings on this device.
+     Mute hides someone's posts. Block also takes them out of your circle. Report (real people only) goes to the TRIBE team. ── */
+  const SK = "g88.tribe.safe";
+  let SAFE = { mute: [], block: [], ch: [] };
+  try { const j = JSON.parse(localStorage.getItem(SK) || sessionStorage.getItem(SK) || "null"); if (j) SAFE = Object.assign(SAFE, j); } catch (x) { }
+  function saveSafe() { try { localStorage.removeItem(SK); sessionStorage.removeItem(SK); store().setItem(SK, JSON.stringify(SAFE)); } catch (x) { } }
+  const isS = (kind, k) => (SAFE[kind] || []).includes(k);
+  let SV = 0;
+  function setS(kind, k, v) { SV++; const L = SAFE[kind] = (SAFE[kind] || []).filter(z => z !== k); if (v) L.push(k); saveSafe(); changed(); }
+  function safeRow(k, real) { const m = isS("mute", k), b = isS("block", k);
+    return `<div class="tc-safe"><button type="button" data-sf="mute" data-k="${esc(k)}">${m ? "Unmute" : "Mute"}</button><button type="button" data-sf="block" data-k="${esc(k)}">${b ? "Unblock" : "Block"}</button>${real ? `<button type="button" data-sf="report" data-k="${esc(k)}">Report</button>` : ""}<span>${m ? "Muted: their posts stay hidden. " : ""}Only you see this.</span></div>`; }
+  async function report(k) { const id = k.replace(/^r/, ""); const r = await api("report", "POST", { member: id, reason: "reported from TRIBE" });
+    if (r && r.ok) { note = "Thanks. The TRIBE team will look at it."; } else { location.href = "mailto:support@gate88.com?subject=" + encodeURIComponent("TRIBE report") + "&body=" + encodeURIComponent("I'm reporting a TRIBE member (" + id + ").\n\nWhat happened:\n"); }
+    setS("mute", k, true); }
+  document.addEventListener("click", e => { const b = e.target && e.target.closest && e.target.closest("[data-sf]"); if (!b) return; e.preventDefault(); const k = b.dataset.k, f = b.dataset.sf;
+    if (f === "report") { report(k); return; }
+    const now = !isS(f, k); setS(f, k, now); if (f === "block" && now) { const c = document.querySelector('#tcCard [data-tca="close"]'); if (c) c.click(); } });
+  window.G88SAFE = { is: isS, set: setS, row: safeRow, v: () => SV };
+  const css2 = document.createElement("style"); css2.textContent = `html body #d-tribe .tc-safe{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:10px 0 0;font-size:12.5px;opacity:.8}
+html body #d-tribe .tc-safe button{all:unset;cursor:pointer;text-decoration:underline;font-weight:600}html body #d-tribe .tc-safe span{opacity:.75}
+html body #d-tribe #tcChan .ch-tabs button.mu{opacity:.45}`; document.head.appendChild(css2);
+
   /* ── the bank ── */
   function person(a) { const p = BANK[(+a | 0) - 1]; if (!p) return null; return Object.assign({ first: p.n.split(" ")[0], sample: true }, p); }
   function sFace(a) { const V = window.G88VEIL; if (!V) return ""; const n = me(), A = n && +n.arc, M = members(), m = M.find(x => +x.a === +a);
@@ -6647,7 +6670,8 @@ ${q ? `<p class="tc-line">${esc(q.l)}</p><div class="tc-lanes">${q.g.map(g => `<
     const out = samplePosts(cur).map(p => { const q = person(p.a); return { s: 1, a: p.a, name: q.n, text: p.text, at: p.at, k: p.k }; });
     for (const p of real[cur] || []) out.push({ me: p.member === id, name: p.handle, a: +p.arc, id: p.member, text: p.text, at: +p.at, k: "r" + p.id });
     for (const p of mine[cur] || []) out.push({ me: 1, local: 1, text: p.text, at: p.at, k: "m" + p.at });
-    return out.sort((x, y) => x.at - y.at).slice(-40); }
+    const hid = r => r.s ? (isS("mute", "s" + r.a) || isS("block", "s" + r.a)) : r.id ? (isS("mute", "r" + r.id) || isS("block", "r" + r.id)) : false;
+    return out.filter(r => !hid(r)).sort((x, y) => x.at - y.at).slice(-40); }
 
   /* ── css ── */
   const P = "html body #d-tribe #tcChan";
@@ -6693,10 +6717,10 @@ ${P} button:focus-visible,${P} input:focus-visible{outline:2px solid #c552c8;out
   function shell(c) { const n = me(), A = n && +n.arc, N = net(), joined = !!token(); c.style.setProperty("--ch-c", `hsl(${hue(A || 41)},70%,50%)`);
     const seg = `<div class="ch-seg" role="tablist" aria-label="Channels or direct"><button type="button" role="tab" data-chm="ch" aria-selected="${mode === "ch"}">Channels</button><button type="button" role="tab" data-chm="dm" aria-selected="${mode === "dm"}">Direct</button></div>`;
     if (mode === "ch") { const C = CH[cur];
-      return seg + `<div class="ch-tabs" role="tablist" aria-label="Channels">${ORDER.map(k => `<button type="button" role="tab" data-ch="${k}" aria-selected="${k === cur}"># ${esc(CH[k].t)}</button>`).join("")}</div>
+      return seg + `<div class="ch-tabs" role="tablist" aria-label="Channels">${ORDER.map(k => `<button type="button" role="tab" data-ch="${k}" aria-selected="${k === cur}"${isS("ch", k) ? ' class="mu"' : ""}># ${esc(CH[k].t)}</button>`).join("")}</div>
 <p class="ch-about">${esc(C.d)}</p><div class="ch-log" role="log" aria-live="polite" aria-label="# ${esc(C.t)}"></div>
 <form class="ch-say" data-chs><input type="text" maxlength="600" enterkeyhint="send" autocomplete="off" placeholder="Message # ${esc(C.t)}" aria-label="Message # ${esc(C.t)}"><button type="submit">Send</button></form>
-<p class="ch-foot">${joined ? "" : "<span>Only you see your posts until you're in TRIBE.</span>"}${srvOff ? "" : on() ? `<span>Voices marked Sample keep TRIBE warm until people arrive. They're not real people.</span><button type="button" data-chx="off">Hide samples</button>` : `<span>Samples hidden.</span><button type="button" data-chx="on">Show samples</button>`}</p>`; }
+<p class="ch-foot"><button type="button" data-chmute="${cur}">${isS("ch", cur) ? "Unmute" : "Mute"} # ${esc(C.t)}</button>${joined ? "" : "<span>Only you see your posts until you're in TRIBE.</span>"}${srvOff ? "" : on() ? `<span>Voices marked Sample keep TRIBE warm until people arrive. They're not real people.</span><button type="button" data-chx="off">Hide samples</button>` : `<span>Samples hidden.</span><button type="button" data-chx="on">Show samples</button>`}</p>`; }
     if (!joined) return seg + `<p class="ch-empty">Direct messages are for real people you're connected with in TRIBE. Samples never take or send messages.</p>`;
     const people = ((N && N.circle) || []).filter(p => p && p.id);
     if (!dmWith) return seg + (people.length ? `<div class="ch-dl">${people.map(p => { const f = window.G88TRIBENET && G88TRIBENET.faceUrl(p.id);
@@ -6707,12 +6731,13 @@ ${P} button:focus-visible,${P} input:focus-visible{outline:2px solid #c552c8;out
   function rowHtml(r) { const f = r.me ? "" : r.s ? sFace(r.a) : (window.G88TRIBENET && G88TRIBENET.faceUrl(r.id)) || "";
     return `<div class="ch-m${r.me ? " me" : ""}">${r.me ? "" : `<img class="ch-f" alt="" style="--f:hsl(${hue(r.a)},70%,50%)"${f ? ` src="${esc(f)}"` : ""}>`}<div class="ch-b"><div class="ch-w">${r.me ? "<b>You</b>" : `<b>${esc(r.name || "Someone")}</b>`}${r.s ? `<span class="ch-s">Sample</span>` : ""}<time>${ago(r.at)}</time></div><p>${esc(r.text)}</p></div></div>`; }
   function paint() { const c = mount(); if (!c) return; if (!visible() && shellKey) return;
-    const sk = JSON.stringify([mode, cur, dmWith, on(), !!token(), mode === "dm" && !dmWith ? ((net() || {}).circle || []).map(p => p.id + (p.label || "")) : 0]);
+    const sk = JSON.stringify([mode, cur, dmWith, on(), !!token(), JSON.stringify(SAFE.ch), mode === "dm" && !dmWith ? ((net() || {}).circle || []).map(p => p.id + (p.label || "")) : 0]);
     if (sk !== shellKey) { shellKey = sk; logKey = ""; c.innerHTML = shell(c); }
     const log = c.querySelector(".ch-log"); if (!log) return;
     /* Dec 27: a channel has an end. New since you were here, then "You're caught up"; nothing pulls you to scroll forever */
     let prev = 0; if (mode === "ch") { if (seenPrev[cur] === undefined) { let S = {}; try { S = JSON.parse(store().getItem(SEEN) || "{}") || {}; } catch (x) { }
       seenPrev[cur] = +S[cur] || 0; S[cur] = Date.now(); try { store().setItem(SEEN, JSON.stringify(S)); } catch (x) { } } prev = seenPrev[cur]; }
+    if (mode === "ch" && isS("ch", cur)) { const h0 = `<p class="ch-empty">You muted # ${esc(CH[cur].t)}. Nothing from here reaches you until you unmute it below.</p>`; if (h0 !== logKey) { logKey = h0; log.innerHTML = h0; } return; }
     const R = rows(); let html = "", put = !prev;
     for (const r of R) { if (!put && !r.me && r.at > prev) { html += `<p class="ch-new">New since you were here</p>`; put = true; } html += rowHtml(r); }
     html = R.length ? html + `<p class="ch-end">${mode === "ch" ? "You're caught up. In the order it was said: no algorithm, no counts." : "You're caught up."}</p>` : `<p class="ch-empty">Nothing here yet.</p>`;
@@ -6728,6 +6753,7 @@ ${P} button:focus-visible,${P} input:focus-visible{outline:2px solid #c552c8;out
     const m = t.closest("[data-chm]"); if (m) { e.preventDefault(); mode = m.dataset.chm; dmWith = ""; paint(); pull(); return; }
     const ch = t.closest("[data-ch]"); if (ch) { e.preventDefault(); cur = ch.dataset.ch; paint(); pull(); return; }
     const d = t.closest("[data-chd]"); if (d) { e.preventDefault(); dmWith = d.dataset.chd; paint(); pull(); return; }
+    const mu = t.closest("[data-chmute]"); if (mu) { e.preventDefault(); setS("ch", mu.dataset.chmute, !isS("ch", mu.dataset.chmute)); return; }
     const x = t.closest("[data-chx]"); if (x) { e.preventDefault(); setOn(x.dataset.chx === "on"); } });
   const HARSH = /\b(hate|hates|stupid|idiot|idiots|dumb|shut up|loser|losers|trash|kill|worst|disgusting|pathetic|moron|morons)\b/i;
   /* Dec 27: glimmers, not triggers. A post that reads harsh gets one breath first (here, privately); the person decides, and nothing is blocked */
