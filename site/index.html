@@ -8607,7 +8607,7 @@ html.c124 #c111br,html.c124 .c71-next,html.c124 section.dest nav.j20:not(#rfJour
     const si = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function (a) { note("intoView", (this.id || this.className || this.tagName) + ""); return si.apply(this, arguments); };
     const fo = HTMLElement.prototype.focus; HTMLElement.prototype.focus = function (a) { if (!(a && a.preventScroll)) note("focus", (this.id || this.className || this.tagName) + ""); return fo.apply(this, arguments); };
     setInterval(() => { let p = document.getElementById("c124dbg"); if (!p) { p = document.createElement("pre"); p.id = "c124dbg"; p.style.cssText = "position:fixed;left:0;right:0;top:56px;z-index:99999;background:#000d;color:#0f0;font:9px monospace;white-space:pre-wrap;padding:4px;max-height:45vh;overflow:auto;pointer-events:none"; document.body.appendChild(p); } p.textContent = "dest " + cur() + "\n" + LOG.join("\n"); }, 500); }
-  window.G88STREAM.glide = glide; window.G88STREAM.setLive = setLive; window.G88STREAM.setOrder = o => { ORDER = o.slice(); arrange(); }; window.G88STREAM.order = () => ORDER.slice(); window.G88STREAM.quiet = ms => { gl = Date.now() + ms; setTimeout(pickA, ms + 30); };
+  window.G88STREAM.glide = glide; window.G88STREAM.setLive = setLive; window.G88STREAM.setOrder = o => { ORDER = o.slice(); arrange(); }; window.G88STREAM.order = () => ORDER.slice(); window.G88STREAM.quiet = ms => { gl = Math.max(gl, Date.now() + ms); setTimeout(() => { if (Date.now() >= gl) pickA(); }, ms + 30); };
 })();
 
 </script>
