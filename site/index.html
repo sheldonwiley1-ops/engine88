@@ -6695,7 +6695,7 @@ ${P} .ch-f{width:34px;height:34px;border-radius:50%;flex:none;object-fit:cover;b
 ${P} .ch-b{padding:8px 11px;border-radius:16px 16px 16px 5px;background:color-mix(in srgb,currentColor 8%,transparent)}
 ${P} .ch-m.me .ch-b{border-radius:16px 16px 5px 16px;background:var(--ch-c,#9b5de5);color:#fff}
 ${P} .ch-w{display:flex;gap:6px;align-items:baseline;font-size:12px;margin-bottom:2px}
-${P} .ch-w b{font-size:12.5px}${P} .ch-w time{opacity:.55;margin-left:auto}
+${P} .ch-w b{font-size:12.5px}${P} .ch-w time{opacity:.55;margin-left:auto} ${P} .ch-gl{all:unset;cursor:pointer;width:26px;height:20px;margin:-4px -6px -4px 2px;display:inline-grid;place-items:center;border-radius:99px;font-size:13px;line-height:1;color:color-mix(in srgb,currentColor 38%,transparent);transition:color .2s,transform .2s} ${P} .ch-gl[aria-pressed="true"]{color:#f6b23c;text-shadow:0 0 8px rgba(246,178,60,.7);transform:scale(1.12)} ${P} .ch-gl:focus-visible{outline:2px solid #ff5fa2}
 ${P} .ch-s{font:700 9.5px/1 -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:2px 5px;border-radius:5px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);opacity:.75}
 ${P} .ch-b p{margin:0;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}
 ${P} .ch-say{display:flex;gap:8px;margin:10px 0 0}
@@ -6730,8 +6730,14 @@ ${P} button:focus-visible,${P} input:focus-visible{outline:2px solid #c552c8;out
     const p = people.find(x => x.id === dmWith) || {};
     return seg + `<div class="ch-dl"><button type="button" data-chd="">‹ ${esc(p.handle || "Back")}</button></div><div class="ch-log" role="log" aria-live="polite" aria-label="Conversation"></div>
 <form class="ch-say" data-chs><input type="text" maxlength="600" enterkeyhint="send" autocomplete="off" placeholder="Message ${esc(p.handle || "")}" aria-label="Message ${esc(p.handle || "")}"><button type="submit">Send</button></form>`; }
-  function rowHtml(r) { const f = r.me ? "" : r.s ? sFace(r.a) : (window.G88TRIBENET && G88TRIBENET.faceUrl(r.id)) || "";
-    return `<div class="ch-m${r.me ? " me" : ""}">${r.me ? "" : `<img class="ch-f" alt="" style="--f:hsl(${hue(r.a)},70%,50%)"${f ? ` src="${esc(f)}"` : ""}>`}<div class="ch-b"><div class="ch-w">${r.me ? "<b>You</b>" : `<b>${esc(r.name || "Someone")}</b>`}${r.s ? `<span class="ch-s">Sample</span>` : ""}<time>${ago(r.at)}</time></div><p>${esc(r.text)}</p></div></div>`; }
+  /* Dec 28 (owner Dec 27 21:42: "glimmers rather than agitation and triggers"; audit: glimmers in place of likes): a glimmer is
+     private thanks. Only the person it's for would see it; nobody counts them, nothing ranks by them. Samples keep it on this device. */
+  const GLK = "g88.tribe.glim";
+  let GL = {}; try { GL = JSON.parse(localStorage.getItem(GLK) || sessionStorage.getItem(GLK) || "{}") || {}; } catch (x) { GL = {}; }
+  const glKey = r => (r.s ? "s" + r.a : String(r.id || r.name || "")) + "|" + String(r.text || "").slice(0, 48);
+  function glSave() { try { store().setItem(GLK, JSON.stringify(GL)); } catch (x) { } }
+  function rowHtml(r) { const f = r.me ? "" : r.s ? sFace(r.a) : (window.G88TRIBENET && G88TRIBENET.faceUrl(r.id)) || "", gk = r.me ? "" : glKey(r), first = String(r.name || "them").split(" ")[0];
+    return `<div class="ch-m${r.me ? " me" : ""}">${r.me ? "" : `<img class="ch-f" alt="" style="--f:hsl(${hue(r.a)},70%,50%)"${f ? ` src="${esc(f)}"` : ""}>`}<div class="ch-b"><div class="ch-w">${r.me ? "<b>You</b>" : `<b>${esc(r.name || "Someone")}</b>`}${r.s ? `<span class="ch-s">Sample</span>` : ""}<time>${ago(r.at)}</time>${gk ? `<button type="button" class="ch-gl" data-gl="${esc(gk)}" data-gn="${esc(first)}" data-gs="${r.s ? 1 : 0}" data-gi="${esc(r.id || "")}" aria-pressed="${GL[gk] ? "true" : "false"}" aria-label="${GL[gk] ? "You sent " + esc(first) + " a glimmer" : "Send " + esc(first) + " a glimmer, only they see it"}">✦</button>` : ""}</div><p>${esc(r.text)}</p></div></div>`; }
   function paint() { const c = mount(); if (!c) return; if (!visible() && shellKey) return;
     const sk = JSON.stringify([mode, cur, dmWith, on(), !!token(), JSON.stringify(SAFE.ch) + JSON.stringify(SAFE.block), mode === "dm" && !dmWith ? ((net() || {}).circle || []).map(p => p.id + (p.label || "")) : 0]);
     if (sk !== shellKey) { shellKey = sk; logKey = ""; c.innerHTML = shell(c); }
@@ -6756,7 +6762,14 @@ ${P} button:focus-visible,${P} input:focus-visible{outline:2px solid #c552c8;out
     const ch = t.closest("[data-ch]"); if (ch) { e.preventDefault(); cur = ch.dataset.ch; paint(); pull(); return; }
     const d = t.closest("[data-chd]"); if (d) { e.preventDefault(); dmWith = d.dataset.chd; paint(); pull(); return; }
     const mu = t.closest("[data-chmute]"); if (mu) { e.preventDefault(); setS("ch", mu.dataset.chmute, !isS("ch", mu.dataset.chmute)); return; }
-    const x = t.closest("[data-chx]"); if (x) { e.preventDefault(); setOn(x.dataset.chx === "on"); } });
+    const x = t.closest("[data-chx]"); if (x) { e.preventDefault(); setOn(x.dataset.chx === "on"); return; }
+    const g = t.closest("[data-gl]"); if (g) { e.preventDefault(); const k = g.dataset.gl, nm = g.dataset.gn || "them", give = !GL[k];
+      if (give) GL[k] = Date.now(); else delete GL[k]; glSave();
+      let msg = give ? (g.dataset.gs === "1" ? `Glimmer kept. ${nm} is a sample, so it stays with you.` : `Glimmer for ${nm}. Only ${nm} will see it, and nobody counts it.`) : "Glimmer taken back.";
+      if (give && g.dataset.gs !== "1" && g.dataset.gi) api("glimmer", "POST", { to: g.dataset.gi }).then(r => { if (!(r && r.ok)) { const ab2 = document.querySelector("#tcChan .ch-about"); if (ab2 && ab2.dataset.g) ab2.textContent = `Glimmer kept on this device for ${nm}. It reaches them once glimmers travel between phones.`; } });
+      g.setAttribute("aria-pressed", give ? "true" : "false"); g.setAttribute("aria-label", give ? `You sent ${nm} a glimmer` : `Send ${nm} a glimmer, only they see it`);
+      const ab = document.querySelector("#tcChan .ch-about"); if (ab) { ab.dataset.d = ab.dataset.d || ab.textContent; ab.dataset.g = "1"; ab.textContent = msg; clearTimeout(ab._g); ab._g = setTimeout(() => { if (ab.dataset.g) { ab.textContent = ab.dataset.d; delete ab.dataset.g; } }, 4200); }
+      logKey = ""; } });
   const HARSH = /\b(hate|hates|stupid|idiot|idiots|dumb|shut up|loser|losers|trash|kill|worst|disgusting|pathetic|moron|morons)\b/i;
   /* Dec 27: glimmers, not triggers. A post that reads harsh gets one breath first (here, privately); the person decides, and nothing is blocked */
   document.addEventListener("submit", e => { const f = e.target; if (!f || !f.matches || !f.matches("#tcChan [data-chs]")) return; e.preventDefault(); const i = f.querySelector("input"); const v = i.value;
