@@ -8531,8 +8531,9 @@ ${R} .j20-path>li[aria-current]>button .rf-tx b,${R} .j20-path>li.on>button .rf-
   const ON = (() => { try { const q = new URLSearchParams(location.search); if (q.get("flow") === "0") { localStorage.setItem("g88.flow", "0"); return false; } if (q.get("flow") === "1") localStorage.setItem("g88.flow", "1"); return localStorage.getItem("g88.flow") === "1"; } catch (x) { return false; } })();
   window.G88STREAM = { v: 1, on: ON };
   if (!ON) return;
-  const ORDER = ["shine", "vibe", "twinkl", "atlas", "tribe"];
-  const H0 = (h => ORDER.includes(h) ? h : null)((location.hash || "").slice(1).split("?")[0]);
+  const JOURNEY = ["shine", "vibe", "twinkl", "atlas", "tribe"]; let ORDER = JOURNEY.slice();
+  const FAC = !/[?&]facets=0/.test(location.search);   /* facets around the signal (owner Dec 28 21:29 UTC: "flow around signal... unified around the human not a bunch of fucking side quests... everything speaks as one and also splinters as everything") */
+  const H0 = (h => JOURNEY.includes(h) ? h : null)((location.hash || "").slice(1).split("?")[0]);
   const M = () => document.querySelector("body>main");
   document.documentElement.classList.add("c124");
   const st = document.createElement("style"); st.id = "c124css"; st.textContent = `
@@ -8551,8 +8552,8 @@ html.c124 #c111br,html.c124 .c71-next,html.c124 section.dest nav.j20:not(#rfJour
   let self = 0;
   function setLive(d) { if (d === cur()) return; hold = Date.now() + 1400; self = 1; try { history.replaceState(null, "", "#" + d); window.dispatchEvent(new HashChangeEvent("hashchange")); } catch (x) { location.hash = "#" + d; } self = 0; }
   /* anything else in the app that sends you to a movement (a "Play in VIBE", a reading, a link) glides you to it in the stream */
-  addEventListener("hashchange", () => { if (self) return; const d = (location.hash || "").slice(1).split("?")[0]; if (ORDER.includes(d)) setTimeout(() => glide(d), 30); });
-  function spy() { const m = M(); if (!m) return; const line = innerHeight * .42; let best = null;
+  addEventListener("hashchange", () => { if (self) return; const d = (location.hash || "").slice(1).split("?")[0]; if (JOURNEY.includes(d)) setTimeout(() => glide(d), 30); });
+  function spy() { if (FAC) return; const m = M(); if (!m) return; const line = innerHeight * .42; let best = null;
     for (const k of ORDER) { const s = document.getElementById("d-" + k); if (!s) continue; const r = s.getBoundingClientRect(); if (r.top <= line && r.bottom > line) { best = k; break; } }
     if (!best) { const s0 = document.getElementById("d-" + ORDER[0]); if (s0 && s0.getBoundingClientRect().top > line) best = null; }
     if (best) setLive(best); }
@@ -8581,12 +8582,12 @@ html.c124 #c111br,html.c124 .c71-next,html.c124 section.dest nav.j20:not(#rfJour
     if (Date.now() - intent > 600 && Date.now() >= gl && Math.abs(y - lastY) > 320) { const want = lastY; let n = 0; const put = () => { const mm = M(); if (!mm) return; if (Math.abs(mm.scrollTop - want) > 2) { mm.scrollTop = want; intent = 0; } if (++n < 120 && Math.abs(mm.scrollTop - want) > 2) requestAnimationFrame(put); }; put(); return; }
     lastY = y; }
   const top = (s, m) => s.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 12;
-  function glide(d) { const s = document.getElementById("d-" + d), m = M(); if (!s || !m) return;
+  function glide(d) { if (FAC && window.G88FACET) return G88FACET.open(d, true); const s = document.getElementById("d-" + d), m = M(); if (!s || !m) return;
     hold = Date.now() + 1600; gl = Date.now() + 900; m.scrollTo({ top: Math.max(0, top(s, m)), behavior: "smooth" }); setTimeout(() => setLive(d), 60);
     setTimeout(() => { gl = 0; const y = Math.max(0, top(s, m)); if (Math.abs(m.scrollTop - y) > 2) m.scrollTop = y; pickA(); }, 950); }
   /* the bottom line and the swipe glide within the stream */
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#rfJourney button, #rfJourney a, nav.dock a, nav.dock button"); if (!b) return;
-    const d = ORDER.find(k => new RegExp("^\\s*" + k + "\\b", "i").test(b.textContent.trim()) || b.dataset.j20 === k || b.dataset.d === k); if (!d) return;
+    const d = JOURNEY.find(k => new RegExp("^\\s*" + k + "\\b", "i").test(b.textContent.trim()) || b.dataset.j20 === k || b.dataset.d === k); if (!d) return;
     if (window.__c124self) return; e.preventDefault(); e.stopImmediatePropagation(); glide(d); }, true);
   function start() { if (!arrange()) return setTimeout(start, 120); const m = M(); let fr = 0;
     m.addEventListener("scroll", guard, { passive: true }); lastY = m.scrollTop;
@@ -8606,9 +8607,108 @@ html.c124 #c111br,html.c124 .c71-next,html.c124 section.dest nav.j20:not(#rfJour
     const si = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function (a) { note("intoView", (this.id || this.className || this.tagName) + ""); return si.apply(this, arguments); };
     const fo = HTMLElement.prototype.focus; HTMLElement.prototype.focus = function (a) { if (!(a && a.preventScroll)) note("focus", (this.id || this.className || this.tagName) + ""); return fo.apply(this, arguments); };
     setInterval(() => { let p = document.getElementById("c124dbg"); if (!p) { p = document.createElement("pre"); p.id = "c124dbg"; p.style.cssText = "position:fixed;left:0;right:0;top:56px;z-index:99999;background:#000d;color:#0f0;font:9px monospace;white-space:pre-wrap;padding:4px;max-height:45vh;overflow:auto;pointer-events:none"; document.body.appendChild(p); } p.textContent = "dest " + cur() + "\n" + LOG.join("\n"); }, 500); }
-  window.G88STREAM.glide = glide;
+  window.G88STREAM.glide = glide; window.G88STREAM.setLive = setLive; window.G88STREAM.setOrder = o => { ORDER = o.slice(); arrange(); }; window.G88STREAM.order = () => ORDER.slice(); window.G88STREAM.quiet = ms => { gl = Date.now() + ms; setTimeout(pickA, ms + 30); };
 })();
 
 </script>
-<script>__p(112,"END")</script></body>
+<script>__p(112,"/* c125 \u00b7 facets of one signal (owner Dec 28 21:29 UTC: I d")</script><script>
+/* c125 · facets of one signal (owner Dec 28 21:29 UTC: "I don't think you're understanding when I said flow around signal. That
+   means unified around the human not a bunch of fucking side quests. Keep optimizing until everything speaks as one and also splinters
+   as everything."; Dec 27 14:56 "Signal is the human, NOT necessarily a page"; 14:58 "Signal can visit ALL this. WHEN IT MAKES SENSE";
+   Dec 24 "The signal experience is Uno"; Dec 21 "We are One in Splintered expressions of light").
+   There are no destinations. Your signal is the centre: the hero, your 22 layers, your readings and your chord line stay on top.
+   Under it, the one facet your state calls for right now stands open. SHINE, VIBE, TWINKL, ATLAS and TRIBE each read your same
+   state in one line, in their own voice. Tap a line and that facet opens in place, right under your signal, and becomes the live
+   one: its sound, chord and readings follow. Nothing is removed; every facet is one tap away. When your state changes, the facet
+   that fits it rises on its own, unless you have just opened one yourself. */
+(function () {
+  "use strict";
+  if (window.G88FACET || !window.G88STREAM || !G88STREAM.on || /[?&]facets=0/.test(location.search)) return;
+  const J = ["shine", "vibe", "twinkl", "atlas", "tribe"];
+  const NAME = { shine: "SHINE", vibe: "VIBE", twinkl: "TWINKL", atlas: "ATLAS", tribe: "TRIBE" };
+  const HUE = { shine: "#9b5de5", vibe: "#c552c8", twinkl: "#ef4f8c", atlas: "#f2754f", tribe: "#f59b2e" };
+  const SC = { RECOVERY: "#46d2f0", STABILIZE: "#2fbf8f", OPTIMIZE: "#9b5de5", PEAK: "#ef4f8c", SOVEREIGN: "#f59b2e" };
+  /* the facet each state calls for (the same mapping the app already opens on) */
+  const FIT = { RECOVERY: "vibe", STABILIZE: "atlas", OPTIMIZE: "twinkl", PEAK: "tribe", SOVEREIGN: "tribe" };
+  const now = () => { try { return G88NOW.get() || {}; } catch (x) { return {}; } };
+  const $ = (s, r) => (r || document).querySelector(s);
+  const txt = e => (e && e.textContent || "").replace(/\s+/g, " ").trim();
+  document.documentElement.classList.add("c125");
+  const st = document.createElement("style"); st.id = "c125css"; st.textContent = `
+html.c125 section.dest:not(#d-signal)+section.dest:not(#d-signal){margin-top:0!important}
+html.c125 section.dest.c125-shut{padding-top:0!important;padding-bottom:0!important;min-height:0!important;margin-top:0!important;margin-bottom:0!important;border:0!important;background:none!important;box-shadow:none!important}
+html.c125 section.dest.c125-shut>:not(.c125-f){display:none!important}
+html.c125 section.dest.c125-open{margin-top:22px!important;margin-bottom:26px!important}
+html.c125 .c125-f{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:17px 6px;cursor:pointer;-webkit-tap-highlight-color:transparent;border-top:1px solid color-mix(in srgb,var(--ink,#16131f) 9%,transparent);position:relative}
+html.c125 .c125-f:focus-visible{outline:2px solid #c552c8;outline-offset:2px;border-radius:12px}
+html.c125 .c125-f>i{flex:0 0 auto;width:11px;height:11px;border-radius:50%;background:var(--bg,#fff);box-shadow:inset 0 0 0 2px var(--c125h);transition:background .4s,box-shadow .4s,transform .4s cubic-bezier(.2,.8,.2,1)}
+html.c125 .c125-f.fit>i{box-shadow:inset 0 0 0 2px var(--c125h),0 0 0 4px color-mix(in srgb,var(--c125s,#2fbf8f) 32%,transparent)}
+html.c125 .c125-f>b{flex:0 0 auto;min-width:70px;font-size:11px;font-weight:800;letter-spacing:.18em;color:var(--c125h)}
+html.c125 .c125-f>span{flex:1 1 auto;min-width:0;font-size:14px;line-height:1.35;color:color-mix(in srgb,var(--ink,#16131f) 72%,transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.c125 .c125-f>em{flex:0 0 auto;font-style:normal;font-size:18px;line-height:1;color:color-mix(in srgb,var(--ink,#16131f) 35%,transparent);transition:transform .35s}
+html.c125 .c125-open>.c125-f{border-top:0;padding:4px 6px 14px}
+html.c125 .c125-open>.c125-f>i{background:var(--c125s,#2fbf8f);transform:scale(1.3);box-shadow:0 0 0 3px color-mix(in srgb,var(--c125s,#2fbf8f) 28%,transparent),0 0 16px var(--c125s,#2fbf8f)}
+html.c125 .c125-open>.c125-f>b{background:linear-gradient(90deg,#9b5de5,#ef4f8c 55%,#f59b2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.c125 .c125-open>.c125-f>span{white-space:normal;color:var(--ink,#16131f)}
+html.c125 .c125-open>.c125-f>em{transform:rotate(90deg)}
+html.c125 section.dest.c125-open{animation:c125in .45s cubic-bezier(.2,.8,.2,1)!important}
+@keyframes c125in{from{opacity:.4;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html.c125 section.dest.c125-open{animation:none!important}}`;
+  document.head.appendChild(st);
+
+  /* each facet reads your one state in its own words, from what that facet already shows */
+  function line(k) {
+    const n = now(), S = n.code ? n.code.charAt(0) + n.code.slice(1).toLowerCase() : "";
+    try {
+      if (k === "shine") { const r = txt($("#c90Ring")).match(/\d+(\.\d+)?/); return (r ? "Your shine " + r[0] : "Your shine") + " · 22 layers of life · your quotients"; }
+      if (k === "vibe") { const g = [...document.querySelectorAll("#d-vibe [aria-label='Ready for you'] *")].map(txt).find(t => /healing music|journey|session/i.test(t) && t.length < 120); return g ? g.replace(/^Ready for you\s*/i, "") : "Your sound" + (S ? " for " + S : ""); }
+      if (k === "twinkl") { const h = txt($("#d-twinkl h2")); return (h ? "Your sky · " + h.replace(/\.\s*/, ". ") : "Your sky") + (n.arc ? " · arc " + n.arc : ""); }
+      if (k === "atlas") { const h = [...document.querySelectorAll("#d-atlas h2, #d-atlas h3")].map(txt).find(Boolean); return "Your Earth" + (h ? " · " + h.replace(/\.$/, "") : ""); }
+      if (k === "tribe") { const c = document.querySelectorAll("#d-tribe [aria-label*='Here now']").length; return "Your tribe" + (c ? " · " + c + " here now" : "") + " · glimmers, channels, your Spacial"; }
+    } catch (x) { }
+    return NAME[k];
+  }
+  function bar(k) {
+    const s = document.getElementById("d-" + k); if (!s) return null;
+    let b = s.querySelector(":scope>.c125-f");
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "c125-f"; b.dataset.f = k; b.style.setProperty("--c125h", HUE[k]); b.innerHTML = `<i aria-hidden="true"></i><b>${NAME[k]}</b><span></span><em aria-hidden="true">›</em>`;
+      b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); if (cur !== k) open(k, true, true); }); }
+    if (s.firstElementChild !== b) s.prepend(b);
+    return b;
+  }
+  let cur = null, mine = 0;
+  function paint() {
+    const n = now(), sc = SC[n.code] || "#2fbf8f", fit = FIT[n.code];
+    J.forEach(k => { const s = document.getElementById("d-" + k), b = bar(k); if (!s || !b) return;
+      const on = k === cur; s.classList.toggle("c125-open", on); s.classList.toggle("c125-shut", !on);
+      b.style.setProperty("--c125s", sc); b.classList.toggle("fit", k === fit);
+      b.setAttribute("aria-expanded", String(on)); const t = line(k); const sp = b.querySelector("span"); if (sp.textContent !== t) sp.textContent = t;
+      b.setAttribute("aria-label", NAME[k] + (on ? ", open" : ", open it here") + ". " + t); });
+  }
+  /* the open facet sits right under your signal; the other four follow in journey order */
+  function open(k, scroll, byYou) {
+    if (!J.includes(k)) return; if (byYou) mine = Date.now();
+    cur = k; try { G88STREAM.quiet(scroll ? 1000 : 400); } catch (x) { } G88STREAM.setOrder([k].concat(J.filter(x => x !== k))); paint(); G88STREAM.setLive(k);
+    if (scroll) { const s = document.getElementById("d-" + k), m = document.querySelector("body>main"); if (s && m) setTimeout(() => {
+      const y = s.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 12; m.scrollTo({ top: Math.max(0, y), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, 40); }
+  }
+  function first() {
+    const h = (location.hash || "").slice(1).split("?")[0], n = now();
+    if (J.includes(h) && h !== "shine") return h;
+    return FIT[n.code] || h || "shine";
+  }
+  function start() {
+    if (!J.every(k => document.getElementById("d-" + k))) return setTimeout(start, 150);
+    let tries = 0; const go = () => { const n = now(); if (!n.code && tries++ < 20) return setTimeout(go, 150); open(first(), false); };
+    go();
+    setInterval(paint, 2000);
+    /* when your state changes, the facet that fits it rises, unless you just chose one yourself */
+    let last = now().code; setInterval(() => { const c = now().code; if (c && c !== last) { last = c; const f = FIT[c]; if (f && f !== cur && Date.now() - mine > 120000) open(f, false); } }, 3000);
+  }
+  window.G88FACET = { v: 1, open: (k, scroll) => open(k, scroll, true), cur: () => cur };
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", start); else start();
+})();
+
+</script>
+<script>__p(113,"END")</script></body>
 </html>
