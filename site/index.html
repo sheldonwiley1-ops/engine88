@@ -7681,7 +7681,7 @@ html body #g88Bl${X}{background:${VOICE} top/100% 1px no-repeat!important;border
     lay.hidden = !K.on; wrap.classList.toggle("kt-on", K.on);
     if (!K.on) return;
     const d = pick(), sig = d + "|" + arcNow();
-    if (lay.dataset.sig !== sig) { lay.dataset.sig = sig; const old = lay.querySelector("svg"); if (old) old.remove(); lay.insertAdjacentHTML("afterbegin", svg(d)); pan.innerHTML = panel(d); }
+    if (lay.dataset.d !== String(d)) { lay.dataset.d = d; const old = lay.querySelector("svg"); if (old) old.remove(); lay.insertAdjacentHTML("afterbegin", svg(d)); } if (pan.dataset.sig !== sig) { pan.dataset.sig = sig; pan.innerHTML = panel(d); }
   }
   document.addEventListener("click", e => { const g = e.target.closest("[data-ktd]"); if (!g || !g.closest("#ktLay")) return; K.d = +g.dataset.ktd; K.auto = false; paint(); }, true);
   document.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const g = e.target.closest && e.target.closest("#ktLay [data-ktd]"); if (!g) return; e.preventDefault(); K.d = +g.dataset.ktd; K.auto = false; paint(); });
