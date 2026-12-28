@@ -8295,7 +8295,7 @@ html body main>#g88Row:not(:has(details[open]))~#c117${X}{display:none!important
   /* the app moving you on purpose (a movement, a link, back to the top) is never undone */
   function hush(ms) { quiet = performance.now() + ms; A = null; clearTimeout(qt); qt = setTimeout(pick, ms + 30); }
   function hold_() {
-    if (!M || !A || performance.now() < quiet) return;
+    if (!M || !A || performance.now() < quiet || document.documentElement.classList.contains("c124")) return;
     /* never move the page under a finger or a flick (iPhone stops a flick when the page is moved): re-take the place instead */
     if (touch || performance.now() - lastScroll < 140) { aPos = docPos(A); return; }
     if (!A.isConnected || !M.contains(A) || A.offsetParent === null) { A = null; return; }
