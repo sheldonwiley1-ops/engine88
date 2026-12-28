@@ -8699,9 +8699,13 @@ html.c125 section.dest.c125-open{animation:c125in .45s cubic-bezier(.2,.8,.2,1)!
     cur = k; try { G88STREAM.quiet(scroll ? 1800 : 600); } catch (x) { } G88STREAM.setOrder([k].concat(J.filter(x => x !== k))); paint(); G88STREAM.setLive(k);
     if (scroll) { const s = document.getElementById("d-" + k), m = document.querySelector("body>main"); if (s && m) {
       const y = () => Math.max(0, s.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 12);
+      /* room below so the open facet can always sit right under your signal, even when it is short */
+      let pad = document.getElementById("c125pad"); if (!pad) { pad = document.createElement("div"); pad.id = "c125pad"; pad.setAttribute("aria-hidden", "true"); m.appendChild(pad); }
+      const room = () => { pad.style.height = "0px"; const need = y() - (m.scrollHeight - m.clientHeight); pad.style.height = Math.max(0, Math.ceil(need) + 2) + "px"; };
+      room(); setTimeout(room, 650);
       setTimeout(() => { try { G88STREAM.quiet(1600); } catch (x) { } m.scrollTo({ top: y(), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, 60);
       /* the facet's own blocks may still be settling as it opens: land exactly on it */
-      [700, 1300].forEach(t => setTimeout(() => { const v = y(); if (Math.abs(m.scrollTop - v) > 3) { try { G88STREAM.quiet(500); } catch (x) { } m.scrollTop = v; } }, t)); } }
+      [700, 1300].forEach(t => setTimeout(() => { if (t === 700) room(); const v = y(); if (Math.abs(m.scrollTop - v) > 3) { try { G88STREAM.quiet(500); } catch (x) { } m.scrollTop = v; } }, t)); } }
   }
   function first() {
     const h = (location.hash || "").slice(1).split("?")[0], n = now();
