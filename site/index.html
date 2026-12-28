@@ -7048,7 +7048,7 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
   (function () { let last = document.body.dataset.dest;
     try { new MutationObserver(() => { const d = document.body.dataset.dest; if (d === last) return; last = d;
       setTimeout(() => { [document.scrollingElement, document.querySelector("main")].forEach(s => { if (!s || s.scrollHeight <= s.clientHeight + 40) return;
-        if (s.scrollTop > 0 && s.scrollTop > s.scrollHeight - s.clientHeight - 240) s.scrollTop = 0; }); }, 140); }).observe(document.body, { attributes: true, attributeFilter: ["data-dest"] }); } catch (x) { } })();
+        if (!document.documentElement.classList.contains("c124") && s.scrollTop > 0 && s.scrollTop > s.scrollHeight - s.clientHeight - 240) s.scrollTop = 0; }); }, 140); }).observe(document.body, { attributes: true, attributeFilter: ["data-dest"] }); } catch (x) { } })();
   function size() {
     const w = Math.round(EL.clientWidth || 360), h = w < 520 ? 446 : 466, d = Math.min(2, window.devicePixelRatio || 1);
     if (w === W && h === H && d === DPR) return; W = w; H = h; DPR = d; cv.width = w * d; cv.height = h * d; cv.style.height = h + "px";
@@ -8532,6 +8532,7 @@ ${R} .j20-path>li[aria-current]>button .rf-tx b,${R} .j20-path>li.on>button .rf-
   window.G88STREAM = { v: 1, on: ON };
   if (!ON) return;
   const ORDER = ["shine", "vibe", "twinkl", "atlas", "tribe"];
+  const H0 = (h => ORDER.includes(h) ? h : null)((location.hash || "").slice(1).split("?")[0]);
   const M = () => document.querySelector("body>main");
   document.documentElement.classList.add("c124");
   const st = document.createElement("style"); st.id = "c124css"; st.textContent = `
@@ -8547,7 +8548,10 @@ html.c124 #c111br,html.c124 .c71-next,html.c124 section.dest nav.j20:not(#rfJour
   let hold = 0; const SO = window.scrollTo;
   window.scrollTo = window.scroll = function (a, b) { const y = a && typeof a === "object" ? a.top : b; if (Date.now() < hold && (y === 0 || y == null)) return; return SO.apply(window, arguments); };
   const cur = () => (document.body && document.body.dataset.dest) || "shine";
-  function setLive(d) { if (d === cur()) return; hold = Date.now() + 1400; try { history.replaceState(null, "", "#" + d); window.dispatchEvent(new HashChangeEvent("hashchange")); } catch (x) { location.hash = "#" + d; } }
+  let self = 0;
+  function setLive(d) { if (d === cur()) return; hold = Date.now() + 1400; self = 1; try { history.replaceState(null, "", "#" + d); window.dispatchEvent(new HashChangeEvent("hashchange")); } catch (x) { location.hash = "#" + d; } self = 0; }
+  /* anything else in the app that sends you to a movement (a "Play in VIBE", a reading, a link) glides you to it in the stream */
+  addEventListener("hashchange", () => { if (self) return; const d = (location.hash || "").slice(1).split("?")[0]; if (ORDER.includes(d)) setTimeout(() => glide(d), 30); });
   function spy() { const m = M(); if (!m) return; const line = innerHeight * .42; let best = null;
     for (const k of ORDER) { const s = document.getElementById("d-" + k); if (!s) continue; const r = s.getBoundingClientRect(); if (r.top <= line && r.bottom > line) { best = k; break; } }
     if (!best) { const s0 = document.getElementById("d-" + ORDER[0]); if (s0 && s0.getBoundingClientRect().top > line) best = null; }
@@ -8579,7 +8583,9 @@ html.c124 #c111br,html.c124 .c71-next,html.c124 section.dest nav.j20:not(#rfJour
     try { const ro = new ResizeObserver(keep), seen = new WeakSet(); const arm = () => { const L = [...m.children]; ORDER.forEach(k => { const s = document.getElementById("d-" + k); if (s) L.push(...s.children); });
         L.forEach(e => { if (!seen.has(e)) { seen.add(e); ro.observe(e); } }); }; arm(); setInterval(arm, 1000);
       new MutationObserver(keep).observe(m, { childList: true, subtree: true }); } catch (x) { }
-    pickA(); setInterval(arrange, 2000); }
+    pickA(); setInterval(arrange, 2000);
+    /* a link straight to a movement opens the stream there */
+    if (H0 && H0 !== "shine") setTimeout(() => glide(H0), 900); }
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", start); else start();
   window.G88STREAM.glide = glide;
 })();
