@@ -8721,10 +8721,13 @@ html.c125 section.dest.c125-open{animation:c125in .45s cubic-bezier(.2,.8,.2,1)!
       /* room below so the open facet can always sit right under your signal, even when it is short */
       let pad = document.getElementById("c125pad"); if (!pad) { pad = document.createElement("div"); pad.id = "c125pad"; pad.setAttribute("aria-hidden", "true"); m.appendChild(pad); }
       const room = () => { const need = y() - (m.scrollHeight - pad.offsetHeight - m.clientHeight); pad.style.height = Math.max(0, Math.ceil(need) + 2) + "px"; };
-      room(); setTimeout(room, 650);
-      setTimeout(() => { m.scrollTo({ top: y(), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, 60);
-      /* the facet's own blocks may still be settling as it opens: land exactly on it */
-      [700, 1300, 2100].forEach(t => setTimeout(() => { room(); const v = y(); if (Math.abs(m.scrollTop - v) > 3) m.scrollTop = v; }, t)); } }
+      /* the glide starts once the signal core has its full height (the chord line arrives a moment after the page), and if
+         anything above still settles, the glide bends toward the new place instead of jumping */
+      const RM = matchMedia("(prefers-reduced-motion: reduce)").matches, t0 = Date.now(), beh = RM ? "auto" : "smooth";
+      const fire = () => { if (!document.getElementById("g88Chord") && Date.now() - t0 < 2500) return setTimeout(fire, 100);
+        try { G88STREAM.quiet(2600); } catch (x) { } room(); let tgt = y(); m.scrollTo({ top: tgt, behavior: beh });
+        [400, 800, 1300, 2000].forEach(t => setTimeout(() => { room(); const v = y(); if (Math.abs(v - tgt) > 3) { tgt = v; m.scrollTo({ top: v, behavior: beh }); } else if (t === 2000 && Math.abs(m.scrollTop - v) > 3) m.scrollTop = v; }, t)); };
+      setTimeout(fire, 60); } }
   }
   function first() {
     const h = (location.hash || "").slice(1).split("?")[0], n = now();
