@@ -8516,9 +8516,9 @@ html body main>#g88Row:not(:has(details[open]))~#c117${X}{display:none!important
    a swipe glides you to the next or previous movement. Nothing is removed and the hero is untouched. */
 (function () {
   "use strict";
-  if (window.G88FLOW) return;
+  if (window.G88STREAM) return;
   const ON = (() => { try { const q = new URLSearchParams(location.search); if (q.get("flow") === "0") { localStorage.setItem("g88.flow", "0"); return false; } if (q.get("flow") === "1") localStorage.setItem("g88.flow", "1"); return localStorage.getItem("g88.flow") === "1"; } catch (x) { return false; } })();
-  window.G88FLOW = { v: 1, on: ON };
+  window.G88STREAM = { v: 1, on: ON };
   if (!ON) return;
   const ORDER = ["shine", "vibe", "twinkl", "atlas", "tribe"];
   const M = () => document.querySelector("body>main");
@@ -8551,7 +8551,7 @@ html.c124 #c111br,html.c124 .c71-next{display:none!important}`;
     m.addEventListener("scroll", () => { if (!fr) fr = requestAnimationFrame(() => { fr = 0; spy(); }); }, { passive: true });
     setInterval(arrange, 2000); }
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", start); else start();
-  window.G88FLOW.glide = glide;
+  window.G88STREAM.glide = glide;
 })();
 
 </script>
