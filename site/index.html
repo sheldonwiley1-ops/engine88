@@ -8678,7 +8678,7 @@ html.c125 section.dest.c125-open{animation:c125in .45s cubic-bezier(.2,.8,.2,1)!
     let b = s.querySelector(":scope>.c125-f");
     if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "c125-f"; b.dataset.f = k; b.style.setProperty("--c125h", HUE[k]); b.innerHTML = `<i aria-hidden="true"></i><b>${NAME[k]}</b><span></span><em aria-hidden="true">›</em>`;
       b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); if (cur !== k) open(k, true, true); }); }
-    if (b.parentElement !== s) s.prepend(b);   /* placed once; never fights an older piece that keeps its own block first (its place is set by order below) */
+    { const f = s.firstElementChild; if (f !== b && !(f && f.id === "c98Snd" && f.nextElementSibling === b)) s.prepend(b); }   /* the bar leads each facet; VIBE's sound block keeps its own first place, so the two never trade places */
     return b;
   }
   let cur = null, mine = 0;
