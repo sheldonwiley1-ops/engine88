@@ -8547,7 +8547,7 @@ html.c124 #c111br,html.c124 .c71-next,html.c124 section.dest nav.j20:not(#rfJour
     for (let i = 1; i < S.length; i++) if (prevSec(S[i]) !== S[i - 1] || S[i].parentNode !== S[i - 1].parentNode) S[i - 1].after(S[i]); return true; }
   /* top-of-page jumps are held while the stream changes its live movement */
   let hold = 0; const SO = window.scrollTo;
-  window.scrollTo = window.scroll = function (a, b) { const y = a && typeof a === "object" ? a.top : b; if ((y === 0 || y == null) && (Date.now() < hold || (Date.now() - (window.__c124you || 0) > 700 && (M() || {}).scrollTop > 0))) return; return SO.apply(window, arguments); };   /* an older script clearing the page to the top never moves you: only you do */
+  window.scrollTo = window.scroll = function (a, b) { const y = a && typeof a === "object" ? a.top : b; if ((y == null || +y <= 0) && (Date.now() < hold || (Date.now() - (window.__c124you || 0) > 700 && (M() || {}).scrollTop > 0))) return; return SO.apply(window, arguments); };   /* an older script clearing the page to the top never moves you: only you do */
   const cur = () => (document.body && document.body.dataset.dest) || "shine";
   let self = 0;
   function setLive(d) { if (d === cur()) return; hold = Date.now() + 1400; self = 1; try { history.replaceState(null, "", "#" + d); window.dispatchEvent(new HashChangeEvent("hashchange")); } catch (x) { location.hash = "#" + d; } self = 0; }
