@@ -8567,10 +8567,10 @@ html.c124 #c111br,html.c124 .c71-next,html.c124 section.dest nav.j20:not(#rfJour
     for (const f of [.42, .3, .56, .7, .18]) { let el = document.elementFromPoint(innerWidth / 2, innerHeight * f);
       if (!el || !m.contains(el) || el.closest(MOVERS)) continue; while (el.parentElement && el.parentElement !== m && el.getBoundingClientRect().height < 48) el = el.parentElement;
       if (el.closest(MOVERS) || L.some(x => x.el === el)) continue; L.push({ el, off: lay(el), par: el.parentNode, sec: el.closest("section.dest") }); if (L.length >= 3) break; }
-    if (L.length) AN = L; }
+    if (L.length) AN = L; if (window.__c124note) window.__c124note("PICK", L.map(x => (x.el.id || x.el.tagName + "." + (x.el.getAttribute("class") || "").slice(0, 24)) + "@" + Math.round(x.off)).join(" | ") + " st " + Math.round(m.scrollTop)); }
   let stale = 0; function keep() { const m = M(); if (!m) return; if (Date.now() < gl) { stale = 1; return; } if (stale) { stale = 0; pickA(); return; } if (!AN.length) return; const a = AN.find(x => shown(x.el) && m.contains(x.el) && x.el.parentNode === x.par && x.el.closest("section.dest") === x.sec);   /* an anchor that was moved elsewhere is never followed */ if (!a) { AN = []; return; }
     const d = lay(a.el) - a.off; if (Math.abs(d) < 1 || Math.abs(d) > innerHeight * 5) return;
-    AN.forEach(x => { if (shown(x.el)) x.off = lay(x.el); }); m.scrollTop += d; }
+    AN.forEach(x => { if (shown(x.el)) x.off = lay(x.el); }); if (window.__c124note && Math.abs(d) > 150) window.__c124note("KEEP", "d " + Math.round(d) + " el " + (a.el.id || a.el.tagName + "." + (a.el.getAttribute("class") || "").slice(0, 30))); m.scrollTop += d; }
 
   /* a script putting focus back after it repaints (TRIBE's circle does, on every refresh) never scrolls you: only your own tap or key does */
   [HTMLElement, SVGElement].forEach(K => { const fo = K.prototype.focus; if (!fo) return; K.prototype.focus = function (o) { if (Date.now() - (window.__c124you || 0) > 700 && !(o && o.preventScroll)) return fo.call(this, Object.assign({}, o || {}, { preventScroll: true })); return fo.apply(this, arguments); }; });
@@ -8607,7 +8607,7 @@ html.c124 #c111br,html.c124 .c71-next,html.c124 section.dest nav.j20:not(#rfJour
   if (/[?&]noanchor=1/.test(location.search)) { const st = document.createElement("style"); st.textContent = "*{overflow-anchor:none!important}"; document.head.appendChild(st); }
   if (/[?&]noguard=1/.test(location.search)) window.__c124noguard = 1;
   /* inspection: who moves the stream (?dbg=jump) */
-  if (/[?&]dbg=jump/.test(location.search)) { const LOG = []; const note = (k, v) => { const m = M(); LOG.push((performance.now() / 1000).toFixed(1) + " " + k + " " + v + " at " + (m ? Math.round(m.scrollTop) : "?") + " · " + ((new Error().stack || "").split("\n").slice(2, 5).map(x => x.trim().replace(/https?:[^ ]*\//, "")).join(" < "))); if (LOG.length > 24) LOG.shift(); };
+  if (/[?&]dbg=jump/.test(location.search)) { const LOG = []; const note = (k, v) => { const m = M(); LOG.push((performance.now() / 1000).toFixed(1) + " " + k + " " + v + " at " + (m ? Math.round(m.scrollTop) : "?") + " · " + ((new Error().stack || "").split("\n").slice(2, 5).map(x => x.trim().replace(/https?:[^ ]*\//, "")).join(" < "))); if (LOG.length > 24) LOG.shift(); }; window.__c124note = note;
     const d = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTop"); Object.defineProperty(Element.prototype, "scrollTop", { configurable: true, get() { return d.get.call(this); }, set(v) { if (this === M() && Math.abs(v - d.get.call(this)) > 200) note("set", Math.round(v)); d.set.call(this, v); } });
     ["scrollTo", "scroll", "scrollBy"].forEach(f => { const o = Element.prototype[f]; Element.prototype[f] = function (a, b) { if (this === M()) note(f, JSON.stringify(a) + (b != null ? "," + b : "")); return o.apply(this, arguments); }; });
     const si = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function (a) { note("intoView", (this.id || this.className || this.tagName) + ""); return si.apply(this, arguments); };
