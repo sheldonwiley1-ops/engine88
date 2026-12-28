@@ -4728,6 +4728,10 @@ html body main #c99Studio:has(#c99Board[hidden]):not(:has(.c99-go.on))${X}:not(#
 #c98Snd .c98-rd .c98-rk{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;opacity:.9}
 #c98Snd .c98-rd b{font-size:20px;line-height:1.25;font-weight:800;color:#fff}
 #c98Snd .c98-rd .c98-big{all:unset;box-sizing:border-box;cursor:pointer;justify-self:start;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px 0 8px;border-radius:99px;background:#fff;color:#16131f;font-size:15px;font-weight:800}
+#c98Snd .c98-len{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 0;align-items:center;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.92}
+#c98Snd .c98-len button{all:unset;cursor:pointer;padding:6px 11px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 35%,transparent)}
+#c98Snd .c98-len button b{font-size:12px!important;font-weight:800;margin-right:4px}
+#c98Snd .c98-len button:focus-visible{outline:2px solid #c552c8;outline-offset:2px}
 #c98Snd .c98-rd .c98-big i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff;background:${G}}
 #c98Snd .c98-rd .c98-alt{all:unset;cursor:pointer;justify-self:start;font-size:13px;font-weight:700;color:#fff;text-decoration:underline;text-underline-offset:4px}
 #c98Snd .c98-rd button:focus-visible{outline:2px solid #fff;outline-offset:3px}
@@ -4782,20 +4786,32 @@ html body main #c99Studio:has(#c99Board[hidden]):not(:has(.c99-go.on))${X}:not(#
     if (sb) sb.click(); else { try { G88VX.jStart(r.sg.intent, 10, { breathe: true }); } catch (x) { } }
     if (vx) setTimeout(() => { try { vx.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (x) { } }, 120);
   }
+  /* Dec 28 (owner Dec 27 19:43: "multiple journeys plus multiple sounds... Pull it ALL together"; audit: Zoom Out 45 and the guided
+     sessions as chapters of the one Play): the one ready sound comes in lengths. The same Play, longer: 10 minutes of your state's
+     journey, 15 of Bioregenesis, 45 of Zoom Out read by your matched voice. One sound at a time, as the one player keeps it. */
+  function lens(R, sg) {
+    const L = [];
+    if (sg && sg.intent) L.push(["jr", "10 min", sg.intent.charAt(0).toUpperCase() + sg.intent.slice(1) + " journey"]);
+    L.push(["bio", "15 min", "Bioregenesis"], ["zo45", "45 min", "Zoom Out, guided"]);
+    const rest = L.filter(x => x[0] !== R.k);
+    return rest.length ? `<p class="c98-len" role="group" aria-label="Or a longer one"><span>Or</span>${rest.map(([k, m, t]) => `<button type="button" data-c98rd="${k}"><b>${m}</b>${E(t)}</button>`).join("")}</p>` : "";
+  }
+  function zoomOut() { openSpace("gs"); let n = 0; const t = setInterval(() => { n++; const d = document.querySelector("#rfVX .vx-gs"), b = document.querySelector('#rfVX [data-gsgo="zo45"]');
+      if (d && !d.open) d.open = true; if (b) { clearInterval(t); try { b.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (x) { } b.click(); } else if (n > 24) clearInterval(t); }, 120); }
   let sndSig = "";
   function sound() {
     const v = document.getElementById("d-vibe"); if (!v) return;
     let c = document.getElementById("c98Snd");
     if (!c) { c = document.createElement("section"); c.id = "c98Snd"; c.setAttribute("aria-labelledby", "c98SndH");
       c.addEventListener("click", e => { const mo = e.target.closest && e.target.closest(".c98-more"); if (mo) { e.preventDefault(); const g = mo.parentElement, on = !g.classList.contains("more"); g.classList.toggle("more", on); mo.setAttribute("aria-expanded", String(on)); mo.querySelector("b").textContent = on ? "Fewer" : "More sounds"; return; } const t = e.target.closest && e.target.closest("[data-c98]"); if (t) { e.preventDefault(); openSpace(t.dataset.c98); return; }
-        const r = e.target.closest && e.target.closest("[data-c98rd]"); if (r) { e.preventDefault(); if (r.dataset.c98rd === "bio") { const b = document.getElementById("g88Bio"); scrollTo({ top: 0, behavior: "smooth" }); if (b) b.click(); } else startReady(); } }); }
+        const r = e.target.closest && e.target.closest("[data-c98rd]"); if (r) { e.preventDefault(); if (r.dataset.c98rd === "bio") { const b = document.getElementById("g88Bio"); scrollTo({ top: 0, behavior: "smooth" }); if (b) b.click(); } else if (r.dataset.c98rd === "zo45") zoomOut(); else if (r.dataset.c98rd === "jr" && (readyFor(now()) || {}).k !== "jr") { try { const s = G88VX.suggest(); if (s) G88VX.jStart(s.intent, 10, { breathe: true }); } catch (x) { } } else startReady(); } }); }
     if (v.firstElementChild !== c) v.prepend(c);
     const n = now(), I = keyOf(arcOf()), sg = (() => { try { return G88VX.suggest(); } catch (x) { return null; } })();
     const sub = I ? `Healing music tuned to your key, ${I.note} · ${I.hz} Hz${n.code ? ", and to " + n.code : ""}. Every sound here starts from your signal.` : "Healing music that starts from your signal.";
     if (n.status === "LIVE" && n.code && n.code + "|" + (n.at || "") !== lastSt) { if (lastSt) landed = Date.now(); lastSt = n.code + "|" + (n.at || ""); }
     const R = readyFor(n), fresh = Date.now() - landed < 60000;
     const ready = R ? `<div class="c98-rd" role="group" aria-label="Ready for you"><p class="c98-rk">${fresh ? "Your reading just came in" : "Ready for you"}</p><b>${E(R.title)}</b>
-      <button type="button" class="c98-big" data-c98rd="${R.k}"><i aria-hidden="true">▶</i>${E(R.btn)}</button></div>` : "";   /* Dec 27 18:39 "ABC/123": one ready sound, one button; Bioregenesis stays in the hero */
+      <button type="button" class="c98-big" data-c98rd="${R.k}"><i aria-hidden="true">▶</i>${E(R.btn)}</button>${lens(R, sg)}</div>` : "";   /* Dec 27 18:39 "ABC/123": one ready sound, one button; Bioregenesis stays in the hero */
     const html = `<p class="c98-k">${(h => h < 5 ? "Still up" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : h < 22 ? "Good evening" : "Late night")(new Date().getHours())} · your sound</p><h2 id="c98SndH">Your sound.</h2>${ready}
       <div class="c98-g">${TILES.map(([k, ic, t, s], i) => `<button type="button" class="c98-t${i > 2 ? " c98-x" : ""}" data-c98="${k}"><i aria-hidden="true">${ic}</i><b>${E(t)}</b></button>`).join("")}<button type="button" class="c98-t c98-more" aria-expanded="false"><i aria-hidden="true">＋</i><b>More sounds</b></button></div>`;   /* Dec 27 18:39 "ABC/123": three doors, the rest on More */
     if (html !== sndSig) { sndSig = html; c.innerHTML = html; }
