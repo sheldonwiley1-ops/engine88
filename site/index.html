@@ -8713,7 +8713,7 @@ html.c125 section.dest.c125-open{animation:c125in .45s cubic-bezier(.2,.8,.2,1)!
   /* the open facet sits right under your signal; the other four follow in journey order */
   function open(k, scroll, byYou) {
     if (!J.includes(k)) return; if (byYou) mine = Date.now();
-    cur = k; try { G88STREAM.quiet(scroll ? 2600 : 600); } catch (x) { } G88STREAM.setOrder([k].concat(J.filter(x => x !== k))); paint(); G88STREAM.setLive(k);
+    cur = k; try { G88STREAM.quiet(scroll ? (+((location.search.match(/[?&]q=(\d+)/) || [])[1]) || 2600) : 600); } catch (x) { } G88STREAM.setOrder([k].concat(J.filter(x => x !== k))); paint(); G88STREAM.setLive(k);
     if (scroll) { const s = document.getElementById("d-" + k), m = document.querySelector("body>main"); if (s && m) {
       const y = () => Math.max(0, s.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 12);
       /* room below so the open facet can always sit right under your signal, even when it is short */
