@@ -62,6 +62,8 @@
     <button class="pill sub" data-l="ico" aria-pressed="false">Lattice</button>
   </div>
   <button class="pill" id="tgGlobe" aria-pressed="false">Globe</button>
+  <button class="pill" data-qk="trail" aria-label="Trails near where the map is">Trails</button>
+  <button class="pill" data-qk="park" aria-label="Parks near where the map is">Parks</button>
 </div>
 <section class="panel" id="pn" hidden aria-live="polite"></section>
 <section class="warn" id="warn" hidden role="alert"></section>
@@ -184,13 +186,25 @@ async function search(){const t=q.value.trim(),my=++seq;if(t.length<2){res.inner
    return {name:p.name||addr.split(",")[0],sub:addr,kind:(p.osm_value||p.type||"place").replace(/_/g," "),lat,lon,ext:p.extent};}));draw();}catch(x){}}
 function draw(){res.innerHTML=items.map((it,i)=>`<li role="option" data-i="${i}">${it.node?`<span class="k">GATE88 node</span>`:`<span class="k">${esc(it.kind)}</span>`}<b>${esc(it.name)}</b><small>${esc(it.sub)}</small></li>`).join("");}
 res.addEventListener("click",e=>{const li=e.target.closest("li");if(li)pick(+li.dataset.i);});
-function pick(i){const it=items[i];res.innerHTML="";q.blur();
+function pick(i){const it=items[i];if(!it||it.none)return;res.innerHTML="";q.blur();
  if(it.node){showNode(it.node);map.flyTo({center:[it.node.lon,it.node.lat],zoom:11});return;}
  showPlace(it);if(it.ext)map.fitBounds([[it.ext[0],it.ext[3]],[it.ext[2],it.ext[1]]],{padding:80,maxZoom:17});else map.flyTo({center:[it.lon,it.lat],zoom:16});}
 // Overlay toggles
 document.getElementById("tgG").addEventListener("click",e=>{on.g=!on.g;e.currentTarget.setAttribute("aria-pressed",on.g);document.getElementById("ly").hidden=!on.g;vis();});
 document.getElementById("ly").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(!b)return;on[b.dataset.l]=!on[b.dataset.l];b.setAttribute("aria-pressed",on[b.dataset.l]);vis();});
 document.getElementById("tgGlobe").addEventListener("click",e=>{const g=e.currentTarget.getAttribute("aria-pressed")!=="true";e.currentTarget.setAttribute("aria-pressed",g);map.setProjection({type:g?"globe":"mercator"});if(g&&map.getZoom()>4)map.easeTo({zoom:2.5});});
+// Dec 28: Trails and Parks near where the map is (Photon, OpenStreetMap), nearest first.
+document.querySelectorAll("[data-qk]").forEach(b=>b.addEventListener("click",()=>near(b.dataset.qk)));
+async function near(kind){const my=++seq,c=map.getCenter(),park=kind==="park";
+ const T=park?["leisure:park","leisure:nature_reserve","boundary:national_park","boundary:protected_area"]:["route:hiking","highway:path","highway:footway","highway:bridleway","highway:track"];
+ q.value=park?"Parks near here":"Trails near here";items=[{name:"Looking near the map…",sub:"",kind:park?"park":"trail",none:1}];draw();
+ try{const u=`https://photon.komoot.io/api/?q=${park?"park":"trail"}&limit=20&lat=${c.lat}&lon=${c.lng}&lang=en`+T.map(t=>"&osm_tag="+encodeURIComponent(t)).join("");
+  const r=await fetch(u).then(r=>r.json());if(my!==seq)return;
+  const seen=new Set();items=(r.features||[]).map(f=>{const p=f.properties,[lon,lat]=f.geometry.coordinates,d=dist([c.lng,c.lat],[lon,lat]);const place=[p.city||p.town||p.village||p.county,p.state].filter(Boolean).join(", ");
+   return {name:p.name||(park?"Park":"Trail"),sub:fmtMi(d)+" away"+(place?" · "+place:""),kind:(p.osm_value||p.type||kind).replace(/_/g," "),lat,lon,ext:p.extent,d};})
+   .filter(it=>{const k=it.name+"|"+Math.round(it.d*2);if(seen.has(k))return false;seen.add(k);return true;}).sort((a,b)=>a.d-b.d).slice(0,10);
+  if(!items.length)items=[{name:park?"No parks found close to the map":"No trails found close to the map",sub:"Move the map or zoom out, then tap again.",kind:kind,none:1}];draw();}
+ catch(x){if(my!==seq)return;items=[{name:"The map search can't be reached right now",sub:"Try again in a moment.",kind:kind,none:1}];draw();}}
 window.G88MAP={map,NODES,geo,m2g};
 </script>
 </body>
