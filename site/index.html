@@ -6954,8 +6954,9 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
     /* SHINE puts "How your numbers fit" right under the banner (c98); the line follows it there instead of trading places with it */
     const nx = row.nextElementSibling; let at0 = nx && nx.id === "c98Fit" ? nx : row;
     /* Dec 28 (audit: on a phone TRIBE's people sat below the chord line): on TRIBE the circle comes first, the chord line after it */
-    if (document.body.dataset.dest === "tribe") { const T = document.getElementById("d-tribe"); if (T && T.parentNode === row.parentNode) at0 = T; }
-    if (at0.nextElementSibling !== EL) at0.after(EL);
+    const T = document.body.dataset.dest === "tribe" && document.getElementById("d-tribe");
+    if (T) { if (EL.parentNode !== T) T.appendChild(EL); }   /* inside TRIBE, at its end: the "next movement" bridge keeps its own place after the section */
+    else if (at0.nextElementSibling !== EL) at0.after(EL);
     /* a hidden readings line hides the chord line only if it stays hidden (it blinks while the readings rebuild) */
     if (row.hidden) { if (!mount.h) mount.h = performance.now(); } else mount.h = 0;
     EL.hidden = !!mount.h && performance.now() - mount.h > 1500; size();   /* Dec 27: full size from the first frame, so the chord arriving moves nothing */
