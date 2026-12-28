@@ -8565,9 +8565,9 @@ html.c124 #c111br,html.c124 .c71-next,html.c124 section.dest nav.j20:not(#rfJour
   function pickA() { const m = M(); if (!m) return; const L = [];
     for (const f of [.42, .3, .56, .7, .18]) { let el = document.elementFromPoint(innerWidth / 2, innerHeight * f);
       if (!el || !m.contains(el) || el.closest(MOVERS)) continue; while (el.parentElement && el.parentElement !== m && el.getBoundingClientRect().height < 48) el = el.parentElement;
-      if (el.closest(MOVERS) || L.some(x => x.el === el)) continue; L.push({ el, off: lay(el) }); if (L.length >= 3) break; }
+      if (el.closest(MOVERS) || L.some(x => x.el === el)) continue; L.push({ el, off: lay(el), par: el.parentNode, sec: el.closest("section.dest") }); if (L.length >= 3) break; }
     if (L.length) AN = L; }
-  function keep() { const m = M(); if (!m || !AN.length || Date.now() < gl) return; const a = AN.find(x => shown(x.el) && m.contains(x.el)); if (!a) { AN = []; return; }
+  function keep() { const m = M(); if (!m || !AN.length || Date.now() < gl) return; const a = AN.find(x => shown(x.el) && m.contains(x.el) && x.el.parentNode === x.par && x.el.closest("section.dest") === x.sec);   /* an anchor that was moved elsewhere is never followed */ if (!a) { AN = []; return; }
     const d = lay(a.el) - a.off; if (Math.abs(d) < 1 || Math.abs(d) > innerHeight * 5) return;
     AN.forEach(x => { if (shown(x.el)) x.off = lay(x.el); }); m.scrollTop += d; }
   const top = (s, m) => s.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 12;
