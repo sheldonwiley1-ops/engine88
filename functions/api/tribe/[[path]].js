@@ -34,7 +34,11 @@ function eq(a, b) { if (a.length !== b.length) return false; let r = 0; for (let
 const clamp = v => Math.max(0, Math.min(1, v));
 const st = s => (EARN[String(s || "").toUpperCase()] !== undefined ? String(s).toUpperCase() : "STABILIZE");
 function lensOf(m) { let L = {}; try { L = JSON.parse(m.lens || "{}") || {}; } catch (e) { } const lens = L.lens && typeof L.lens === "object" ? L.lens : DEF;
-  return { lens, caps: L.caps || {}, quiet: !!L.quiet, dateOn: !!L.dateOn, reveal: L.reveal || {}, anchors: Array.isArray(L.anchors) ? L.anchors.slice(0, 3) : [], moments: Array.isArray(L.moments) ? L.moments : [] }; }
+  return { lens, caps: L.caps || {}, quiet: !!L.quiet, dateOn: !!L.dateOn, reveal: L.reveal || {}, anchors: Array.isArray(L.anchors) ? L.anchors.slice(0, 3) : [], moments: Array.isArray(L.moments) ? L.moments : [], work: L.work && typeof L.work === "object" ? L.work : null }; }
+/* Dec 28: the work card (what you do, skills, open to). Plain text only, short, no links counted or ranked. */
+const WORK_OPEN = ["Collaborating", "Hiring", "Being hired", "Mentoring", "Being mentored", "Freelance", "Investing"];
+const wtxt = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+function workOf(w) { if (!w || typeof w !== "object") return null; const out = { what: wtxt(w.what, 60), skills: (Array.isArray(w.skills) ? w.skills : []).map(x => wtxt(x, 32)).filter(Boolean).slice(0, 8), open: (Array.isArray(w.open) ? w.open : []).filter(x => WORK_OPEN.includes(x)) }; return out.what || out.skills.length || out.open.length ? out : null; }
 function shows(L, aud, part, t) { if (aud === "date" && !L.dateOn) return false; if (L.quiet && (part === "state" || part === "radiance")) return false;
   if (L.moments.some(m => m.aud === aud && m.part === part && m.until > t)) return true; return (L.lens[aud] || []).includes(part); }
 function live(m, t) { return m.reading_at && t - m.reading_at < STALE_MS; }
@@ -73,6 +77,7 @@ async function card(db, m, rel, viewer, t) {
   if (self || (!NONUM[rel] && c > 0)) out.clarity = Math.round(c * 100);   /* strangers never get a number; a re-veil shows none either */
   out.face = c > 0 ? `/api/tribe/face/${m.id}` : null;                 /* null: the orb, in their arc's colour */
   if (see("radiance")) { const b = await activeBloom(db, m.id, t); if (b && (self || b.audience === "all" || b.audience === rel || (b.audience === "one" && b.target === viewer.id))) out.bloom = { id: b.id, full: !!b.full, line: b.line, until: b.until }; }
+  if (L.work && rel !== "stranger") out.work = workOf(L.work);   /* the work card: for people you're linked or in tune with, never strangers */
   out.live = !!live(m, t); return out; }
 
 export async function onRequest(ctx) {
@@ -101,7 +106,7 @@ export async function onRequest(ctx) {
       const reveal = {}; if (b.reveal && typeof b.reveal === "object") for (const k of Object.keys(b.reveal).slice(0, 200)) if (/^[a-f0-9]{32}$/.test(k) && isFinite(+b.reveal[k])) reveal[k] = clamp(+b.reveal[k]);
       const moments = (Array.isArray(b.moments) ? b.moments : []).filter(m => m && DEF[m.aud] && PARTS.includes(m.part) && +m.until > t).slice(0, 50).map(m => ({ aud: m.aud, part: m.part, until: Math.min(+m.until, t + DAY) }));
       const anchors = (Array.isArray(b.anchors) ? b.anchors : []).filter(x => /^[a-f0-9]{32}$/.test(x)).slice(0, 3);
-      await db.prepare("UPDATE members SET lens=?2 WHERE id=?1").bind(me.id, JSON.stringify({ lens, caps, quiet: !!b.quiet, dateOn: !!b.dateOn, reveal, moments, anchors })).run(); return json({ ok: true }); }
+      await db.prepare("UPDATE members SET lens=?2 WHERE id=?1").bind(me.id, JSON.stringify({ lens, caps, quiet: !!b.quiet, dateOn: !!b.dateOn, reveal, moments, anchors, work: workOf(b.work) })).run(); return json({ ok: true }); }
     /* one image, already veiled on the device at each fixed level; the server keeps them and hands out only the earned one */
     if (path === "face" && M === "PUT") { const b = await body(req, 2.5e6); const lv = b.levels || {}; const stmts = [db.prepare("DELETE FROM faces WHERE member=?1").bind(me.id)];
       for (const L of LEVELS) { const u = lv[L]; const m = typeof u === "string" && u.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/); if (!m) return err(`level ${L} missing`); if (m[2].length > 200000) return err("image too large");

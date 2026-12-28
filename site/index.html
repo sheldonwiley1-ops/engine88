@@ -6244,7 +6244,7 @@ ${T} svg image.vl-img{pointer-events:none}`;
   async function syncReading() { const n = now(); if (!n || !n.arc) return; if (Date.now() - lastRead < 60000) return; lastRead = Date.now();
     await call("reading", "POST", { arc: n.arc, state: n.code, h: isFinite(+n.h) ? +n.h : null }); }
   async function syncLens() { const B = window.G88BLOOM; if (!B || !B.lensState) return; const s = B.lensState(); const real = anchors.slice(0, 3);
-    const body = { lens: s.lens, caps: s.caps, quiet: !!s.quiet, dateOn: !!s.dateOn, reveal: s.realReveal || {}, moments: (s.moments || []).filter(x => x.until > Date.now()), anchors: real };
+    const body = { lens: s.lens, caps: s.caps, quiet: !!s.quiet, dateOn: !!s.dateOn, reveal: s.realReveal || {}, moments: (s.moments || []).filter(x => x.until > Date.now()), anchors: real, work: window.G88WORK ? G88WORK.share() : null };
     const k = JSON.stringify(body); if (k === lastLens) return; const r = await call("lens", "PUT", body); if (r.s === 200) lastLens = k; }
   async function syncFace() { const B = window.G88BLOOM; if (!B || !B.hasImg || !B.hasImg()) return; const k = B.imgKey(); if (k === lastFace) return;
     const levels = {}; for (const L of LV) { const u = B.render(L / 100, 192); if (!u) return; levels[L] = u; }
@@ -6483,7 +6483,7 @@ html body #d-tribe #tcCard .tc-lanes span{font:600 11.5px/1 -apple-system,system
     const SF = window.G88SAFE, gone = k => !!(SF && SF.is("block", k));
     for (const m of samplesOn() ? M : []) { const a = +m.a; if (gone("s" + a)) continue; const isCore = core.includes(a), rel = isCore ? "core" : "pi", c = V() ? V().clarity(m.s, m.h, rel) : 0;
       out.push({ k: "s" + a, a, note: m.note, core: isCore, rel, c, label: V() ? V().label(rel, c) : "", live: Date.now() - (m.seen || 0) < 6e5, bloom: isFinite(+m.h) && +m.h >= .9, seen: m.seen, s: m.s, sample: true, p: who88(a) }); }
-    for (const p of real) { if (gone("r" + p.id)) continue; const isCore = p.rel === "core"; out.push({ k: "r" + p.id, id: p.id, a: +p.arc, core: isCore, rel: p.rel, c: isFinite(+p.clarity) ? +p.clarity / 100 : 0, label: p.label, live: !!p.live, bloom: !!p.bloom, bloomId: p.bloom && p.bloom.id, name: p.handle, s: p.state, chord: p.chord, sample: false }); }
+    for (const p of real) { if (gone("r" + p.id)) continue; const isCore = p.rel === "core"; out.push({ k: "r" + p.id, id: p.id, a: +p.arc, core: isCore, rel: p.rel, c: isFinite(+p.clarity) ? +p.clarity / 100 : 0, label: p.label, live: !!p.live, bloom: !!p.bloom, bloomId: p.bloom && p.bloom.id, name: p.handle, s: p.state, chord: p.chord, work: p.work || null, sample: false }); }
     /* inner ring: Core (math), real first; outer: the rest of the circle, by how cleanly each sounds with your arc */
     const rank = x => CONS.indexOf(pc(A, x.a));
     const inner = out.filter(x => x.core).sort((x, y) => (x.sample - y.sample) || rank(x) - rank(y)).slice(0, 6);
@@ -6561,7 +6561,7 @@ html body #d-tribe #tcCard .tc-lanes span{font:600 11.5px/1 -apple-system,system
     const acts = x.sample ? `<button type="button" class="p" data-tca="hear">Hear your interval</button>${q && PP() ? `<button type="button" data-tca="posts">See them in Channels</button>` : `<button type="button" data-tca="world">See their world</button>`}<button type="button" data-tca="close">Back to your circle</button>`
       : `<button type="button" class="p" data-tt="start" data-id="${x.id}">Tune in</button>${x.bloomId ? `<button type="button" data-tca="echo" data-b="${x.bloomId}">Echo</button><button type="button" data-tca="hold" data-b="${x.bloomId}">Hold</button>` : ""}<button type="button" data-tca="hear">Hear your interval</button><button type="button" data-tca="close">Back to your circle</button>`;
     const html = `<div class="tc-h"><canvas width="168" height="168" aria-hidden="true"></canvas><div>${x.sample ? `<span class="tc-pill">Sample profile</span>` : ""}<b>${who}</b>${q ? `<small>${esc(q.w)} · ${esc(q.c)}</small>` : ""}<small>${esc(x.label)}</small><small>Why you see them: your arcs sound a ${esc(iv)}${word ? " · " + word : ""}${x.live ? " · here now" : ""}${x.bloom ? " · radiant" : ""}. No algorithm picked them.</small></div></div>
-${q ? `<p class="tc-line">${esc(q.l)}</p><div class="tc-lanes">${q.g.map(g => `<span>${LANE[g] || g}</span>`).join("")}</div>` : ""}<div class="tc-a">${acts}</div>${window.G88SAFE ? G88SAFE.row(x.sample ? "s" + x.a : "r" + x.id, !x.sample) : ""}${x.sample ? `<p class="tc-note">${q ? "Sample profile, not a real person. Samples keep TRIBE warm until people join, and never message you." : "Sample arc."} The face emerges when the math says you're in tune.</p>` : ""}`;
+${q ? `<p class="tc-line">${esc(q.l)}</p><div class="tc-lanes">${q.g.map(g => `<span>${LANE[g] || g}</span>`).join("")}</div>` : ""}${!x.sample && x.work && window.G88WORK ? `<p class="tc-line">${G88WORK.line(x.work)}</p>${G88WORK.chips(x.work)}` : ""}<div class="tc-a">${acts}</div>${window.G88SAFE ? G88SAFE.row(x.sample ? "s" + x.a : "r" + x.id, !x.sample) : ""}${x.sample ? `<p class="tc-note">${q ? "Sample profile, not a real person. Samples keep TRIBE warm until people join, and never message you." : "Sample arc."} The face emerges when the math says you're in tune.</p>` : ""}`;
     if (c.dataset.h !== html) { c.dataset.h = html; c.innerHTML = html; }
     const cv = c.querySelector("canvas"), k = x.k + ":" + x.c.toFixed(2); if (cv.dataset.k !== k) { cv.dataset.k = k; const fu = !x.sample && window.G88TRIBENET && G88TRIBENET.faceUrl(x.id);
       if (fu) { const im = new Image(); im.onload = () => { const g = cv.getContext("2d"); g.save(); g.beginPath(); g.arc(84, 84, 84, 0, 6.2832); g.clip(); g.drawImage(im, 0, 0, 168, 168); g.restore(); }; im.src = fu; }
@@ -7553,7 +7553,65 @@ html body #g88Bl${X}{background:${VOICE} top/100% 1px no-repeat!important;border
 })();
 
 </script>
-<script>__p(99,"/* c114 \u00b7 an app, not a website (owner, Dec 27 14:51 UTC: T")</script><script>
+<script>__p(99,"/* c120 \u00b7 TRIBE work side (owner 27 Dec 20:20: social media")</script><script>
+/* c120 · TRIBE work side (owner 27 Dec 20:20: "social media meets Raya meets LinkedIn … Everything that you need is in
+   moonshine rather than half a dozen apps"; audit gap 11: no professional layer). Your work card lives in You: what you do,
+   your skills, what you're open to. It stays on this device (kept only with Keep my data on) and reaches real people you're
+   connected with once TRIBE opens, only while "Show it on my card" is on. Samples never see it. No endorsements, no counts,
+   no ranking (D-156). */
+(function () {
+  "use strict";
+  if (window.G88WORK) return;
+  const K = "g88.tribe.work", OPEN = ["Collaborating", "Hiring", "Being hired", "Mentoring", "Being mentored", "Freelance", "Investing"];
+  const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const keep = () => { try { return typeof consent !== "undefined" && !!consent.personal_records; } catch (x) { return false; } };
+  const clean = s => String(s || "").replace(/\s+/g, " ").trim();
+  let W = { what: "", skills: [], open: [], on: true };
+  try { const r = JSON.parse(localStorage.getItem(K) || sessionStorage.getItem(K) || "null"); if (r && typeof r === "object") W = Object.assign(W, r); } catch (x) { }
+  function save() { const s = JSON.stringify(W); try { if (keep()) { localStorage.setItem(K, s); sessionStorage.removeItem(K); } else { sessionStorage.setItem(K, s); localStorage.removeItem(K); } } catch (x) { } }
+  const has = () => !!(W.what || W.skills.length || W.open.length);
+  const share = () => W.on && has() ? { what: W.what.slice(0, 60), skills: W.skills.slice(0, 8).map(s => s.slice(0, 32)), open: W.open.filter(o => OPEN.includes(o)) } : null;
+  function line(w) { if (!w) return ""; const a = []; if (w.what) a.push(esc(w.what)); if (w.skills && w.skills.length) a.push(w.skills.map(esc).join(" · ")); return a.join(" — "); }
+  function chips(w) { return w && w.open && w.open.length ? `<div class="tc-lanes">${w.open.map(o => `<span>Open to ${esc(o.toLowerCase())}</span>`).join("")}</div>` : ""; }
+  const css = `#g88Wk{grid-column:1/-1;margin:18px 0 0;padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(120,90,170,.14);text-align:left}
+#g88Wk .wk-k{margin:0 0 4px;font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#9b5de5}
+#g88Wk .wk-s{margin:0 0 12px;font-size:13px;opacity:.75}
+#g88Wk label{display:block;margin:10px 0 0;font-size:12px;font-weight:700}
+#g88Wk input[type=text]{display:block;width:100%;box-sizing:border-box;margin-top:4px;height:40px;padding:0 14px;border-radius:14px;border:1px solid rgba(120,90,170,.25);background:#fff;font:inherit;font-size:15px}
+#g88Wk .wk-o{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#g88Wk .wk-o button{border:1px solid rgba(120,90,170,.3);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+#g88Wk .wk-o button[aria-pressed=true]{background:linear-gradient(120deg,#9b5de5,#ef5186);color:#fff;border-color:transparent}
+#g88Wk .wk-t{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:13px;font-weight:700}
+#g88Wk .wk-p{margin:12px 0 0;min-height:2.6em;font-size:13px;line-height:1.35;opacity:.85}
+#g88Wk .wk-p b{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.7}`;
+  const st = document.createElement("style"); st.id = "c120css"; st.textContent = css; document.head.appendChild(st);
+  function shell() { const d = document.createElement("section"); d.id = "g88Wk"; d.setAttribute("aria-label", "Your work card");
+    d.innerHTML = `<p class="wk-k">Your work</p><p class="wk-s">What you do and what you're open to, for the people you're in tune with. No endorsements, no counts.</p>
+<label>What you do<input type="text" data-wk="what" maxlength="60" placeholder="e.g. Sound designer, nurse, founder" autocomplete="off"></label>
+<label>Skills, separated by commas<input type="text" data-wk="skills" maxlength="200" placeholder="e.g. mixing, breathwork, React" autocomplete="off"></label>
+<label>Open to</label><div class="wk-o">${OPEN.map(o => `<button type="button" data-wko="${o}" aria-pressed="false">${o}</button>`).join("")}</div>
+<label class="wk-t"><input type="checkbox" data-wk="on"> Show it on my card</label>
+<p class="wk-p" aria-live="polite"></p>`; return d; }
+  let EL = null;
+  function fill() { if (!EL) return; const a = EL.querySelector('[data-wk="what"]'), b = EL.querySelector('[data-wk="skills"]'), c = EL.querySelector('[data-wk="on"]');
+    if (document.activeElement !== a && a.value !== W.what) a.value = W.what; const sk = W.skills.join(", "); if (document.activeElement !== b && clean(b.value).replace(/,\s*$/, "") !== sk) b.value = sk; c.checked = !!W.on;
+    EL.querySelectorAll("[data-wko]").forEach(x => x.setAttribute("aria-pressed", String(W.open.includes(x.dataset.wko))));
+    const p = EL.querySelector(".wk-p"), sh = share();
+    const h = !has() ? "Nothing on your card yet." : !W.on ? "Hidden. Only you see this." : `<b>On your card</b>${line(sh) || ""}${sh && sh.open.length ? (sh.what || sh.skills.length ? " · " : "") + "open to " + sh.open.map(o => esc(o.toLowerCase())).join(", ") : ""}`;
+    if (p.innerHTML !== h) p.innerHTML = h; }
+  function mount() { const host = document.getElementById("g88TrMe"); if (!host) return; if (!EL) EL = shell(); if (EL.parentElement !== host) host.appendChild(EL); fill(); }
+  document.addEventListener("input", e => { const t = e.target; if (!EL || !EL.contains(t)) return;
+    if (t.dataset.wk === "what") W.what = clean(t.value).slice(0, 60);
+    if (t.dataset.wk === "skills") W.skills = [...new Set(t.value.split(",").map(clean).filter(Boolean).map(s => s.slice(0, 32)))].slice(0, 8);
+    save(); fill(); });
+  document.addEventListener("change", e => { const t = e.target; if (!EL || !EL.contains(t) || t.dataset.wk !== "on") return; W.on = !!t.checked; save(); fill(); });
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#g88Wk [data-wko]"); if (!b) return; const o = b.dataset.wko; W.open = W.open.includes(o) ? W.open.filter(x => x !== o) : W.open.concat(o); save(); fill(); });
+  setInterval(() => { try { mount(); } catch (x) { } }, 1000); try { mount(); } catch (x) { }
+  window.G88WORK = { v: 1, get: () => JSON.parse(JSON.stringify(W)), share, line, chips, OPEN };
+})();
+
+</script>
+<script>__p(100,"/* c114 \u00b7 an app, not a website (owner, Dec 27 14:51 UTC: T")</script><script>
 /* c114 · an app, not a website (owner, Dec 27 14:51 UTC: "The app feels like a compressed website. I actually need help here. I've asked
    several diff ways to get over this hump. It's our issue. Priority number one"; Dec 27 00:04: "it cannot feel like ... separate ... Pages").
    The shell stops being a web document:
@@ -7657,7 +7715,7 @@ html.c114 header.top .hdr-r{font-variant-numeric:tabular-nums}
 })();
 
 </script>
-<script>__p(100,"/* c110 \u00b7 one piece (owner, Dec 26 23:31 UTC: It's starting")</script><script>
+<script>__p(101,"/* c110 \u00b7 one piece (owner, Dec 26 23:31 UTC: It's starting")</script><script>
 /* c110 · one piece (owner, Dec 26 23:31 UTC: "It's starting to look pretty good yet. Adhesiveness is not quite obvious yet. How do we
    unify all these pages once and for all?"; with Dec 26 22:11 "ALL IS ONE", 20:23 "Gel, flow, beautifully blend").
    The five pages become five movements of one piece, held together by your state and your chord line:
@@ -7792,7 +7850,7 @@ html{--st:#3dc1a2}
 })();
 
 </script>
-<script>__p(101,"/* c111 \u00b7 one journey, not five pages (owner, Dec 27 00:04 U")</script><script>
+<script>__p(102,"/* c111 \u00b7 one journey, not five pages (owner, Dec 27 00:04 U")</script><script>
 /* c111 · one journey, not five pages (owner, Dec 27 00:04 UTC: "The app still feels like a website... it cannot feel like ... separate
    ... Pages ever ever ever ... it all needs to work together ... make it not a problem at all immediately").
    MOONSHINE becomes one continuous journey. You never "change page": at the end of each movement your chord line carries you on, and
@@ -7908,7 +7966,7 @@ html{--st:#3dc1a2}
 })();
 
 </script>
-<script>__p(102,"/* c115 \u00b7 the signal is the person (owner, Dec 27 14:56 UTC:")</script><script>
+<script>__p(103,"/* c115 \u00b7 the signal is the person (owner, Dec 27 14:56 UTC:")</script><script>
 /* c115 · the signal is the person (owner, Dec 27 14:56 UTC: "Signal is the human, NOT necessarily a page that has us fucking a doorknob").
    No doorway, no hub to open: the person's live state shapes the whole stage wherever they are. A soft light at the edges of the screen
    takes their state colour, beats with their heartbeat and swells with their breath; when their signal is dysregulated the beat runs
@@ -7949,7 +8007,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
 })();
 
 </script>
-<script>__p(103,"/* c116 \u00b7 the right movement when it makes sense (owner, Dec")</script><script>
+<script>__p(104,"/* c116 \u00b7 the right movement when it makes sense (owner, Dec")</script><script>
 /* c116 · the right movement when it makes sense (owner, Dec 27 14:58 UTC: "Signal can visit ALL this. WHEN IT MAKES SENSE."; 14:56:
    "Signal is the human, NOT necessarily a page that has us fucking a doorknob").
    Every movement stays reachable; the app brings forward the one that fits the person's state right now:
@@ -8010,7 +8068,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
 })();
 
 </script>
-<script>__p(104,"/* c117 \u00b7 your shift, proven in action (owner, Dec 27 15:14 ")</script><script>
+<script>__p(105,"/* c117 \u00b7 your shift, proven in action (owner, Dec 27 15:14 ")</script><script>
 /* c117 · your shift, proven in action (owner, Dec 27 15:14 UTC: "What makes this app better than the others? How are we proving that?
    Not in words, rather in action. High performance!!").
    Other apps give you a score. MOONSHINE shows you moving: right under the readings line, on every movement, a live trace of your
@@ -8095,7 +8153,7 @@ html body main>#g88Row:not(:has(details[open]))~#c117${X}{display:none!important
 })();
 
 </script>
-<script>__p(105,"/* c118 G88STEADY (owner Dec 27 15:25 Mindful of glitches. ")</script><script>
+<script>__p(106,"/* c118 G88STEADY (owner Dec 27 15:25 Mindful of glitches. ")</script><script>
 /* c118 G88STEADY (owner Dec 27 15:25 "Mindful of glitches. The screen jumps around no matter the page."):
    the screen stays where you are. Whatever grows, loads or moves above you, your place holds.
    1. Own scroll anchoring for the app pane (iPhone Safari has none): the thing you're looking at stays put.
@@ -8225,7 +8283,7 @@ html body main>#g88Row:not(:has(details[open]))~#c117${X}{display:none!important
 })();
 
 </script>
-<script>__p(106,"/* c119 G88ONE (owner Dec 27 16:05: It is not unified it is")</script><script>
+<script>__p(107,"/* c119 G88ONE (owner Dec 27 16:05: It is not unified it is")</script><script>
 /* c119 G88ONE (owner Dec 27 16:05: "It is not unified it is not unified. It is not unified make it fucking so."
    and his rule "nothing removed, depth one tap deeper"):
    1. One signal bar, not three: the floating mini pill folds into the signal chip in the top bar, which gains
@@ -8304,5 +8362,5 @@ html body main>#g88Row:not(:has(details[open]))~#c117${X}{display:none!important
 })();
 
 </script>
-<script>__p(107,"END")</script></body>
+<script>__p(108,"END")</script></body>
 </html>
