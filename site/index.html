@@ -8660,10 +8660,10 @@ html.c125 section.dest.c125-open{animation:c125in .45s cubic-bezier(.2,.8,.2,1)!
   function line(k) {
     const n = now(), S = n.code ? n.code.charAt(0) + n.code.slice(1).toLowerCase() : "";
     try {
-      if (k === "shine") { const e = document.querySelector("[aria-label^='SHINE score']"), r = e && e.getAttribute("aria-label").match(/\d+(\.\d+)?/); return (r ? "Your shine " + r[0] : "Your shine") + " · your 22 layers and quotients"; }
+      if (k === "shine") { const r = (txt($("#g88Row")).match(/SHINE\s*(\d+(?:\.\d+)?)/) || [])[1] && [(txt($("#g88Row")).match(/SHINE\s*(\d+(?:\.\d+)?)/))[1]]; return (r ? "Your shine " + r[0] : "Your shine") + " · your 22 layers and quotients"; }
       if (k === "vibe") { const g = [...document.querySelectorAll("#d-vibe [aria-label='Ready for you'] *")].map(txt).find(t => /healing music|journey|session/i.test(t) && t.length < 120); return g ? g.replace(/^Ready for you\s*/i, "") : "Your sound" + (S ? " for " + S : ""); }
-      if (k === "twinkl") { const h = [...document.querySelectorAll("#d-twinkl h2")].map(txt).find(t => t && !/^your sky/i.test(t)); return "Your sky" + (h ? " · " + h.replace(/\.\s*/, ". ") : "") + (n.arc ? " · arc " + n.arc : ""); }
-      if (k === "atlas") { const h = [...document.querySelectorAll("#d-atlas h2, #d-atlas h3")].map(txt).find(Boolean); return "Your Earth" + (h ? " · " + h.replace(/\.$/, "") : ""); }
+      if (k === "twinkl") { const h = [...document.querySelectorAll("#d-twinkl h2")].map(txt).find(t => t && !/^your sky/i.test(t)); return "Your sky" + (h ? " · " + h.replace(/\.\s*/, ". ") : " · your planets now") + (n.arc ? " · arc " + n.arc : ""); }
+      if (k === "atlas") { const h = [...document.querySelectorAll("#d-atlas h2, #d-atlas h3")].map(txt).find(t => t && !/^your /i.test(t) && !/^key \d/i.test(t)) || (txt($("#hovSub")).match(/your earth · ([^·]+)/i) || [])[1]; return "Your Earth" + (h ? " · " + h.replace(/\.$/, "") : ""); }
       if (k === "tribe") { const c = document.querySelectorAll("#d-tribe [aria-label*='Here now']").length; return "Your tribe" + (c ? " · " + c + " here now" : "") + " · glimmers, channels, your Spacial"; }
     } catch (x) { }
     return NAME[k];
