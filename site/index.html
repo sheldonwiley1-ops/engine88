@@ -6883,6 +6883,18 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
   const RM = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (x) { return false; } };
   const now = () => { try { return G88NOW.get() || {}; } catch (x) { return {}; } };
   const nm = m => NAMES[((m % 12) + 12) % 12];
+  /* Dec 28 (audit: "E°" with an "A#" tag, "D#" in G minor): every name spelled in your key, the way a musician writes it.
+     Each chord tone takes its letter from the scale (root, third, fifth, seventh), so G minor reads Gm Cm Eb A° D7, never D#. */
+  const LET = "CDEFGAB", NAT = [0, 2, 4, 5, 7, 9, 11];
+  const KMAJ = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"], KMIN = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B"];
+  const spl = (L, pc) => { L = ((L % 7) + 7) % 7; let d = ((pc - NAT[L]) % 12 + 12) % 12; if (d > 6) d -= 12; return LET[L] + (d === 1 ? "#" : d === 2 ? "##" : d === -1 ? "b" : d === -2 ? "bb" : ""); };
+  /* a note in the current key: its scale letter when it belongs to the key, else sharp or flat as the key leans */
+  const inKey = (pc, K) => { pc = ((pc % 12) + 12) % 12; if (!K) return nm(pc); for (let d = 0; d < 7; d++) if ((K.root + K.S[d]) % 12 === pc) return spl(K.L + d, pc);
+    return K.flat ? ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"][pc] : nm(pc); };
+  const keyOf = (arc, code) => { const minor = code === "RECOVERY" || code === "STABILIZE", root = ((arc + 20) % 12 + 12) % 12, kn = (minor ? KMIN : KMAJ)[root];
+    return { root, minor, S: minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11], L: LET.indexOf(kn[0]), flat: kn.includes("b") || (minor ? [2, 7, 0, 5].includes(root) : root === 5), name: kn + (minor ? " minor" : " major") }; };
+  /* a sounding note, named as a tone of the chord it belongs to */
+  const noteIn = (m, C, K) => { const pc = ((m % 12) + 12) % 12, j = C && C.pcs ? C.pcs.indexOf(pc) : -1; return j >= 0 && C.sp ? C.sp[j] : inKey(pc, K); };
   const hzOf = m => 432 * Math.pow(2, (m - 69) / 12);   /* midi 69 = arc 49 = A at 432 Hz */
 
   /* ── the harmony: five chords in your key, voiced by the smallest steps ── */
@@ -6896,8 +6908,8 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
     return PROG.map(([d, q], i) => {
       let t = triad(d);
       if (q === "7") { t = [deg(d, 0), deg(d, 2) + (minor ? 1 : 0), deg(d, 4), deg(d, 6) + (minor ? 0 : 0)]; }   /* V7; minor raises the leading tone */
-      const pcs = t.map(x => (root + x) % 12);
-      return { page: PAGES[i], q, rootPc: pcs[0], pcs, name: nm(pcs[0]) + q, roman: (minor ? ["i", "iv", "VI", "ii°", "V7"] : ["I", "IV", "vi", "ii", "V7"])[i] };
+      const pcs = t.map(x => (root + x) % 12), K = keyOf(arc, code), sp = pcs.map((pc, j) => spl(K.L + d + 2 * j, pc));
+      return { page: PAGES[i], q, rootPc: pcs[0], pcs, sp, name: sp[0] + q, roman: (minor ? ["i", "iv", "VI", "ii°", "V7"] : ["I", "IV", "vi", "ii", "V7"])[i] };
     });
   }
   function perms(a) { if (a.length <= 1) return [a]; const o = []; a.forEach((x, i) => perms(a.slice(0, i).concat(a.slice(i + 1))).forEach(p => o.push([x].concat(p)))); return o; }
@@ -7002,8 +7014,9 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
   function jr() { try { const J = window.G88VX && G88VX.S && G88VX.S.j; if (!J || !J.running || !J.st || !G88VX.ac) return null; const el = G88VX.ac().currentTime - J.t0, f = Math.max(0, el / J.D), i = Math.max(0, Math.min(J.st.length - 1, Math.floor(f)));
     const lab = (J.intent || "").replace(/^./, c => c.toUpperCase()) + " journey"; return { J, i, f: Math.min(f, J.st.length - 1), n: J.st.length, lab }; } catch (x) { return null; } }
   function jModel(R0) { const st = R0.J.st, C = st.slice(0, Math.max(1, st.length - 1)).map(s => { const m = s.t.map(a => a + 20).sort((p, q) => p - q), pcs = m.map(x => ((x % 12) + 12) % 12), r = pcs[0], third = ((pcs[1] - r) + 12) % 12;
-      const q = third === 3 ? "m" : ""; return { page: null, label: R0.lab, q, rootPc: r, pcs, name: nm(r) + q, roman: (s.name || "").split(" · ")[0] }; });
-    const V = voice(C).slice(0, C.length), mean = [0, 1, 2, 3].map(v => V.reduce((s, c) => s + c[v], 0) / V.length); return { C, V, mean, arc: R0.J.arc, code: "journey" }; }
+      const q = third === 3 ? "m" : "", K = keyOf(R0.J.arc || +now().arc || 49, now().code), nr = inKey(r, K), L = LET.indexOf(nr[0]), sp = pcs.map((pc, j) => j ? spl(L + 2 * j, pc) : nr);
+      return { page: null, label: R0.lab, q, rootPc: r, pcs, sp, name: nr + q, roman: (s.name || "").split(" · ")[0] }; });
+    const V = voice(C).slice(0, C.length), mean = [0, 1, 2, 3].map(v => V.reduce((s, c) => s + c[v], 0) / V.length); return { C, V, mean, arc: R0.J.arc, code: "journey", K: keyOf(R0.J.arc || +now().arc || 49, now().code) }; }
   function refresh() {
     const n = now(), a = +n.arc;
     VIT = vitals();
@@ -7013,7 +7026,7 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
     if (EL) { const k = EL.querySelector(".gc-k"); if (k && k.textContent !== "your chord line") k.textContent = "your chord line"; }
     if (lastKey.startsWith("J|")) { lastKey = ""; lastAim = -1; }
     if (!(a >= 1 && a <= 88)) { model = null; return; }
-    const key = a + "|" + n.code; if (key !== lastKey) { lastKey = key; const C = chords(a, n.code); const V = loopVoice(C), mean = [0, 1, 2, 3].map(v => V.reduce((s, c) => s + c[v], 0) / V.length); model = { C, V, mean, arc: a, code: n.code }; }
+    const key = a + "|" + n.code; if (key !== lastKey) { lastKey = key; const C = chords(a, n.code); const V = loopVoice(C), mean = [0, 1, 2, 3].map(v => V.reduce((s, c) => s + c[v], 0) / V.length); model = { C, V, mean, arc: a, code: n.code, K: keyOf(a, n.code) }; }
     const d = document.body.dataset.dest, i = PAGES.indexOf(d);
     if (i >= 0 && i !== lastAim) {      /* a new page: glide to its chord by the short way round, and start the bar there */
       const first = lastAim < 0; lastAim = i; clk(); let k = Math.round(at); const r = ((k % 5) + 5) % 5; let dlt = i - r; if (dlt > 2) dlt -= 5; if (dlt < -2) dlt += 5;
@@ -7089,7 +7102,7 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
       g.fillStyle = "#fff"; g.shadowColor = COL[v]; g.shadowBlur = 14 + 10 * bp; g.beginPath(); g.arc(cx, y, r, 0, 7); g.fill();
       g.shadowBlur = 0; g.lineWidth = 3; g.strokeStyle = COL[v]; g.beginPath(); g.arc(cx, y, r + 1, 0, 7); g.stroke(); }
     /* top voice tag */
-    const ty = yV(3, pitch(3, at)) - 26, lab = nm(cur[3]); g.font = "800 13px system-ui,-apple-system,Segoe UI,Roboto,sans-serif"; const tw = Math.max(30, g.measureText(lab).width + 18);
+    const ty = yV(3, pitch(3, at)) - 26, lab = noteIn(cur[3], model.C[mod(ci, NC)], model.K); g.font = "800 13px system-ui,-apple-system,Segoe UI,Roboto,sans-serif"; const tw = Math.max(30, g.measureText(lab).width + 18);
     g.fillStyle = COL[3]; roundRect(g, cx - tw / 2, ty - 12, tw, 22, 8); g.fill(); g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(lab, cx, ty - 1);
     /* chord names under each bar */
     g.font = "700 12px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
@@ -7100,7 +7113,7 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
     /* labels in the DOM, so they read crisply and screen readers have them */
     const C = model.C[mod(ci, NC)], nameEl = EL.querySelector(".gc-name"), notesEl = EL.querySelector(".gc-notes"), liveEl = EL.querySelector(".gc-live");
     if (nameEl.textContent !== C.name) nameEl.textContent = C.name;
-    const nh = cur.map((m, v) => `<span style="color:${COL[v]}">${nm(m)}</span>`).join(""); if (notesEl.innerHTML !== nh) notesEl.innerHTML = nh;
+    const nh = cur.map((m, v) => `<span style="color:${COL[v]}">${noteIn(m, C, model.K)}</span>`).join(""); if (notesEl.innerHTML !== nh) notesEl.innerHTML = nh;
     const lh = `<span title="Your pulse sets the tempo"><b style="transform:scale(${1 + .25 * bp})">♥</b> ${Math.round(VIT.bpm)} bpm</span><span title="Your breath sets the swell">${br > 0 ? "breathe in" : "breathe out"}</span><span title="${VIT.dys ? "Your signal is dysregulated, so the lines ripple" : "Your signal is regulated, so the lines run smooth"}">H ${VIT.h.toFixed(2)}${VIT.dys ? " · unsettled" : ""}</span>${VIT.live ? '<span class="gc-lv">live</span>' : ""}`;
     if (draw.n % 6 === 1 || !liveEl.innerHTML) liveEl.innerHTML = lh;
     if (JR) EL.setAttribute("aria-label", `${C.label}: ${C.name}, ${C.roman}.`); else EL.setAttribute("aria-label", `Your chord line, moving at your pulse, ${Math.round(VIT.bpm)} beats a minute. Now ${C.name}, the ${C.roman} of your key, on ${LABEL[C.page]}. Tap to hear this chord.`);
