@@ -8602,6 +8602,8 @@ html.c124 #c111br,html.c124 .c71-next,html.c124 section.dest nav.j20:not(#rfJour
     if (H0 && H0 !== "shine") setTimeout(() => glide(H0), 900); }
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", start); else start();
 
+  if (/[?&]nosnap=1/.test(location.search)) { const st = document.createElement("style"); st.textContent = "*{scroll-snap-type:none!important;scroll-snap-align:none!important}"; document.head.appendChild(st); }
+  if (/[?&]noglow=1/.test(location.search)) { const st = document.createElement("style"); st.textContent = "#c115a,#c115b{display:none!important}"; document.head.appendChild(st); }
   /* inspection: who moves the stream (?dbg=jump) */
   if (/[?&]dbg=jump/.test(location.search)) { const LOG = []; const note = (k, v) => { const m = M(); LOG.push((performance.now() / 1000).toFixed(1) + " " + k + " " + v + " at " + (m ? Math.round(m.scrollTop) : "?") + " · " + ((new Error().stack || "").split("\n").slice(2, 5).map(x => x.trim().replace(/https?:[^ ]*\//, "")).join(" < "))); if (LOG.length > 24) LOG.shift(); };
     const d = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTop"); Object.defineProperty(Element.prototype, "scrollTop", { configurable: true, get() { return d.get.call(this); }, set(v) { if (this === M() && Math.abs(v - d.get.call(this)) > 200) note("set", Math.round(v)); d.set.call(this, v); } });
