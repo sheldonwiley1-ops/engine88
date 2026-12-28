@@ -8587,6 +8587,14 @@ html.c124 #c111br,html.c124 .c71-next,html.c124 section.dest nav.j20:not(#rfJour
     /* a link straight to a movement opens the stream there */
     if (H0 && H0 !== "shine") setTimeout(() => glide(H0), 900); }
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", start); else start();
+
+  /* inspection: who moves the stream (?dbg=jump) */
+  if (/[?&]dbg=jump/.test(location.search)) { const LOG = []; const note = (k, v) => { const m = M(); LOG.push((performance.now() / 1000).toFixed(1) + " " + k + " " + v + " at " + (m ? Math.round(m.scrollTop) : "?") + " · " + ((new Error().stack || "").split("\n").slice(2, 5).map(x => x.trim().replace(/https?:[^ ]*\//, "")).join(" < "))); if (LOG.length > 14) LOG.shift(); };
+    const d = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTop"); Object.defineProperty(Element.prototype, "scrollTop", { configurable: true, get() { return d.get.call(this); }, set(v) { if (this === M() && Math.abs(v - d.get.call(this)) > 200) note("set", Math.round(v)); d.set.call(this, v); } });
+    ["scrollTo", "scroll", "scrollBy"].forEach(f => { const o = Element.prototype[f]; Element.prototype[f] = function (a, b) { if (this === M()) note(f, JSON.stringify(a) + (b != null ? "," + b : "")); return o.apply(this, arguments); }; });
+    const si = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function (a) { note("intoView", (this.id || this.className || this.tagName) + ""); return si.apply(this, arguments); };
+    const fo = HTMLElement.prototype.focus; HTMLElement.prototype.focus = function (a) { if (!(a && a.preventScroll)) note("focus", (this.id || this.className || this.tagName) + ""); return fo.apply(this, arguments); };
+    setInterval(() => { let p = document.getElementById("c124dbg"); if (!p) { p = document.createElement("pre"); p.id = "c124dbg"; p.style.cssText = "position:fixed;left:0;right:0;top:56px;z-index:99999;background:#000d;color:#0f0;font:9px monospace;white-space:pre-wrap;padding:4px;max-height:45vh;overflow:auto;pointer-events:none"; document.body.appendChild(p); } p.textContent = "dest " + cur() + "\n" + LOG.join("\n"); }, 500); }
   window.G88STREAM.glide = glide;
 })();
 
