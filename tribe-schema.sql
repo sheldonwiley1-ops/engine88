@@ -47,3 +47,11 @@ CREATE TABLE IF NOT EXISTS posts (
 );
 CREATE INDEX IF NOT EXISTS posts_room ON posts(room, at);
 CREATE INDEX IF NOT EXISTS posts_member ON posts(member, at);
+CREATE TABLE IF NOT EXISTS blocks (
+  a TEXT NOT NULL, b TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (a, b)   -- a blocked b
+);
+CREATE INDEX IF NOT EXISTS blocks_b ON blocks(b);
+CREATE TABLE IF NOT EXISTS reports (
+  id TEXT PRIMARY KEY, reporter TEXT NOT NULL, member TEXT NOT NULL, reason TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'open'
+);
+CREATE INDEX IF NOT EXISTS reports_member ON reports(member, at);

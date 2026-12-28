@@ -6659,7 +6659,8 @@ ${q ? `<p class="tc-line">${esc(q.l)}</p><div class="tc-lanes">${q.g.map(g => `<
   function saveSafe() { try { localStorage.removeItem(SK); sessionStorage.removeItem(SK); store().setItem(SK, JSON.stringify(SAFE)); } catch (x) { } }
   const isS = (kind, k) => (SAFE[kind] || []).includes(k);
   let SV = 0;
-  function setS(kind, k, v) { SV++; const L = SAFE[kind] = (SAFE[kind] || []).filter(z => z !== k); if (v) L.push(k); saveSafe(); changed(); }
+  function setS(kind, k, v) { SV++; const L = SAFE[kind] = (SAFE[kind] || []).filter(z => z !== k); if (v) L.push(k); saveSafe(); changed();
+    if (kind === "block" && /^r[a-f0-9]{32}$/.test(k)) api("block", v ? "POST" : "DELETE", { member: k.slice(1) }); }   /* Dec 28: a block of a real person also holds on the server, both ways */
   function safeRow(k, real) { const m = isS("mute", k), b = isS("block", k);
     return `<div class="tc-safe"><button type="button" data-sf="mute" data-k="${esc(k)}">${m ? "Unmute" : "Mute"}</button><button type="button" data-sf="block" data-k="${esc(k)}">${b ? "Unblock" : "Block"}</button>${real ? `<button type="button" data-sf="report" data-k="${esc(k)}">Report</button>` : ""}<span>${m ? "Muted: their posts stay hidden. " : ""}Only you see this.</span></div>`; }
   async function report(k) { const id = k.replace(/^r/, ""); const r = await api("report", "POST", { member: id, reason: "reported from TRIBE" });
@@ -6675,6 +6676,7 @@ html body #d-tribe #tcChan .ch-tabs button.mu{opacity:.45}`; document.head.appen
 
   /* ── the bank ── */
   function person(a) { const p = BANK[(+a | 0) - 1]; if (!p) return null; return Object.assign({ first: p.n.split(" ")[0], sample: true }, p); }
+  window.G88SFACE = a => sFace(a);
   function sFace(a) { const V = window.G88VEIL; if (!V) return ""; const n = me(), A = n && +n.arc, M = members(), m = M.find(x => +x.a === +a);
     const rel = A && coreOf(A).includes(+a) ? "core" : m ? "pi" : "stranger", s = (m && m.s) || STATES[a % 5];
     try { return V.url(+a, V.clarity(s, m && m.h, rel)); } catch (x) { return ""; } }
@@ -6763,7 +6765,7 @@ ${P} button:focus-visible,${P} input:focus-visible{outline:2px solid #c552c8;out
   const glKey = r => (r.s ? "s" + r.a : String(r.id || r.name || "")) + "|" + String(r.text || "").slice(0, 48);
   function glSave() { try { store().setItem(GLK, JSON.stringify(GL)); } catch (x) { } }
   function rowHtml(r) { const f = r.me ? "" : r.s ? sFace(r.a) : (window.G88TRIBENET && G88TRIBENET.faceUrl(r.id)) || "", gk = r.me ? "" : glKey(r), first = String(r.name || "them").split(" ")[0];
-    return `<div class="ch-m${r.me ? " me" : ""}">${r.me ? "" : `<img class="ch-f" alt="" style="--f:hsl(${hue(r.a)},70%,50%)"${f ? ` src="${esc(f)}"` : ""}>`}<div class="ch-b"><div class="ch-w">${r.me ? "<b>You</b>" : `<b>${esc(r.name || "Someone")}</b>`}${r.s ? `<span class="ch-s">Sample</span>` : ""}<time>${ago(r.at)}</time>${gk ? `<button type="button" class="ch-gl" data-gl="${esc(gk)}" data-gn="${esc(first)}" data-gs="${r.s ? 1 : 0}" data-gi="${esc(r.id || "")}" aria-pressed="${GL[gk] ? "true" : "false"}" aria-label="${GL[gk] ? "You sent " + esc(first) + " a glimmer" : "Send " + esc(first) + " a glimmer, only they see it"}">✦</button>` : ""}</div><p>${esc(r.text)}</p></div></div>`; }
+    return `<div class="ch-m${r.me ? " me" : ""}">${r.me ? "" : `<img class="ch-f" alt=""${r.s ? ` data-fa="${+r.a}"` : ""} style="--f:hsl(${hue(r.a)},70%,50%)"${f ? ` src="${esc(f)}"` : ""}>`}<div class="ch-b"><div class="ch-w">${r.me ? "<b>You</b>" : `<b>${esc(r.name || "Someone")}</b>`}${r.s ? `<span class="ch-s">Sample</span>` : ""}<time>${ago(r.at)}</time>${gk ? `<button type="button" class="ch-gl" data-gl="${esc(gk)}" data-gn="${esc(first)}" data-gs="${r.s ? 1 : 0}" data-gi="${esc(r.id || "")}" aria-pressed="${GL[gk] ? "true" : "false"}" aria-label="${GL[gk] ? "You sent " + esc(first) + " a glimmer" : "Send " + esc(first) + " a glimmer, only they see it"}">✦</button>` : ""}</div><p>${esc(r.text)}</p></div></div>`; }
   function paint() { const c = mount(); if (!c) return; if (!visible() && shellKey) return;
     const sk = JSON.stringify([mode, cur, dmWith, on(), !!token(), JSON.stringify(SAFE.ch) + JSON.stringify(SAFE.block), mode === "dm" && !dmWith ? ((net() || {}).circle || []).map(p => p.id + (p.label || "")) : 0]);
     if (sk !== shellKey) { shellKey = sk; logKey = ""; c.innerHTML = shell(c); }
@@ -7704,7 +7706,23 @@ html body #g88Bl${X}{background:${VOICE} top/100% 1px no-repeat!important;border
 })();
 
 </script>
-<script>__p(101,"/* c114 \u00b7 an app, not a website (owner, Dec 27 14:51 UTC: T")</script><script>
+<script>__p(101,"/* c122 \u00b7 Channels faces follow the circle's portraits (audi")</script><script>
+/* c122 · Channels faces follow the circle's portraits (audit pass 3, gap 1; owner Dec 27 21:29: every face matches his WPAP
+   reference). A channel row can be drawn before its portrait image has decoded, and then kept the drawn stand-in. When the
+   portraits arrive (G88VEIL's face version moves on), each sample face in Channels is drawn again from the portrait. */
+(function () {
+  "use strict";
+  if (window.G88CHFACE) return;
+  let last = -1;
+  function tick() { const V = window.G88VEIL, F = window.G88SFACE; if (!V || !F || !V.fv) return; const v = V.fv();
+    const ims = document.querySelectorAll("img.ch-f[data-fa]"); if (v === last && !document.querySelector("img.ch-f[data-fa]:not([data-fv])")) return; last = v;
+    ims.forEach(im => { const a = +im.dataset.fa; if (!a) return; if (im.dataset.fv === String(v)) return; const u = F(a); if (u && im.getAttribute("src") !== u) im.setAttribute("src", u); im.dataset.fv = v; }); }
+  setInterval(tick, 700);
+  window.G88CHFACE = { v: 1, tick };
+})();
+
+</script>
+<script>__p(102,"/* c114 \u00b7 an app, not a website (owner, Dec 27 14:51 UTC: T")</script><script>
 /* c114 · an app, not a website (owner, Dec 27 14:51 UTC: "The app feels like a compressed website. I actually need help here. I've asked
    several diff ways to get over this hump. It's our issue. Priority number one"; Dec 27 00:04: "it cannot feel like ... separate ... Pages").
    The shell stops being a web document:
@@ -7808,7 +7826,7 @@ html.c114 header.top .hdr-r{font-variant-numeric:tabular-nums}
 })();
 
 </script>
-<script>__p(102,"/* c110 \u00b7 one piece (owner, Dec 26 23:31 UTC: It's starting")</script><script>
+<script>__p(103,"/* c110 \u00b7 one piece (owner, Dec 26 23:31 UTC: It's starting")</script><script>
 /* c110 · one piece (owner, Dec 26 23:31 UTC: "It's starting to look pretty good yet. Adhesiveness is not quite obvious yet. How do we
    unify all these pages once and for all?"; with Dec 26 22:11 "ALL IS ONE", 20:23 "Gel, flow, beautifully blend").
    The five pages become five movements of one piece, held together by your state and your chord line:
@@ -7943,7 +7961,7 @@ html{--st:#3dc1a2}
 })();
 
 </script>
-<script>__p(103,"/* c111 \u00b7 one journey, not five pages (owner, Dec 27 00:04 U")</script><script>
+<script>__p(104,"/* c111 \u00b7 one journey, not five pages (owner, Dec 27 00:04 U")</script><script>
 /* c111 · one journey, not five pages (owner, Dec 27 00:04 UTC: "The app still feels like a website... it cannot feel like ... separate
    ... Pages ever ever ever ... it all needs to work together ... make it not a problem at all immediately").
    MOONSHINE becomes one continuous journey. You never "change page": at the end of each movement your chord line carries you on, and
@@ -8059,7 +8077,7 @@ html{--st:#3dc1a2}
 })();
 
 </script>
-<script>__p(104,"/* c115 \u00b7 the signal is the person (owner, Dec 27 14:56 UTC:")</script><script>
+<script>__p(105,"/* c115 \u00b7 the signal is the person (owner, Dec 27 14:56 UTC:")</script><script>
 /* c115 · the signal is the person (owner, Dec 27 14:56 UTC: "Signal is the human, NOT necessarily a page that has us fucking a doorknob").
    No doorway, no hub to open: the person's live state shapes the whole stage wherever they are. A soft light at the edges of the screen
    takes their state colour, beats with their heartbeat and swells with their breath; when their signal is dysregulated the beat runs
@@ -8100,7 +8118,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
 })();
 
 </script>
-<script>__p(105,"/* c116 \u00b7 the right movement when it makes sense (owner, Dec")</script><script>
+<script>__p(106,"/* c116 \u00b7 the right movement when it makes sense (owner, Dec")</script><script>
 /* c116 · the right movement when it makes sense (owner, Dec 27 14:58 UTC: "Signal can visit ALL this. WHEN IT MAKES SENSE."; 14:56:
    "Signal is the human, NOT necessarily a page that has us fucking a doorknob").
    Every movement stays reachable; the app brings forward the one that fits the person's state right now:
@@ -8161,7 +8179,7 @@ html.c113open #c115a,html.c113open #c115b{display:none}
 })();
 
 </script>
-<script>__p(106,"/* c117 \u00b7 your shift, proven in action (owner, Dec 27 15:14 ")</script><script>
+<script>__p(107,"/* c117 \u00b7 your shift, proven in action (owner, Dec 27 15:14 ")</script><script>
 /* c117 · your shift, proven in action (owner, Dec 27 15:14 UTC: "What makes this app better than the others? How are we proving that?
    Not in words, rather in action. High performance!!").
    Other apps give you a score. MOONSHINE shows you moving: right under the readings line, on every movement, a live trace of your
@@ -8246,7 +8264,7 @@ html body main>#g88Row:not(:has(details[open]))~#c117${X}{display:none!important
 })();
 
 </script>
-<script>__p(107,"/* c118 G88STEADY (owner Dec 27 15:25 Mindful of glitches. ")</script><script>
+<script>__p(108,"/* c118 G88STEADY (owner Dec 27 15:25 Mindful of glitches. ")</script><script>
 /* c118 G88STEADY (owner Dec 27 15:25 "Mindful of glitches. The screen jumps around no matter the page."):
    the screen stays where you are. Whatever grows, loads or moves above you, your place holds.
    1. Own scroll anchoring for the app pane (iPhone Safari has none): the thing you're looking at stays put.
@@ -8376,7 +8394,7 @@ html body main>#g88Row:not(:has(details[open]))~#c117${X}{display:none!important
 })();
 
 </script>
-<script>__p(108,"/* c119 G88ONE (owner Dec 27 16:05: It is not unified it is")</script><script>
+<script>__p(109,"/* c119 G88ONE (owner Dec 27 16:05: It is not unified it is")</script><script>
 /* c119 G88ONE (owner Dec 27 16:05: "It is not unified it is not unified. It is not unified make it fucking so."
    and his rule "nothing removed, depth one tap deeper"):
    1. One signal bar, not three: the floating mini pill folds into the signal chip in the top bar, which gains
@@ -8455,5 +8473,5 @@ html body main>#g88Row:not(:has(details[open]))~#c117${X}{display:none!important
 })();
 
 </script>
-<script>__p(109,"END")</script></body>
+<script>__p(110,"END")</script></body>
 </html>

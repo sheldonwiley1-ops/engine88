@@ -96,7 +96,7 @@ export async function onRequest(ctx) {
     const me = await auth(req, db); if (!me) return err("sign in first", 401);
     if (path === "me" && M === "GET") { return json({ me: await card(db, me, "self", me, t), lens: lensOf(me) }); }
     if (path === "me" && M === "DELETE") { await db.batch([db.prepare("DELETE FROM faces WHERE member=?1").bind(me.id), db.prepare("DELETE FROM links WHERE a=?1 OR b=?1").bind(me.id),
-        db.prepare("DELETE FROM blooms WHERE member=?1").bind(me.id), db.prepare("DELETE FROM activity WHERE to_member=?1 OR from_member=?1").bind(me.id), db.prepare("DELETE FROM tunes WHERE a=?1 OR b=?1").bind(me.id), db.prepare("DELETE FROM posts WHERE member=?1 OR room LIKE ?2").bind(me.id, "%" + me.id + "%"), db.prepare("DELETE FROM members WHERE id=?1").bind(me.id)]); return json({ deleted: true }); }
+        db.prepare("DELETE FROM blooms WHERE member=?1").bind(me.id), db.prepare("DELETE FROM activity WHERE to_member=?1 OR from_member=?1").bind(me.id), db.prepare("DELETE FROM tunes WHERE a=?1 OR b=?1").bind(me.id), db.prepare("DELETE FROM posts WHERE member=?1 OR room LIKE ?2").bind(me.id, "%" + me.id + "%"), db.prepare("DELETE FROM blocks WHERE a=?1 OR b=?1").bind(me.id), db.prepare("DELETE FROM members WHERE id=?1").bind(me.id)]); return json({ deleted: true }); }
     /* a live reading from the device (the app computes H and state with GATE88's own math; the server only stores them) */
     if (path === "reading" && M === "POST") { const b = await body(req, 2e3); const arc = Math.round(+b.arc); if (!(arc >= 1 && arc <= 88)) return err("arc must be 1 to 88");
       const h = isFinite(+b.h) ? clamp(+b.h) : null; await db.prepare("UPDATE members SET arc=?2,state=?3,h=?4,reading_at=?5 WHERE id=?1").bind(me.id, arc, st(b.state), h, t).run(); return json({ ok: true }); }
@@ -124,12 +124,12 @@ export async function onRequest(ctx) {
       const ids = [...new Set((r.results || []).map(x => x.other))].slice(0, 200), out = [];
       for (const id of ids) { const m = await db.prepare("SELECT * FROM members WHERE id=?1").bind(id).first(); if (m) out.push(await card(db, m, await relation(db, me.id, id), me, t)); }
       return json({ circle: out }); }
-    if (path === "discover" && M === "GET") { const r = await db.prepare("SELECT * FROM members WHERE id<>?1 AND reading_at>?2 ORDER BY reading_at DESC LIMIT 60").bind(me.id, t - STALE_MS).all(); const out = [];
+    if (path === "discover" && M === "GET") { const r = await db.prepare("SELECT * FROM members WHERE id<>?1 AND reading_at>?2 AND id NOT IN (SELECT b FROM blocks WHERE a=?1 UNION SELECT a FROM blocks WHERE b=?1) ORDER BY reading_at DESC LIMIT 60").bind(me.id, t - STALE_MS).all(); const out = [];
       for (const m of r.results || []) { const rel = await relation(db, me.id, m.id); if (rel === "stranger" || rel === "aligned") out.push(await card(db, m, rel, me, t)); }
       const pend = await db.prepare("SELECT b FROM links WHERE a=?1 AND status='pending'").bind(me.id).all(), asked = new Set((pend.results || []).map(x => x.b));
       for (const p of out) if (asked.has(p.id)) p.asked = true;
       return json({ people: out }); }
-    if (path === "link" && M === "POST") { const b = await body(req, 1e3); if (!/^[a-f0-9]{32}$/.test(b.to || "") || b.to === me.id) return err("who?"); const kind = b.kind === "date" ? "date" : "tribe";   /* Core or circle is the math's call, not a request */
+    if (path === "link" && M === "POST") { const b = await body(req, 1e3); if (!/^[a-f0-9]{32}$/.test(b.to || "") || b.to === me.id) return err("who?"); if (await blocked(db, me.id, b.to)) return err("not available", 403); const kind = b.kind === "date" ? "date" : "tribe";   /* Core or circle is the math's call, not a request */
       if (kind === "date" && !lensOf(me).dateOn) return err("turn DATE88 on first");
       const back = await db.prepare("SELECT * FROM links WHERE a=?1 AND b=?2").bind(b.to, me.id).first();
       if (back && (back.kind === "date") === (kind === "date")) { await db.prepare("UPDATE links SET status='accepted', at=?3 WHERE a=?1 AND b=?2").bind(b.to, me.id, t).run(); await note(db, b.to, me.id, "linked", kind, ""); return json({ status: "accepted" }); }
@@ -169,9 +169,9 @@ export async function onRequest(ctx) {
     if (chm || dmm) { let room;
       if (chm) { if (!CHANNELS.includes(chm[1])) return err("no such channel", 404); room = "ch:" + chm[1]; }
       else { const o = dmm[1]; if (o === me.id) return err("who?");
-        const ok = await db.prepare("SELECT 1 FROM links WHERE status='accepted' AND ((a=?1 AND b=?2) OR (a=?2 AND b=?1))").bind(me.id, o).first(); if (!ok) return err("connect first", 403);
+        const ok = await db.prepare("SELECT 1 FROM links WHERE status='accepted' AND ((a=?1 AND b=?2) OR (a=?2 AND b=?1))").bind(me.id, o).first(); if (!ok) return err("connect first", 403); if (await blocked(db, me.id, o)) return err("not available", 403);
         room = "dm:" + [me.id, o].sort().join(":"); }
-      if (M === "GET") { const r = await db.prepare("SELECT p.id,p.member,p.text,p.at,m.handle,m.arc,m.lens FROM posts p JOIN members m ON m.id=p.member WHERE p.room=?1 ORDER BY p.at DESC LIMIT 60").bind(room).all();
+      if (M === "GET") { const r = await db.prepare("SELECT p.id,p.member,p.text,p.at,m.handle,m.arc,m.lens FROM posts p JOIN members m ON m.id=p.member WHERE p.room=?1 AND p.member NOT IN (SELECT b FROM blocks WHERE a=?2 UNION SELECT a FROM blocks WHERE b=?2) ORDER BY p.at DESC LIMIT 60").bind(room, me.id).all();
         const posts = (r.results || []).reverse().map(x => { const o = { id: x.id, member: x.member, handle: x.handle, text: x.text, at: x.at }; if (x.member === me.id || dmm || shows(lensOf(x), "everyone", "arc", t)) o.arc = x.arc; return o; });
         return json({ posts }); }
       if (M === "POST") { const b = await body(req, 4e3), text = String(b.text || "").replace(/\s+/g, " ").trim().slice(0, 600); if (!text) return err("say something");
@@ -179,8 +179,23 @@ export async function onRequest(ctx) {
         const id = rid(12); await db.prepare("INSERT INTO posts (id,room,member,text,at) VALUES (?1,?2,?3,?4,?5)").bind(id, room, me.id, text, t).run();
         if (dmm) await note(db, dmm[1], me.id, "dm", room, `${me.handle || "Someone"} sent you a message`);
         return json({ id, at: t }, 201); } }
+    /* Dec 28 (audit pass 3, gap 2): glimmers, blocks and reports land here for real people. A glimmer is private and never
+       counted; a block works both ways on the server (no DMs, no posts shown, no discovery); a report is kept for the TRIBE team. */
+    if (path === "glimmer" && M === "POST") { const b = await body(req, 1e3), to = String(b.to || ""); if (!/^[a-f0-9]{32}$/.test(to) || to === me.id) return err("who?");
+      if (await blocked(db, me.id, to)) return json({ ok: true });
+      const was = await db.prepare("SELECT 1 FROM activity WHERE to_member=?1 AND from_member=?2 AND kind='glimmer' AND at>?3").bind(to, me.id, t - 12 * 3600e3).first();
+      if (!was) await note(db, to, me.id, "glimmer", null, `${me.handle || "Someone"} sent you a glimmer`); return json({ ok: true }); }
+    if (path === "block" && (M === "POST" || M === "DELETE")) { const b = await body(req, 1e3), o = String(b.member || ""); if (!/^[a-f0-9]{32}$/.test(o) || o === me.id) return err("who?");
+      if (M === "POST") { await db.batch([db.prepare("INSERT OR IGNORE INTO blocks (a,b,at) VALUES (?1,?2,?3)").bind(me.id, o, t), db.prepare("DELETE FROM links WHERE (a=?1 AND b=?2) OR (a=?2 AND b=?1)").bind(me.id, o)]); }
+      else await db.prepare("DELETE FROM blocks WHERE a=?1 AND b=?2").bind(me.id, o).run();
+      return json({ ok: true }); }
+    if (path === "report" && M === "POST") { const b = await body(req, 4e3), o = String(b.member || ""); if (!/^[a-f0-9]{32}$/.test(o) || o === me.id) return err("who?");
+      const reason = String(b.reason || "").replace(/\s+/g, " ").trim().slice(0, 500);
+      await db.prepare("INSERT INTO reports (id,reporter,member,reason,at,status) VALUES (?1,?2,?3,?4,?5,'open')").bind(rid(12), me.id, o, reason, t).run();
+      return json({ ok: true }, 201); }
     if (path === "activity" && M === "GET") { const r = await db.prepare("SELECT id,from_member,kind,ref,text,at FROM activity WHERE to_member=?1 ORDER BY at DESC LIMIT 100").bind(me.id).all(); return json({ activity: r.results || [] }); }
     return err("unknown", 404);
   } catch (e) { return err(String(e && e.message || e).slice(0, 120), /too large/.test(String(e)) ? 413 : 400); }
 }
+async function blocked(db, x, y) { return !!(await db.prepare("SELECT 1 FROM blocks WHERE (a=?1 AND b=?2) OR (a=?2 AND b=?1)").bind(x, y).first()); }
 async function note(db, to, from, kind, ref, text) { await db.prepare("INSERT INTO activity (id,to_member,from_member,kind,ref,text,at) VALUES (?1,?2,?3,?4,?5,?6,?7)").bind(rid(16), to, from, kind, ref, text, now()).run(); }
