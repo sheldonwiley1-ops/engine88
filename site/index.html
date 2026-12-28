@@ -8570,6 +8570,16 @@ html.c124 #c111br,html.c124 .c71-next,html.c124 section.dest nav.j20:not(#rfJour
   function keep() { const m = M(); if (!m || !AN.length || Date.now() < gl) return; const a = AN.find(x => shown(x.el) && m.contains(x.el) && x.el.parentNode === x.par && x.el.closest("section.dest") === x.sec);   /* an anchor that was moved elsewhere is never followed */ if (!a) { AN = []; return; }
     const d = lay(a.el) - a.off; if (Math.abs(d) < 1 || Math.abs(d) > innerHeight * 5) return;
     AN.forEach(x => { if (shown(x.el)) x.off = lay(x.el); }); m.scrollTop += d; }
+
+  /* nothing but you moves the stream: if the place jumps by itself (an older script clearing the page, a block collapsing for a
+     moment), it is put back where you were */
+  let intent = 0, lastY = 0; const mark = () => { intent = Date.now(); };
+  ["wheel", "touchstart", "touchmove", "keydown", "pointerdown"].forEach(ev => addEventListener(ev, mark, { capture: true, passive: true }));
+  ["scrollTo", "scroll", "scrollBy", "scrollIntoView"].forEach(f => { const o = Element.prototype[f]; if (!o) return; Element.prototype[f] = function () { mark(); return o.apply(this, arguments); }; });
+  { const d = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTop"); if (d && d.set) Object.defineProperty(Element.prototype, "scrollTop", { configurable: true, get() { return d.get.call(this); }, set(v) { mark(); d.set.call(this, v); } }); }
+  function guard() { const m = M(); if (!m) return; const y = m.scrollTop;
+    if (Date.now() - intent > 600 && Date.now() >= gl && Math.abs(y - lastY) > 320) { const want = lastY; let n = 0; const put = () => { const mm = M(); if (!mm) return; if (Math.abs(mm.scrollTop - want) > 2) { mm.scrollTop = want; intent = 0; } if (++n < 120 && Math.abs(mm.scrollTop - want) > 2) requestAnimationFrame(put); }; put(); return; }
+    lastY = y; }
   const top = (s, m) => s.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 12;
   function glide(d) { const s = document.getElementById("d-" + d), m = M(); if (!s || !m) return;
     hold = Date.now() + 1600; gl = Date.now() + 900; m.scrollTo({ top: Math.max(0, top(s, m)), behavior: "smooth" }); setTimeout(() => setLive(d), 60);
@@ -8579,6 +8589,7 @@ html.c124 #c111br,html.c124 .c71-next,html.c124 section.dest nav.j20:not(#rfJour
     const d = ORDER.find(k => new RegExp("^\\s*" + k + "\\b", "i").test(b.textContent.trim()) || b.dataset.j20 === k || b.dataset.d === k); if (!d) return;
     if (window.__c124self) return; e.preventDefault(); e.stopImmediatePropagation(); glide(d); }, true);
   function start() { if (!arrange()) return setTimeout(start, 120); const m = M(); let fr = 0;
+    m.addEventListener("scroll", guard, { passive: true }); lastY = m.scrollTop;
     m.addEventListener("scroll", () => { if (!fr) fr = requestAnimationFrame(() => { fr = 0; if (Date.now() >= gl) pickA(); spy(); }); }, { passive: true });
     try { const ro = new ResizeObserver(keep), seen = new WeakSet(); const arm = () => { const L = [...m.children]; ORDER.forEach(k => { const s = document.getElementById("d-" + k); if (s) L.push(...s.children); });
         L.forEach(e => { if (!seen.has(e)) { seen.add(e); ro.observe(e); } }); }; arm(); setInterval(arm, 1000);
