@@ -8556,14 +8556,16 @@ html.c124 #c111br,html.c124 .c71-next,html.c124 section.dest nav.j20:not(#rfJour
      the stream shifts by the same amount, so the place under your eyes never jumps */
   let AN = [], gl = 0; const MOVERS = "#c98Fit,#g88Row,#g88Chord,#c90Card,#c117,#c111br,.c71-next";
   const shown = e => e && e.isConnected && e.getClientRects().length > 0;
+  /* where an element sits in the layout, untouched by scrolling or by its own breathing and pulsing animations */
+  const lay = e => { let y = 0; while (e) { y += e.offsetTop; e = e.offsetParent; } return y; };
   function pickA() { const m = M(); if (!m) return; const L = [];
     for (const f of [.42, .3, .56, .7, .18]) { let el = document.elementFromPoint(innerWidth / 2, innerHeight * f);
       if (!el || !m.contains(el) || el.closest(MOVERS)) continue; while (el.parentElement && el.parentElement !== m && el.getBoundingClientRect().height < 48) el = el.parentElement;
-      if (el.closest(MOVERS) || L.some(x => x.el === el)) continue; L.push({ el, off: el.getBoundingClientRect().top + m.scrollTop }); if (L.length >= 3) break; }
+      if (el.closest(MOVERS) || L.some(x => x.el === el)) continue; L.push({ el, off: lay(el) }); if (L.length >= 3) break; }
     if (L.length) AN = L; }
   function keep() { const m = M(); if (!m || !AN.length || Date.now() < gl) return; const a = AN.find(x => shown(x.el) && m.contains(x.el)); if (!a) { AN = []; return; }
-    const off = a.el.getBoundingClientRect().top + m.scrollTop, d = off - a.off; if (Math.abs(d) <= .5 || Math.abs(d) > innerHeight * 1.6) return;
-    AN.forEach(x => { if (shown(x.el)) x.off = x.el.getBoundingClientRect().top + m.scrollTop; }); m.scrollTop += d; }
+    const d = lay(a.el) - a.off; if (Math.abs(d) < 1 || Math.abs(d) > innerHeight * 1.6) return;
+    AN.forEach(x => { if (shown(x.el)) x.off = lay(x.el); }); m.scrollTop += d; }
   const top = (s, m) => s.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 12;
   function glide(d) { const s = document.getElementById("d-" + d), m = M(); if (!s || !m) return;
     hold = Date.now() + 1600; gl = Date.now() + 900; m.scrollTo({ top: Math.max(0, top(s, m)), behavior: "smooth" }); setTimeout(() => setLive(d), 60);
