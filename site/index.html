@@ -8660,9 +8660,9 @@ html.c125 section.dest.c125-open{animation:c125in .45s cubic-bezier(.2,.8,.2,1)!
   function line(k) {
     const n = now(), S = n.code ? n.code.charAt(0) + n.code.slice(1).toLowerCase() : "";
     try {
-      if (k === "shine") { const r = txt($("#c90Ring")).match(/\d+(\.\d+)?/); return (r ? "Your shine " + r[0] : "Your shine") + " · 22 layers of life · your quotients"; }
+      if (k === "shine") { const e = document.querySelector("[aria-label^='SHINE score']"), r = e && e.getAttribute("aria-label").match(/\d+(\.\d+)?/); return (r ? "Your shine " + r[0] : "Your shine") + " · your 22 layers and quotients"; }
       if (k === "vibe") { const g = [...document.querySelectorAll("#d-vibe [aria-label='Ready for you'] *")].map(txt).find(t => /healing music|journey|session/i.test(t) && t.length < 120); return g ? g.replace(/^Ready for you\s*/i, "") : "Your sound" + (S ? " for " + S : ""); }
-      if (k === "twinkl") { const h = txt($("#d-twinkl h2")); return (h ? "Your sky · " + h.replace(/\.\s*/, ". ") : "Your sky") + (n.arc ? " · arc " + n.arc : ""); }
+      if (k === "twinkl") { const h = [...document.querySelectorAll("#d-twinkl h2")].map(txt).find(t => t && !/^your sky/i.test(t)); return "Your sky" + (h ? " · " + h.replace(/\.\s*/, ". ") : "") + (n.arc ? " · arc " + n.arc : ""); }
       if (k === "atlas") { const h = [...document.querySelectorAll("#d-atlas h2, #d-atlas h3")].map(txt).find(Boolean); return "Your Earth" + (h ? " · " + h.replace(/\.$/, "") : ""); }
       if (k === "tribe") { const c = document.querySelectorAll("#d-tribe [aria-label*='Here now']").length; return "Your tribe" + (c ? " · " + c + " here now" : "") + " · glimmers, channels, your Spacial"; }
     } catch (x) { }
@@ -8677,10 +8677,18 @@ html.c125 section.dest.c125-open{animation:c125in .45s cubic-bezier(.2,.8,.2,1)!
     return b;
   }
   let cur = null, mine = 0;
+  /* a closed facet shows only its line, whatever older rules say about its blocks (inline, so nothing outranks it) */
+  function fold(s, b, on) {
+    b.style.setProperty("display", "flex", "important");
+    [...s.children].forEach(e => { if (e === b) return;
+      if (!on) { if (e.style.getPropertyValue("display") !== "none") { e.dataset.c125d = e.style.getPropertyValue("display") + "|" + e.style.getPropertyPriority("display"); e.style.setProperty("display", "none", "important"); } }
+      else if (e.dataset.c125d != null) { const [v, p] = e.dataset.c125d.split("|"); delete e.dataset.c125d; if (v) e.style.setProperty("display", v, p); else e.style.removeProperty("display"); } });
+  }
+  const mo = new MutationObserver(rs => { const S = new Set(rs.map(r => r.target)); S.forEach(s => { const k = s.id && s.id.slice(2); if (!J.includes(k)) return; const b = bar(k); if (b) fold(s, b, k === cur); }); });
   function paint() {
     const n = now(), sc = SC[n.code] || "#2fbf8f", fit = FIT[n.code];
     J.forEach(k => { const s = document.getElementById("d-" + k), b = bar(k); if (!s || !b) return;
-      const on = k === cur; s.classList.toggle("c125-open", on); s.classList.toggle("c125-shut", !on);
+      const on = k === cur; s.classList.toggle("c125-open", on); s.classList.toggle("c125-shut", !on); fold(s, b, on);
       b.style.setProperty("--c125s", sc); b.classList.toggle("fit", k === fit);
       b.setAttribute("aria-expanded", String(on)); const t = line(k); const sp = b.querySelector("span"); if (sp.textContent !== t) sp.textContent = t;
       b.setAttribute("aria-label", NAME[k] + (on ? ", open" : ", open it here") + ". " + t); });
@@ -8701,6 +8709,7 @@ html.c125 section.dest.c125-open{animation:c125in .45s cubic-bezier(.2,.8,.2,1)!
     if (!J.every(k => document.getElementById("d-" + k))) return setTimeout(start, 150);
     let tries = 0; const go = () => { const n = now(); if (!n.code && tries++ < 20) return setTimeout(go, 150); open(first(), false); };
     go();
+    J.forEach(k => mo.observe(document.getElementById("d-" + k), { childList: true }));
     setInterval(paint, 2000);
     /* when your state changes, the facet that fits it rises, unless you just chose one yourself */
     let last = now().code; setInterval(() => { const c = now().code; if (c && c !== last) { last = c; const f = FIT[c]; if (f && f !== cur && Date.now() - mine > 120000) open(f, false); } }, 3000);
