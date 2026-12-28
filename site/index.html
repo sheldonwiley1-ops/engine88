@@ -8506,5 +8506,54 @@ html body main>#g88Row:not(:has(details[open]))~#c117${X}{display:none!important
 })();
 
 </script>
-<script>__p(111,"END")</script></body>
+<script>__p(111,"/* c124 \u00b7 one flow (owner Dec 28 20:41 MST: GET ME A DELIVE")</script><script>
+/* c124 · one flow (owner Dec 28 20:41 MST: "GET ME A DELIVERABLE FUCKING APP... MY MOTHERFUCKING UNIFIED APP"; Dec 27 00:04 "it cannot
+   feel like ... separate ... Pages ever ever ever"; 14:56 "Signal is the human, NOT necessarily a page"; 14:58 "Signal can visit ALL
+   this. WHEN IT MAKES SENSE.").
+   There are no pages any more. SHINE, VIBE, TWINKL, ATLAS and TRIBE sit one after another in a single stream under your signal, and you
+   move through them by scrolling, the way you move through one app. Wherever you are in the stream, that movement is the live one:
+   its sound, its chord and its readings follow you as you arrive. The line at the bottom shows where you are and glides you there;
+   a swipe glides you to the next or previous movement. Nothing is removed and the hero is untouched. */
+(function () {
+  "use strict";
+  if (window.G88FLOW) return;
+  const ON = (() => { try { const q = new URLSearchParams(location.search); if (q.get("flow") === "0") { localStorage.setItem("g88.flow", "0"); return false; } if (q.get("flow") === "1") localStorage.setItem("g88.flow", "1"); return localStorage.getItem("g88.flow") === "1"; } catch (x) { return false; } })();
+  window.G88FLOW = { v: 1, on: ON };
+  if (!ON) return;
+  const ORDER = ["shine", "vibe", "twinkl", "atlas", "tribe"];
+  const M = () => document.querySelector("body>main");
+  document.documentElement.classList.add("c124");
+  const st = document.createElement("style"); st.id = "c124css"; st.textContent = `
+html.c124 body>main>section.dest:not(#d-signal){display:block!important;animation:none!important}
+html.c124 body>main>section.dest:not(#d-signal)+section.dest:not(#d-signal){margin-top:72px!important}
+html.c124 #c111br,html.c124 .c71-next{display:none!important}`;
+  document.head.appendChild(st);
+  /* the movements in journey order, one after another */
+  function arrange() { const m = M(); if (!m) return false; const S = ORDER.map(k => document.getElementById("d-" + k)).filter(Boolean); if (S.length < 5) return false;
+    const after = S.reduce((a, s) => (a && s.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING) ? s : a, S[0]);
+    let anchor = S[0].previousElementSibling; for (let i = 0; i < S.length; i++) { const s = S[i], want = i === 0 ? null : S[i - 1]; if (want && want.nextElementSibling !== s) want.after(s); } return true; }
+  /* top-of-page jumps are held while the stream changes its live movement */
+  let hold = 0; const SO = window.scrollTo;
+  window.scrollTo = window.scroll = function (a, b) { const y = a && typeof a === "object" ? a.top : b; if (Date.now() < hold && (y === 0 || y == null)) return; return SO.apply(window, arguments); };
+  const cur = () => (document.body && document.body.dataset.dest) || "shine";
+  function setLive(d) { if (d === cur()) return; hold = Date.now() + 1400; try { history.replaceState(null, "", "#" + d); window.dispatchEvent(new HashChangeEvent("hashchange")); } catch (x) { location.hash = "#" + d; } }
+  function spy() { const m = M(); if (!m) return; const line = innerHeight * .42; let best = null;
+    for (const k of ORDER) { const s = document.getElementById("d-" + k); if (!s) continue; const r = s.getBoundingClientRect(); if (r.top <= line && r.bottom > line) { best = k; break; } }
+    if (!best) { const s0 = document.getElementById("d-" + ORDER[0]); if (s0 && s0.getBoundingClientRect().top > line) best = null; }
+    if (best) setLive(best); }
+  function glide(d) { const s = document.getElementById("d-" + d), m = M(); if (!s || !m) return; const y = s.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 12;
+    hold = Date.now() + 1400; m.scrollTo({ top: Math.max(0, y), behavior: "smooth" }); setTimeout(() => setLive(d), 60); }
+  /* the bottom line and the swipe glide within the stream */
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#rfJourney button, #rfJourney a, nav.dock a, nav.dock button"); if (!b) return;
+    const d = ORDER.find(k => new RegExp("^\\s*" + k + "\\b", "i").test(b.textContent.trim()) || b.dataset.j20 === k || b.dataset.d === k); if (!d) return;
+    if (window.__c124self) return; e.preventDefault(); e.stopImmediatePropagation(); glide(d); }, true);
+  function start() { if (!arrange()) return setTimeout(start, 120); const m = M(); let fr = 0;
+    m.addEventListener("scroll", () => { if (!fr) fr = requestAnimationFrame(() => { fr = 0; spy(); }); }, { passive: true });
+    setInterval(arrange, 2000); }
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", start); else start();
+  window.G88FLOW.glide = glide;
+})();
+
+</script>
+<script>__p(112,"END")</script></body>
 </html>
