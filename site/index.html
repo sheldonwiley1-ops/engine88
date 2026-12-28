@@ -8526,7 +8526,7 @@ html body main>#g88Row:not(:has(details[open]))~#c117${X}{display:none!important
   const st = document.createElement("style"); st.id = "c124css"; st.textContent = `
 html.c124 section.dest:not(#d-signal){display:block!important;animation:none!important}
 html.c124 section.dest:not(#d-signal)+section.dest:not(#d-signal){margin-top:72px!important}
-html.c124 #c111br,html.c124 .c71-next{display:none!important}`;
+html.c124 #c111br,html.c124 .c71-next,html.c124 section.dest nav.j20:not(#rfJourney){display:none!important}`;
   document.head.appendChild(st);
   /* the movements in journey order, one after another */
   function arrange() { const m = M(); if (!m) return false; const S = ORDER.map(k => document.getElementById("d-" + k)).filter(Boolean); if (S.length < 5) return false;
