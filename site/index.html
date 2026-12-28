@@ -3654,7 +3654,7 @@ html body main #d-twinkl.on>#g88Sky:not(#g88s1):not(#g88s2):not(#g88s3):not(#g88
     /* planets */
     const pl = (list, r, ly, hollow) => { list.forEach(b => b.t = N(b.lon - A0)); spread(list, 7.5); let s = `<g data-ly="${ly}">`;
       list.forEach(b => { const c = BC[b.n][1], [tx, ty] = P(r, A0 + b.t, A0), [kx, ky] = P(184, b.lon, A0), [qx, qy] = P(r + 13, A0 + b.t, A0), id = `${b.w}:${b.n}`;
-        s += `<g class="pl${hollow ? " na" : ""}${SEL === id ? " on" : ""}" data-p="${id}" tabindex="0" role="button" aria-label="${esc(b.n)} ${hollow ? "at your birth" : "now"}, ${esc(fmt(b.lon))}, key ${keyOf(b.lon)}">
+        s += `<g class="pl${hollow ? " na" : ""}${SEL === id ? " on" : ""}" data-p="${id}" tabindex="0" role="button" aria-label="${esc(b.n)} ${hollow ? BW() : "now"}, ${esc(fmt(b.lon))}, key ${keyOf(b.lon)}">
           <line class="pk" x1="${f(qx)}" y1="${f(qy)}" x2="${f(kx)}" y2="${f(ky)}" stroke="${c}"/><circle class="pd" cx="${f(tx)}" cy="${f(ty)}" r="${hollow ? 10 : 12}" fill="${c}" ${hollow ? `style="stroke:${c}"` : ""}/>
           <text class="pg" x="${f(tx)}" y="${f(ty)}" ${hollow ? `style="fill:${c}"` : ""}>${BC[b.n][2]}︎</text></g>`; });
       return s + `</g>`; };
@@ -3664,13 +3664,15 @@ html body main #d-twinkl.on>#g88Sky:not(#g88s1):not(#g88s2):not(#g88s3):not(#g88
     if (d.arc) o += `<text class="hubn" y="-4">${d.arc}</text><text class="hubs" y="26">ARC NOW</text>`;
     return o + `</g></svg>`;
   }
+  /* Dec 28 (audit: "Sun at your birth, Gemini" with nothing entered; owner: "No Phantom anything"): the example chart is named as the example */
+  function BW() { return typeof D !== "undefined" && D && D.ex ? "in the example chart" : "at your birth"; }
   function readout() {
     if (!SEL) { const v = VIEWS.find(x => x[0] === V)[1]; const n = D.now.length, m = D.nat.length;
-      return `<span class="g">${esc(v)}</span> · ${n} planets now${m ? ` · ${m} at your birth${D.ex ? " (example chart until you add yours)" : ""}` : ""}${D.asc != null ? ` · Rising ${esc(fmt(D.asc))}` : ""}. Tap a planet.`; }
+      return `<span class="g">${esc(v)}</span> · ${n} planets now${m ? ` · ${m} ${BW()}${D.ex ? ", not you; add your birth details to make it yours" : ""}` : ""}${D.asc != null ? ` · Rising ${esc(fmt(D.asc))}` : ""}. Tap a planet.`; }
     const [w, n] = SEL.split(":"), b = (w === "now" ? D.now : D.nat).find(x => x.n === n); if (!b) return "";
     const all = [...aspects(D.now, D.now, false).filter(x => w === "now" && (x.a.n === n || x.b.n === n)).map(x => [x, x.a.n === n ? x.b : x.a, "now"]),
-      ...aspects(D.now, D.nat, true).filter(x => (w === "now" && x.a.n === n) || (w === "nat" && x.b.n === n)).map(x => [x, w === "now" ? x.b : x.a, w === "now" ? "at your birth" : "now"])].sort((p, q) => p[0].o - q[0].o).slice(0, 4);
-    return `<b>${BC[n][2]}︎ ${esc(n)}</b> ${w === "now" ? "now" : "at your birth"} · ${esc(fmt(b.lon))} · <span class="g">key ${keyOf(b.lon)}</span>${all.length ? " · " + all.map(([x, o2, wh]) => `${x.gl} ${esc(x.nm)} ${esc(o2.n)} ${wh} (${x.o.toFixed(1)}°)`).join(" · ") : " · no exact angles"}`;
+      ...aspects(D.now, D.nat, true).filter(x => (w === "now" && x.a.n === n) || (w === "nat" && x.b.n === n)).map(x => [x, w === "now" ? x.b : x.a, w === "now" ? BW() : "now"])].sort((p, q) => p[0].o - q[0].o).slice(0, 4);
+    return `<b>${BC[n][2]}︎ ${esc(n)}</b> ${w === "now" ? "now" : BW()} · ${esc(fmt(b.lon))} · <span class="g">key ${keyOf(b.lon)}</span>${all.length ? " · " + all.map(([x, o2, wh]) => `${x.gl} ${esc(x.nm)} ${esc(o2.n)} ${wh} (${x.o.toFixed(1)}°)`).join(" · ") : " · no exact angles"}`;
   }
   function legend() { const L = BOD.filter(b => D.now.some(x => x.n === b[0]) || D.nat.some(x => x.n === b[0])).map(b => `<span><i style="background:${b[1]}"></i>${b[2]}︎ ${b[0]}</span>`).join("");
     return L + `<span><i style="background:#9b5de5"></i>Filled: now</span><span style="color:#9b5de5"><i class="h"></i><b style="color:var(--mut,#5a6180);font-weight:700">Hollow: at birth</b></span>` + ASP.slice(1).map(a => `<span><i class="l" style="background:${a[3]}"></i>${a[4]} ${a[0]}</span>`).join(""); }
