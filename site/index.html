@@ -5317,7 +5317,7 @@ html body #d-vibe>#c99Studio${X}{order:-2!important;display:block!important;marg
   function draw() {
     const v = document.getElementById("d-vibe"); if (!v) return;
     if (!root) { root = document.createElement("section"); root.id = "c99Studio"; root.setAttribute("aria-labelledby", "c99H");
-      root.addEventListener("click", onClick); root.addEventListener("input", onInput); root.addEventListener("change", e => { if (e.target.id === "c99File" && e.target.files) { addFiles(e.target.files); e.target.value = ""; } }); }
+      root.addEventListener("pointerdown", () => { root.__hold = performance.now() + 700; }, true); root.addEventListener("click", onClick); root.addEventListener("input", onInput); root.addEventListener("change", e => { if (e.target.id === "c99File" && e.target.files) { addFiles(e.target.files); e.target.value = ""; } }); }
     const snd = document.getElementById("c98Snd");
     if (snd && snd.parentElement === v) { if (snd.nextElementSibling !== root) snd.after(root); } else if (root.parentElement !== v) v.prepend(root);
     const sp = SP(), S = sp && sp._S, n = nowR(), a = yourArc(), st = stOf(), P = preset(), h = bpm();
@@ -5347,7 +5347,7 @@ html body #d-vibe>#c99Studio${X}{order:-2!important;display:block!important;marg
         <p><button type="button" class="c99-ln" data-c99fx="1">All 20 effects in the Studio chain ↓</button></p></div>
       </div>
       <p class="c99-note">Your heartbeat is the clock: each beat plays the gap your heart gives, ${B.on ? E(RR.label) : "live from a strap when one is connected (a beat behind), otherwise your heartbeat as your device reads it"}. Your key tunes every note. MOONSHINE keeps every sound under its hearing limit. For adults; listen sitting or lying down, never while driving. Sound for relaxing and recovering, made on your device, not a medical treatment.</p>`;
-    if (html !== sig) { const fa = document.activeElement, fk = fa && root.contains(fa) ? [...fa.attributes].filter(x => x.name.startsWith("data-c99")).map(x => `[${x.name}="${x.value}"]`).join("") : "";
+    /* Dec 28: never rebuild the board under a finger; a tap always lands on the button it started on */ if (html !== sig && performance.now() < (root.__hold || 0)) { clearTimeout(root.__ht); root.__ht = setTimeout(draw, 720); } else if (html !== sig) { const fa = document.activeElement, fk = fa && root.contains(fa) ? [...fa.attributes].filter(x => x.name.startsWith("data-c99")).map(x => `[${x.name}="${x.value}"]`).join("") : "";
       if (!(fa && fa.type === "range" && root.contains(fa))) { sig = html; root.innerHTML = html; if (fk) { const n2 = root.querySelector(fk); if (n2) n2.focus(); } } }
     mini();
   }
