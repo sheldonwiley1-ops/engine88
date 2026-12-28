@@ -4805,7 +4805,7 @@ html body main #c99Studio:has(#c99Board[hidden]):not(:has(.c99-go.on))${X}:not(#
     if (!c) { c = document.createElement("section"); c.id = "c98Snd"; c.setAttribute("aria-labelledby", "c98SndH");
       c.addEventListener("click", e => { const mo = e.target.closest && e.target.closest(".c98-more"); if (mo) { e.preventDefault(); const g = mo.parentElement, on = !g.classList.contains("more"); g.classList.toggle("more", on); mo.setAttribute("aria-expanded", String(on)); mo.querySelector("b").textContent = on ? "Fewer" : "More sounds"; return; } const t = e.target.closest && e.target.closest("[data-c98]"); if (t) { e.preventDefault(); openSpace(t.dataset.c98); return; }
         const r = e.target.closest && e.target.closest("[data-c98rd]"); if (r) { e.preventDefault(); if (r.dataset.c98rd === "bio") { const b = document.getElementById("g88Bio"); scrollTo({ top: 0, behavior: "smooth" }); if (b) b.click(); } else if (r.dataset.c98rd === "zo45") zoomOut(); else if (r.dataset.c98rd === "jr" && (readyFor(now()) || {}).k !== "jr") { try { const s = G88VX.suggest(); if (s) G88VX.jStart(s.intent, 10, { breathe: true }); } catch (x) { } } else startReady(); } }); }
-    if (v.firstElementChild !== c) v.prepend(c);
+    { const F = document.documentElement.classList.contains("c125") && v.firstElementChild && v.firstElementChild.classList.contains("c125-f") ? v.firstElementChild : null; if (F ? F.nextElementSibling !== c : v.firstElementChild !== c) { if (F) F.after(c); else v.prepend(c); } }
     const n = now(), I = keyOf(arcOf()), sg = (() => { try { return G88VX.suggest(); } catch (x) { return null; } })();
     const sub = I ? `Healing music tuned to your key, ${I.note} · ${I.hz} Hz${n.code ? ", and to " + n.code : ""}. Every sound here starts from your signal.` : "Healing music that starts from your signal.";
     if (n.status === "LIVE" && n.code && n.code + "|" + (n.at || "") !== lastSt) { if (lastSt) landed = Date.now(); lastSt = n.code + "|" + (n.at || ""); }
@@ -8692,7 +8692,7 @@ html.c125 section.dest.c125-open{animation:c125in .45s cubic-bezier(.2,.8,.2,1)!
     let b = s.querySelector(":scope>.c125-f");
     if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "c125-f"; b.dataset.f = k; b.style.setProperty("--c125h", HUE[k]); b.innerHTML = `<i aria-hidden="true"></i><b>${NAME[k]}</b><span></span><em aria-hidden="true">›</em>`;
       b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); if (cur !== k) open(k, true, true); }); }
-    { const f = s.firstElementChild; if (f !== b && !(f && f.id === "c98Snd" && f.nextElementSibling === b)) s.prepend(b); }   /* the bar leads each facet; VIBE's sound block keeps its own first place, so the two never trade places */
+    if (s.firstElementChild !== b) s.prepend(b);   /* the bar leads each facet; VIBE's sound block keeps its own first place, so the two never trade places */
     return b;
   }
   let cur = null, mine = 0;
