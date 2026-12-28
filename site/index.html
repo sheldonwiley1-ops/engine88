@@ -4494,7 +4494,7 @@ html body[data-dest="shine"] #hov .hov-t{display:inline-block!important;vertical
       c.innerHTML = `<div id="shBar" role="tablist" aria-label="SHINE view"><button type="button" role="tab" data-shv="life">22 Layers of Life</button><button type="button" role="tab" data-shv="quo">Quotients</button><i class="shb-k" aria-hidden="true"></i></div><div class="c90-life"></div><section id="shQw" class="rfw" aria-label="Your quotients"><div class="rfw-grid"><div class="rfw-wheel"></div><div class="rfw-side"></div></div></section>`; }
     const anc = [$("#engCard"), $("#rfTick"), $("#rfHeroLine")].find(e => e && e.parentElement === slot.parentElement) || slot;   /* D-326: hero → its line → the wheels */
     if (anc.nextElementSibling !== c) anc.after(c);
-    c.hidden = !shine; if (!shine) return;
+    const sh2 = shine || document.documentElement.classList.contains("c124"); c.hidden = !sh2; if (!sh2) return;
     const b = $("#shBar"), p = $("#shQw"), host = c.querySelector(".c90-life");
     /* the expressed wheel lives here on SHINE, unless the SIGNAL reading is showing it right now */
     const hd = $("#rfLwHead2"), lw = $("#rfLW");
@@ -4827,7 +4827,7 @@ html body main #c99Studio:has(#c99Board[hidden]):not(:has(.c99-go.on))${X}:not(#
         if (b.dataset.c98go === "sound") { const nb = [...document.querySelectorAll("#rfJourney button, #rfJourney a")].find(x => /^\s*vibe\s*$/i.test(x.textContent.trim())); if (nb) nb.click(); else location.hash = "#vibe"; scrollTo(0, 0); }
         else { const w = document.getElementById("c90Card") || document.querySelector("#d-shine [aria-label='Your life wheel']"); if (w) w.scrollIntoView({ behavior: "smooth", block: "start" }); } }); }
     const row = document.getElementById("g88Row");
-    if (document.body.dataset.dest === "shine" && row && row.parentElement) { if (row.nextElementSibling !== c) row.after(c); }
+    if (!document.documentElement.classList.contains("c124") && document.body.dataset.dest === "shine" && row && row.parentElement) { if (row.nextElementSibling !== c) row.after(c); }
     else if (c.parentElement !== s) { if (!row || !row.parentElement) return;   /* Dec 28: never flash at the top of SHINE before the readings row exists (it showed "you have 0" for 3 seconds, then vanished) */ if (s.firstElementChild !== c) s.prepend(c); }
     const n = now(), h = isFinite(n.h) ? (+n.h).toFixed(2) : null, st = n.code || "";
     let S = null, A = []; try { A = G88SHINE.assessAll() || []; S = G88SHINE.compute(A); } catch (x) { }
@@ -8568,7 +8568,7 @@ html.c124 #c111br,html.c124 .c71-next,html.c124 section.dest nav.j20:not(#rfJour
       if (el.closest(MOVERS) || L.some(x => x.el === el)) continue; L.push({ el, off: lay(el) }); if (L.length >= 3) break; }
     if (L.length) AN = L; }
   function keep() { const m = M(); if (!m || !AN.length || Date.now() < gl) return; const a = AN.find(x => shown(x.el) && m.contains(x.el)); if (!a) { AN = []; return; }
-    const d = lay(a.el) - a.off; if (Math.abs(d) < 1 || Math.abs(d) > innerHeight * 1.6) return;
+    const d = lay(a.el) - a.off; if (Math.abs(d) < 1 || Math.abs(d) > innerHeight * 5) return;
     AN.forEach(x => { if (shown(x.el)) x.off = lay(x.el); }); m.scrollTop += d; }
   const top = (s, m) => s.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 12;
   function glide(d) { const s = document.getElementById("d-" + d), m = M(); if (!s || !m) return;
