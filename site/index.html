@@ -8508,6 +8508,16 @@ ${R} .j20-path>li[aria-current]>button .rf-tx b,${R} .j20-path>li.on>button .rf-
     /* the label always sits under its station (inline, so no older bar rule can pull it back over the dot) */
     nav.querySelectorAll(".j20-path>li>button").forEach(b => { if (b.style.getPropertyValue("padding-top") !== "30px") { b.style.setProperty("padding-top", "30px", "important"); b.style.setProperty("padding-bottom", "8px", "important"); b.style.setProperty("min-height", "56px", "important"); b.style.setProperty("gap", "0", "important"); } }); }
   setInterval(tint, 700); tint();
+  if (/[?&]dbg=nav/.test(location.search)) setTimeout(() => { const n = document.getElementById("rfJourney"); if (!n) return; const li = n.querySelector("li"), b = li && li.querySelector("button,a"); const o = [];
+    o.push("TAG " + n.tagName + " " + n.className + " kids " + [...n.children].map(c => c.tagName + "." + c.className).join(","));
+    o.push("LI " + (li && li.outerHTML.slice(0, 400)));
+    if (b) { const cs = getComputedStyle(b), ca = getComputedStyle(b, "::after"), cb = getComputedStyle(b, "::before"); const r = b.getBoundingClientRect(), nr = n.getBoundingClientRect();
+      o.push("BTN pad " + cs.paddingTop + " h " + r.height + " top " + (r.top - nr.top) + " style " + b.getAttribute("style") + " disp " + cs.display + " jc " + cs.justifyContent);
+      o.push("AFTER " + [ca.content, ca.display, ca.top, ca.width, ca.backgroundColor, ca.transform].join(" | "));
+      o.push("BEFORE " + [cb.content, cb.display, cb.top, cb.width, cb.height].join(" | "));
+      [...b.querySelectorAll("*")].forEach(e => { const er = e.getBoundingClientRect(); o.push("  " + e.tagName + "." + e.className + " " + getComputedStyle(e).display + " " + Math.round(er.top - r.top) + "/" + Math.round(er.height)); }); }
+    const all = [...n.querySelectorAll("*")].filter(e => { const r = e.getBoundingClientRect(); return r.width > 4 && r.width < 40 && Math.abs(r.width - r.height) < 3; }); o.push("ROUNDISH " + all.map(e => e.tagName + "." + e.className).join(","));
+    const d = document.createElement("pre"); d.id = "c123dbg"; d.style.cssText = "position:fixed;left:0;right:0;top:60px;z-index:99999;background:#000c;color:#0f0;font:10px monospace;white-space:pre-wrap;padding:6px;max-height:60vh;overflow:auto"; d.textContent = o.join("\n"); document.body.appendChild(d); }, 6000);
   window.G88ONEAPP = { v: 1 };
 })();
 
