@@ -4828,7 +4828,7 @@ html body main #c99Studio:has(#c99Board[hidden]):not(:has(.c99-go.on))${X}:not(#
         else { const w = document.getElementById("c90Card") || document.querySelector("#d-shine [aria-label='Your life wheel']"); if (w) w.scrollIntoView({ behavior: "smooth", block: "start" }); } }); }
     const row = document.getElementById("g88Row");
     if (document.body.dataset.dest === "shine" && row && row.parentElement) { if (row.nextElementSibling !== c) row.after(c); }
-    else if (c.parentElement !== s) { if (s.firstElementChild !== c) s.prepend(c); }
+    else if (c.parentElement !== s) { if (!row || !row.parentElement) return;   /* Dec 28: never flash at the top of SHINE before the readings row exists (it showed "you have 0" for 3 seconds, then vanished) */ if (s.firstElementChild !== c) s.prepend(c); }
     const n = now(), h = isFinite(n.h) ? (+n.h).toFixed(2) : null, st = n.code || "";
     let S = null, A = []; try { A = G88SHINE.assessAll() || []; S = G88SHINE.compute(A); } catch (x) { }
     const got = A.filter(x => x.status === "ASSESSED").length;
