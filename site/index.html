@@ -9033,6 +9033,25 @@ html.c126 .c125-f>u.c126-st small{font-size:8px;font-weight:800;letter-spacing:.
         try { if (G88FACET.cur() !== k) { G88FACET.open(k, false); await wait(400); } } catch (x) { }
       }
     }
+    /* the shell around the facets: top bar, hero, readings banner, chord line, Try now, bottom bar; one level into whatever opens */
+    const SH = [["TOP BAR", "header.top"], ["HERO", "#oscSlot"], ["BANNER", "#g88Row"], ["CHORD", "#g88Chord"], ["TRY NOW", "#c128"], ["BOTTOM BAR", "nav[aria-label^='Your journey']"]];
+    for (const [name, sel] of SH) {
+      const root = document.querySelector(sel); if (!root) { log("== " + name + " · not found"); continue; }
+      const list = [...root.querySelectorAll("button,[role=button],summary,[role=tab],a[href^='#']")].filter(vis), seen = new Set();
+      log("== " + name + " · " + list.length + " controls");
+      for (const e of list) {
+        if (!e.isConnected || !vis(e)) continue; const t = label(e); if (!t || seen.has(t)) continue; seen.add(t);
+        if (SKIP.test(t)) { log("   skip  " + t); continue; } total++;
+        const before = new Set(all()); const r = await press(e);
+        if (r.err.length) { bad++; log("   ERROR " + t + " → " + r.err.join(" | ")); } else if (!r.n) { dead++; log("   DEAD  " + t); }
+        if (r.n) { const fresh = all().filter(x => !before.has(x) && !x.closest("#wireOut") && !x.closest("main section[id^='d-']")).slice(0, 20); const sub = new Set();
+          for (const f of fresh) { if (!f.isConnected || !vis(f)) continue; const ft = label(f); if (!ft || sub.has(ft)) continue; sub.add(ft); if (SKIP.test(ft)) continue; total++;
+            const r2 = await press(f); if (r2.err.length) { bad++; log("   ERROR " + t + " › " + ft + " → " + r2.err.join(" | ")); } else if (!r2.n) { dead++; log("   DEAD  " + t + " › " + ft); } }
+          if (sub.size) log("   ok    " + t + " · " + sub.size + " inside"); }
+        /* stop anything a press started so the next press starts clean */
+        try { const st = document.querySelector("header.top button[aria-label^='Stop']"); if (st) st.click(); } catch (x) { }
+      }
+    }
     log(`done · ${total} pressed · ${dead} did nothing · ${bad} errors`);
     out.dataset.done = "1";
   }
