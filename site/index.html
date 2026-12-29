@@ -9385,10 +9385,10 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
   const LINES = ["Descended from the stars.", "Sun-kissed by the angels.", "Moonlit by the magic."];
   const st = document.createElement("style"); st.id = "c132css"; st.textContent = `
 #c132a{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;text-align:center;padding:32px;cursor:pointer;
- background:radial-gradient(120% 80% at 50% 0%,#2a1b4d 0%,#120d24 55%,#07060f 100%)!important;color:#fff;opacity:1;filter:none!important;mix-blend-mode:normal!important;transition:opacity 1.1s ease;-webkit-tap-highlight-color:transparent}
+ background:radial-gradient(90% 70% at 50% 45%,#1d1338 0%,#0d0a1c 60%,#060510 100%)!important;color:#fff;opacity:1;filter:none!important;mix-blend-mode:normal!important;transition:opacity 1.1s ease;-webkit-tap-highlight-color:transparent}
 #c132a.out{opacity:0!important;pointer-events:none}
 #c132a canvas{position:absolute;inset:0;width:100%;height:100%}
-#c132a canvas.w-s{position:relative;inset:auto;display:block;width:min(70vw,300px);height:min(42vh,380px);margin:0 auto 18px;opacity:0;animation:c132f 1.6s .8s forwards}
+#c132a canvas.w-s{position:relative;inset:auto;display:block;width:min(84vw,420px);height:min(76vh,640px);margin:0 auto;opacity:0;animation:c132f 2.2s .2s ease forwards}
 #c132a .w-in{position:relative;max-width:22em}
 #c132a .w-k{font:800 11px/1 -apple-system,system-ui,sans-serif;letter-spacing:.32em;color:rgba(255,255,255,.6);opacity:0;animation:c132f 1s .2s forwards}
 #c132a h1{margin:10px 0 8px;font:800 clamp(30px,8vw,46px)/1.05 -apple-system,system-ui,sans-serif;letter-spacing:-.02em;
@@ -9409,17 +9409,10 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
   if ((seen !== today || /[?&]arrive=1/.test(location.search)) && !/[?&]wire=1/.test(location.search)) {
     try { localStorage.setItem("g88arrive", today); } catch (x) { }
     const a = document.createElement("div"); a.id = "c132a"; a.setAttribute("role", "dialog"); a.setAttribute("aria-label", "Welcome to MOONSHINE. Tap to come in.");
-    a.innerHTML = `<canvas aria-hidden="true"></canvas><div class="w-in"><div class="w-k">MOONSHINE</div><h1>An experience.</h1><canvas class="w-s" aria-label="Your signal, alive"></canvas>${LINES.map(l => `<p>${l}</p>`).join("")}<small>Breathe with the light · tap to come in</small></div>`;
+    a.innerHTML = `<canvas class="w-s" aria-label="Your signal, alive"></canvas>`; /* owner 18:41: "Get rid of the copy and fake stars. Should feel silky." Only she remains. */
     document.documentElement.appendChild(a);
-    /* a quiet sky: fixed stars from a seeded sequence, twinkling slowly */
     const sc = a.querySelector("canvas.w-s"); let stopForm = null; (function tryForm() { if (!sc.isConnected) return; if (window.G88FORM) stopForm = G88FORM.live(sc); else setTimeout(tryForm, 50); })();
-    const cv = a.querySelector("canvas"), g = cv.getContext("2d"); let raf = 0, s0 = performance.now();
-    const S = []; let q = 88; for (let i = 0; i < 140; i++) { q = (q * 16807) % 2147483647; const x = q / 2147483647; q = (q * 16807) % 2147483647; const y = q / 2147483647; q = (q * 16807) % 2147483647; S.push([x, y, q / 2147483647]); }
-    function sky(t) { const d = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth * d, H = cv.clientHeight * d; if (cv.width !== W) { cv.width = W; cv.height = H; }
-      g.clearRect(0, 0, W, H); for (const [x, y, k] of S) { const a2 = .25 + .55 * (0.5 + 0.5 * Math.sin((t - s0) / 900 + k * 40)); g.globalAlpha = a2; g.fillStyle = "#fff"; g.beginPath(); g.arc(x * W, y * H * .9, (0.4 + k * 1.3) * d, 0, 6.2832); g.fill(); }
-      raf = requestAnimationFrame(sky); }
-    raf = requestAnimationFrame(sky);
-    let gone = false; const go = () => { if (gone) return; gone = true; a.classList.add("out"); setTimeout(() => { cancelAnimationFrame(raf); if (stopForm) stopForm(); a.remove(); }, 1200); };
+    let gone = false; const go = () => { if (gone) return; gone = true; a.classList.add("out"); setTimeout(() => { if (stopForm) stopForm(); a.remove(); }, 1200); };
     a.tabIndex = 0; a.addEventListener("click", e => { if (e.isTrusted) go(); }); a.addEventListener("keydown", e => { if (e.isTrusted && (e.key === "Escape" || e.key === "Enter" || e.key === " ")) go(); }); try { a.focus({ preventScroll: true }); } catch (x) { }
     setTimeout(go, 9500);
   }
@@ -9457,14 +9450,14 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
     const Wc = Math.max(2, Math.round(cv.clientWidth * d)), Hc = Math.max(2, Math.round(cv.clientHeight * d));
     if (cv.width !== Wc || cv.height !== Hc) { cv.width = Wc; cv.height = Hc; }
     const g = cv.getContext("2d"); g.clearRect(0, 0, Wc, Hc);
-    const N = 46 + (v.arc % 8) * 3;                                                  /* strand count from the arc */
+    const N = 110 + (v.arc % 8) * 4;                                                  /* strand count from the arc */
     const sec = t / 1000, bf = v.br / 60, breath = Math.sin(2 * Math.PI * sec * bf); /* one cycle per breath */
     const beat = Math.pow(Math.max(0, Math.cos(Math.PI * ((sec * v.bpm / 60) % 1))), 12); /* a short lift on each beat */
     const loose = .35 + (1 - v.h) * .65;                                           /* low H: strands wander and cross more */
-    const top = Hc * .05, bot = Hc * .95, len = bot - top, cx = Wc / 2, W = Wc * .38 * (1 + .06 * breath);
+    const top = Hc * .05, bot = Hc * .95, len = bot - top, cx = Wc / 2, W = Wc * .4 * (1 + .06 * breath);
     const grad = g.createLinearGradient(0, bot, 0, top);
     grad.addColorStop(0, "#5ff3ff"); grad.addColorStop(.3, "#4f8dff"); grad.addColorStop(.62, "#8a5cff"); grad.addColorStop(1, "#ff4fd8");
-    g.globalCompositeOperation = "lighter"; g.lineWidth = Math.max(1, 1 * d); g.strokeStyle = grad;
+    g.globalCompositeOperation = "lighter"; g.lineWidth = .55 * d; g.strokeStyle = grad;
     const STEPS = 72;
     /* the outline: a petal, narrow neck to the crown, full below the middle; it breathes and sways as one */
     const env = u => Math.pow(Math.sin(Math.PI * Math.pow(u, .82)), 1.05) * (1 - .25 * u);
@@ -9474,13 +9467,13 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
       g.beginPath();
       for (let k = 0; k <= STEPS; k++) {
         const u = k / STEPS;                                                        /* 0 root, 1 crown */
-        const wave = loose * .42 * Math.sin(2 * Math.PI * (u * 1.15 - sec * bf * .35) + ss * 2.4) * Math.sin(Math.PI * u);
+        const wave = loose * .42 * Math.sin(2 * Math.PI * (u * 1.1 - sec * bf * .2) + ss * 2.4) * Math.sin(Math.PI * u);
         const x = cx + W * (bend(u) + env(u) * (ss + wave * (1 - .55 * Math.abs(ss))));
         const y = bot - len * u;
         if (k) g.lineTo(x, y); else g.moveTo(x, y);
       }
       const edge = Math.abs(ss), core = 1 - Math.min(1, Math.abs(ss) * 4);         /* outline and spine catch the light */
-      g.globalAlpha = Math.min(1, (.2 + .45 * Math.pow(edge, 6) + .3 * core) * (1 + .45 * beat));
+      g.globalAlpha = Math.min(1, (.13 + .3 * Math.pow(edge, 6) + .18 * core) * (1 + .3 * beat));
       g.stroke();
     }
     /* root and crown: two small lights */
