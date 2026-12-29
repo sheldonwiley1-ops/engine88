@@ -8756,5 +8756,218 @@ html.c125 .c125-toc{all:unset;box-sizing:border-box;cursor:pointer;margin:2px 0 
 })();
 
 </script>
-<script>__p(113,"END")</script></body>
+<script>__p(113,"/* c126 \u00b7 social that feels social (owner Dec 29 01:19 UTC: ")</script><script>
+/* c126 · social that feels social (owner Dec 29 01:19 UTC: "Social media needs to feel social. Looks cheesy. Mix with RAYA. You know
+   what to do. Take a page from the apps that actually work. Use what works for them and then mix in what works for us and then make it
+   work for everybody. Not just tribe not just vibe not just twinkle. Not just shine not just signal ... but all of it.")
+   What works for them: Raya's full-bleed portrait cards you move through like a slideshow (tap the edges, swipe, a thin progress line
+   on top, the person's work, city and one line about them), and the stories row of faces with a ring that every social app shares.
+   What works for us: the ring's colour is the person's state, the face keeps its veil (clarity earned, never a score), and the one
+   action every card has is sound: hear your two arcs together, your note, then theirs, then both.
+   For everybody: TRIBE opens on the people, not on a diagram (the circle is one tap away, under Circle), and every other facet's line
+   shows who is there now, so the people run through all of MOONSHINE, not only TRIBE.
+   Honesty line held: a sample wears its Sample mark on the card, under its face in the row, and beside faces on every line; samples
+   never message, match or tune in. Deterministic, no AI, nothing sent anywhere. Nothing removed: the circle, Messages, More and every
+   room stay where they were. */
+(function () {
+  "use strict";
+  if (window.G88SOCIAL || /[?&]social=0/.test(location.search)) return;
+  const J = ["shine", "vibe", "twinkl", "atlas", "tribe"];
+  const SC = { RECOVERY: "#46d2f0", STABILIZE: "#2fbf8f", OPTIMIZE: "#9b5de5", PEAK: "#ef4f8c", SOVEREIGN: "#f59b2e" };
+  const SW = { RECOVERY: "Recovering", STABILIZE: "Settling", OPTIMIZE: "Optimizing", PEAK: "Peak", SOVEREIGN: "Sovereign" };
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const me = () => { try { return G88NOW.get() || {}; } catch (x) { return {}; } };
+  const V = () => window.G88VEIL;
+  const hue = a => { try { return V().hue(a); } catch (x) { return (a * 137.5) % 360; } };
+  document.documentElement.classList.add("c126");
+
+  const st = document.createElement("style"); st.id = "c126css"; st.textContent = `
+html.c126 #c126{margin:2px 0 10px;color:var(--ink,#16131f)}
+html.c126 #c126 .so-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 10px}
+html.c126 #c126 .so-h b{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;background:linear-gradient(90deg,#9b5de5,#ef4f8c 55%,#f59b2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.c126 #c126 .so-h span{font-size:12px;color:color-mix(in srgb,var(--ink,#16131f) 55%,transparent)}
+html.c126 #c126 .so-rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 12px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.c126 #c126 .so-rail::-webkit-scrollbar{display:none}
+html.c126 #c126 .so-p{all:unset;flex:none;scroll-snap-align:start;cursor:pointer;width:66px;text-align:center;-webkit-tap-highlight-color:transparent}
+html.c126 #c126 .so-p i{display:block;width:62px;height:62px;margin:0 auto;border-radius:50%;padding:2.5px;background:conic-gradient(from 210deg,var(--so-c),color-mix(in srgb,var(--so-c) 30%,#fff),var(--so-c));box-sizing:border-box;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+html.c126 #c126 .so-p i img{display:block;width:100%;height:100%;border-radius:50%;border:2.5px solid var(--bg,#fff);box-sizing:border-box;object-fit:cover;background:#ddd}
+html.c126 #c126 .so-p[aria-current="true"] i{transform:scale(1.07);box-shadow:0 6px 18px color-mix(in srgb,var(--so-c) 40%,transparent)}
+html.c126 #c126 .so-p em{display:block;margin-top:6px;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.c126 #c126 .so-p small{display:block;font-size:8.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--ink,#16131f) 45%,transparent);margin-top:1px}
+html.c126 #c126 .so-p.you i{background:linear-gradient(135deg,#9b5de5,#ef4f8c 60%,#f59b2e)}
+html.c126 #c126 .so-deck{position:relative;border-radius:26px;overflow:hidden;aspect-ratio:4/5;max-height:72vh;width:100%;background:#16131f;box-shadow:0 18px 40px rgba(22,19,31,.22);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+html.c126 #c126 .so-deck canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .35s}
+html.c126 #c126 .so-bars{position:absolute;left:12px;right:12px;top:10px;display:flex;gap:4px;z-index:2}
+html.c126 #c126 .so-bars u{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.32);overflow:hidden;text-decoration:none}
+html.c126 #c126 .so-bars u.on{background:rgba(255,255,255,.95)}
+html.c126 #c126 .so-top{position:absolute;left:14px;right:14px;top:22px;display:flex;justify-content:space-between;align-items:center;z-index:2;color:#fff}
+html.c126 #c126 .so-top span{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:rgba(22,19,31,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html.c126 #c126 .so-top span.st{display:inline-flex;align-items:center;gap:6px}
+html.c126 #c126 .so-top span.st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--so-c);box-shadow:0 0 8px var(--so-c)}
+html.c126 #c126 .so-foot{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:70px 18px 16px;color:#fff;background:linear-gradient(180deg,transparent,rgba(16,12,24,.55) 38%,rgba(16,12,24,.88))}
+html.c126 #c126 .so-foot h3{margin:0;font-size:30px;line-height:1.05;font-weight:900;letter-spacing:-.01em}
+html.c126 #c126 .so-foot p{margin:6px 0 0;font-size:14px;line-height:1.35;opacity:.92}
+html.c126 #c126 .so-foot p.q{font-style:italic;opacity:.8}
+html.c126 #c126 .so-foot p.m{font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.75;margin-top:8px}
+html.c126 #c126 .so-tap{position:absolute;top:0;bottom:0;width:34%;z-index:3;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.c126 #c126 .so-tap.l{left:0} html.c126 #c126 .so-tap.r{right:0}
+html.c126 #c126 .so-acts{display:flex;gap:10px;margin:12px 0 2px}
+html.c126 #c126 .so-acts button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;text-align:center;padding:13px 10px;border-radius:999px;font-size:14px;font-weight:700;border:1px solid color-mix(in srgb,var(--ink,#16131f) 14%,transparent);-webkit-tap-highlight-color:transparent}
+html.c126 #c126 .so-acts button.p{background:linear-gradient(90deg,#9b5de5,#ef4f8c 55%,#f59b2e);color:#fff;border-color:transparent}
+html.c126 #c126 .so-acts button:focus-visible,html.c126 #c126 .so-p:focus-visible{outline:2px solid #c552c8;outline-offset:3px}
+html.c126 #d-tribe:not(.c126-ring) #tcStage svg.tc-sv,html.c126 #d-tribe:not(.c126-ring) #tcStage .tc-cap{display:none!important}
+html.c126 #d-tribe #tcStage{margin-top:6px!important}
+html.c126 .c125-f>u.c126-st{flex:0 0 auto;display:inline-flex;align-items:center;text-decoration:none;margin-left:-4px}
+html.c126 .c125-f>u.c126-st img{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--bg,#fff);margin-left:-6px;background:#ddd}
+html.c126 .c125-f>u.c126-st img:first-child{margin-left:0}
+html.c126 .c125-f>u.c126-st small{font-size:8px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-left:5px;color:color-mix(in srgb,var(--ink,#16131f) 42%,transparent)}
+@media (max-width:420px){html.c126 .c125-f>u.c126-st small{display:none}}
+@media (prefers-reduced-motion:reduce){html.c126 #c126 .so-deck canvas,html.c126 #c126 .so-p i{transition:none}}`;
+  document.head.appendChild(st);
+
+  /* the people: the same circle TRIBE already draws (real people first, then samples), nothing invented here */
+  function people() { try { const R = G88CIRCLE.roster(); if (!R) return []; return R.inner.concat(R.outer); } catch (x) { return []; } }
+  const IMG = new Map();
+  function src(x) {
+    let u = "";
+    if (!x.sample) { try { u = G88TRIBENET.faceUrl(x.id) || ""; } catch (e) { } }
+    else u = (window.G88FACES || {})[x.a] || "";
+    if (!u) return null; let im = IMG.get(u); if (!im) { im = new Image(); im.src = u; IMG.set(u, im); } return im.complete && im.naturalWidth ? im : (im.onload = () => draw(), null);
+  }
+  function small(x) { try { return V().url(x.a, x.c); } catch (e) { return ""; } }
+  const first = x => x.sample ? (x.p ? x.p.n.split(" ")[0] : "Arc " + x.a) : (x.name || "Arc " + x.a);
+
+  /* the card's portrait: the same veil as everywhere (a mosaic that clears as clarity is earned), drawn full-bleed */
+  function paintFace(cv, x) {
+    const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1), W = Math.max(2, Math.round(r.width * d)), H = Math.max(2, Math.round(r.height * d));
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const g = cv.getContext("2d"); if (!g) return; const h = hue(x.a), im = src(x);
+    g.clearRect(0, 0, W, H);
+    const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, `hsl(${h},62%,34%)`); bg.addColorStop(1, `hsl(${(h + 40) % 360},62%,18%)`); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    if (!im) return;
+    const s = Math.min(im.naturalWidth, im.naturalHeight * W / H), sw = s, sh = s * H / W, sx = (im.naturalWidth - sw) / 2, sy = Math.max(0, (im.naturalHeight - sh) / 2 - im.naturalHeight * .02);
+    if (!x.sample || x.c >= .999) { g.imageSmoothingEnabled = true; g.drawImage(im, sx, sy, sw, sh, 0, 0, W, H); return; }
+    const c = Math.max(0, x.c), N = Math.max(6, Math.round(6 + 58 * c)), M = Math.max(6, Math.round(N * H / W)), o = document.createElement("canvas"); o.width = N; o.height = M;
+    o.getContext("2d").drawImage(im, sx, sy, sw, sh, 0, 0, N, M);
+    g.imageSmoothingEnabled = false; g.drawImage(o, 0, 0, W, H);
+    g.globalAlpha = .35 * (1 - c); g.fillStyle = `hsl(${h},72%,58%)`; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+    const cell = W / N; if (cell >= 6) { g.globalAlpha = .14; g.strokeStyle = `hsl(${h},60%,22%)`; g.lineWidth = Math.max(.6, cell * .05); g.beginPath();
+      for (let k = 1; k < N; k++) { const q = k * cell; g.moveTo(q, 0); g.lineTo(q, H); } for (let k = 1; k < M; k++) { const q = k * H / M; g.moveTo(0, q); g.lineTo(W, q); } g.stroke(); g.globalAlpha = 1; }
+  }
+
+  /* sound is the one thing every card does: your note, theirs, then both together (Web Audio, on the device) */
+  let AC = null;
+  function hz(a) { try { return +G88BIO.hz(a) || 0; } catch (x) { return 0; } }
+  function hear(a) {
+    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (x) { return; }
+    const A = +me().arc, f1 = hz(A), f2 = hz(a); if (!f1 || !f2) return;
+    const up = f => { let v = f; while (v < 196) v *= 2; while (v > 523) v /= 2; return v; };
+    const tone = (f, t0, dur) => { const o = AC.createOscillator(), v = AC.createGain(), t = AC.currentTime + t0; o.type = "sine"; o.frequency.value = up(f);
+      v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.12, t + .08); v.gain.setValueAtTime(.12, t + dur - .35); v.gain.linearRampToValueAtTime(0, t + dur); o.connect(v).connect(AC.destination); o.start(t); o.stop(t + dur + .05); };
+    tone(f1, 0, 1.1); tone(f2, .9, 1.1); tone(f1, 2, 2.2); tone(f2, 2, 2.2);
+  }
+
+  let list = [], idx = 0, touched = 0, built = false, swiped = 0;
+  function root() {
+    const s = document.getElementById("d-tribe"); if (!s) return null;
+    let r = document.getElementById("c126");
+    if (!r) {
+      r = document.createElement("div"); r.id = "c126";
+      r.innerHTML = `<div class="so-h"><b>Here now</b><span></span></div><div class="so-rail" role="list" aria-label="People here now"></div>
+<div class="so-deck" role="group" aria-roledescription="carousel" aria-label="People in your tribe"><canvas aria-hidden="true"></canvas><div class="so-bars" aria-hidden="true"></div><div class="so-top"><span class="st"></span><span class="sm" hidden>Sample</span></div><div class="so-foot"><h3></h3><p class="w"></p><p class="q"></p><p class="m"></p></div><button type="button" class="so-tap l" aria-label="Previous person"></button><button type="button" class="so-tap r" aria-label="Next person"></button></div>
+<div class="so-acts"><button type="button" class="p" data-so="hear">♪ Hear you two</button><button type="button" data-so="open">Profile</button></div>`;
+      r.addEventListener("click", e => {
+        const t = e.target; touched = Date.now();
+        const p = t.closest(".so-p"); if (p) { if (p.dataset.k === "you") { const y = $("#tcStage .tc-me"); if (y) y.dispatchEvent(new MouseEvent("click", { bubbles: true })); } else { const i = list.findIndex(x => x.k === p.dataset.k); if (i >= 0) go(i); } return; }
+        if (t.closest(".so-tap") && Date.now() - swiped < 450) return;
+        if (t.closest(".so-tap.l")) return go(idx - 1); if (t.closest(".so-tap.r")) return go(idx + 1);
+        const b = t.closest("[data-so]"); if (!b) return; const x = list[idx]; if (!x) return;
+        if (b.dataset.so === "hear") hear(x.a);
+        if (b.dataset.so === "open") { const n = document.querySelector(`#tcStage .tc-n[data-k="${x.k}"]`); if (n) { n.dispatchEvent(new MouseEvent("click", { bubbles: true })); setTimeout(() => { const c = document.getElementById("tcCard"); if (c) c.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 80); } }
+      });
+      let x0 = null, y0 = 0;
+      const dk = r.querySelector(".so-deck");
+      dk.addEventListener("pointerdown", e => { x0 = e.clientX; y0 = e.clientY; touched = Date.now(); });
+      dk.addEventListener("pointerup", e => { if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.3) { e.preventDefault(); swiped = Date.now(); go(idx + (dx < 0 ? 1 : -1)); } });
+      dk.addEventListener("keydown", e => { if (e.key === "ArrowRight") go(idx + 1); if (e.key === "ArrowLeft") go(idx - 1); });
+      addEventListener("resize", () => draw());
+    }
+    const b = s.querySelector(":scope>.c125-f");
+    if (b) { if (b.nextElementSibling !== r) b.after(r); } else if (s.firstElementChild !== r) s.prepend(r);
+    /* the circle stays, one tap away */
+    const w = $("#tcStage .tc-ways");
+    if (w && !w.querySelector("[data-c126]")) { const c = document.createElement("button"); c.type = "button"; c.dataset.c126 = "ring"; c.textContent = "Circle"; c.setAttribute("aria-pressed", "false");
+      c.addEventListener("click", e => { e.stopPropagation(); const on = s.classList.toggle("c126-ring"); c.setAttribute("aria-pressed", String(on)); }); w.insertBefore(c, w.children[1] || null); }
+    return r;
+  }
+  function go(i) { if (!list.length) return; idx = (i + list.length) % list.length; touched = Date.now(); draw(); }
+  function draw() {
+    const r = document.getElementById("c126"); if (!r || !list.length) return; const x = list[idx]; if (!x) return;
+    const sc = SC[String(x.s || "").toUpperCase()] || `hsl(${hue(x.a)},70%,55%)`;
+    r.style.setProperty("--so-c", sc);
+    paintFace(r.querySelector(".so-deck canvas"), x);
+    const bars = r.querySelector(".so-bars"); if (bars.children.length !== list.length) bars.innerHTML = list.map(() => "<u></u>").join("");
+    [...bars.children].forEach((u, i) => u.classList.toggle("on", i <= idx));
+    const P = x.p || {}, word = SW[String(x.s || "").toUpperCase()] || "Here now";
+    r.querySelector(".so-top .st").textContent = word + " · arc " + x.a;
+    r.querySelector(".so-top .sm").hidden = !x.sample;
+    r.querySelector(".so-foot h3").textContent = first(x);
+    r.querySelector(".so-foot .w").textContent = [P.w || (x.work && x.work.title) || "", P.c || ""].filter(Boolean).join(" · ");
+    r.querySelector(".so-foot .q").textContent = P.l ? "“" + P.l + "”" : "";
+    r.querySelector(".so-foot .m").textContent = [x.label || "", x.live ? "Here now" : ""].filter(Boolean).join(" · ");
+    r.querySelector(".so-deck").setAttribute("aria-label", `${first(x)}${x.sample ? ", sample profile" : ""}, arc ${x.a}, ${word}. ${idx + 1} of ${list.length}.`);
+    r.querySelectorAll(".so-p").forEach(p => p.setAttribute("aria-current", String(p.dataset.k === x.k)));
+    const cur = r.querySelector(`.so-p[data-k="${x.k}"]`), rail = r.querySelector(".so-rail");
+    if (cur && rail && Date.now() - touched < 1500) { const L = cur.offsetLeft - rail.clientWidth / 2 + cur.clientWidth / 2; rail.scrollTo({ left: Math.max(0, L), behavior: "smooth" }); }
+  }
+  function build() {
+    const r = root(); if (!r) return;
+    const L = people(); if (!L.length) return;
+    const key = L.map(x => x.k + ":" + Math.round(x.c * 20) + ":" + (x.s || "")).join("|");
+    if (key !== r.dataset.k) {
+      r.dataset.k = key; const was = list[idx] && list[idx].k; list = L; idx = Math.max(0, list.findIndex(x => x.k === was));
+      const n = me(), you = `<button type="button" class="so-p you" role="listitem" data-k="you" aria-label="You, arc ${esc(n.arc || "")}. Open your Spacial"><i><img alt="" src="${esc(youFace())}"></i><em>You</em><small>arc ${esc(n.arc || "")}</small></button>`;
+      r.querySelector(".so-rail").innerHTML = you + list.map(x => { const sc = SC[String(x.s || "").toUpperCase()] || `hsl(${hue(x.a)},70%,55%)`;
+        return `<button type="button" class="so-p" role="listitem" data-k="${esc(x.k)}" style="--so-c:${sc}" aria-label="${esc(first(x))}${x.sample ? ", sample profile" : ""}, arc ${x.a}"><i><img alt="" src="${esc(small(x))}"></i><em>${esc(first(x))}</em>${x.sample ? "<small>Sample</small>" : ""}</button>`; }).join("");
+      const real = list.filter(x => !x.sample).length, live = list.filter(x => x.live).length;
+      r.querySelector(".so-h span").textContent = (live ? live + " here now" : list.length + " in your circle") + (real ? "" : " · samples until real people join");
+      built = true;
+    }
+    draw();
+  }
+  function youFace() { try { const B = window.G88BLOOM; if (B && B.hasImg && B.hasImg()) { const u = B.render(1, 120); if (u) return u; } } catch (x) { }
+    const cv = document.createElement("canvas"); cv.width = cv.height = 120; const g = cv.getContext("2d"), a = +me().arc || 1, h = hue(a);
+    const gr = g.createLinearGradient(0, 0, 120, 120); gr.addColorStop(0, "#9b5de5"); gr.addColorStop(.6, "#ef4f8c"); gr.addColorStop(1, "#f59b2e"); g.fillStyle = gr; g.fillRect(0, 0, 120, 120);
+    g.fillStyle = "#fff"; g.font = "800 44px -apple-system,system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(a), 60, 62); try { return cv.toDataURL(); } catch (x) { return ""; } }
+
+  /* everywhere else: each facet's line shows who is there with you now. Each person is in one facet at a time, by a fixed clock
+     (arc and the five-minute slot), so the faces move through the app the way people do, and every reload agrees */
+  function stacks() {
+    const L = people(); if (!L.length) return; const slot = Math.floor(Date.now() / 3e5);
+    const where = x => J[((x.a * 7 + slot) % 5 + 5) % 5];
+    J.forEach(k => {
+      const b = document.querySelector(`#d-${k}>.c125-f`); if (!b) return;
+      const here = k === "tribe" ? L.filter(x => x.live).slice(0, 3) : L.filter(x => where(x) === k).slice(0, 3);
+      let u = b.querySelector(":scope>u.c126-st");
+      if (!here.length) { if (u) u.remove(); return; }
+      if (!u) { u = document.createElement("u"); u.className = "c126-st"; const em = b.querySelector(":scope>em"); b.insertBefore(u, em); }
+      const key = here.map(x => x.k + ":" + Math.round(x.c * 20)).join("|"); if (u.dataset.k === key) return; u.dataset.k = key;
+      const samp = here.every(x => x.sample);
+      u.innerHTML = here.map(x => `<img alt="" src="${esc(small(x))}">`).join("") + (samp ? "<small>Sample</small>" : "");
+      u.setAttribute("aria-label", here.map(first).join(", ") + (samp ? ", sample profiles," : "") + " here now");
+    });
+  }
+
+  function tick() { try { build(); } catch (x) { } try { stacks(); } catch (x) { } }
+  /* the deck moves on by itself, slowly, while you watch and do not touch it (Raya's slideshow), and never under a finger */
+  setInterval(() => { const r = document.getElementById("c126"); if (!r || !list.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (Date.now() - touched < 20000) return; const q = r.getBoundingClientRect(); if (q.bottom < 80 || q.top > innerHeight - 80 || !r.offsetParent) return; idx = (idx + 1) % list.length; draw(); }, 7000);
+  function start() { if (!window.G88CIRCLE || !document.getElementById("d-tribe")) return setTimeout(start, 300); tick(); setInterval(tick, 2500); }
+  window.G88SOCIAL = { v: 1, go, list: () => list.slice() };
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", start); else start();
+})();
+
+</script>
+<script>__p(114,"END")</script></body>
 </html>
