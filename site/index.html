@@ -9712,7 +9712,9 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
     Object.defineProperty(C2, p, { configurable: true, get: d.get, set(v) { d.set.call(this, typeof v === "string" ? mapStr(v) : v); } }); }
   if (window.CanvasGradient) { const a = CanvasGradient.prototype.addColorStop; CanvasGradient.prototype.addColorStop = function (o, c) { return a.call(this, o, mapStr(c)); }; }
   const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute("content", "#f5ede3");
-  const st = document.createElement("style"); st.id = "c135css"; st.textContent = `html.lk-wing{background:#f5ede3}`; document.head.appendChild(st);
+  const st = document.createElement("style"); st.id = "c135css"; st.textContent = `html.lk-wing{background:#f5ede3}
+/* the 22-layer wheel keeps its own rainbow rule deep in its code; in Wing it is warmed into the palette as one piece */
+html.lk-wing [aria-label="The 22 layers of life"]{filter:sepia(.62) saturate(.78) hue-rotate(-14deg) brightness(1.02)}`; document.head.appendChild(st);
 })();
 
 </script>
