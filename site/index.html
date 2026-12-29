@@ -8646,7 +8646,7 @@ html.c125 .c125-f>em{flex:0 0 auto;font-style:normal;font-size:18px;line-height:
 html.c125 .c125-open>.c125-f{border-top:0;padding:4px 6px 14px}
 html.c125 .c125-open>.c125-f>i{background:var(--c125s,#2fbf8f);transform:scale(1.3);box-shadow:0 0 0 3px color-mix(in srgb,var(--c125s,#2fbf8f) 28%,transparent),0 0 16px var(--c125s,#2fbf8f)}
 html.c125 .c125-open>.c125-f>b{background:linear-gradient(90deg,#9b5de5,#ef4f8c 55%,#f59b2e);-webkit-background-clip:text;background-clip:text;color:transparent}
-html.c125 .c125-open>.c125-f>span{white-space:normal;color:var(--ink,#16131f)}
+html.c125 .c125-open>.c125-f>span{color:var(--ink,#16131f)}
 html.c125 .c125-open>.c125-f>em{transform:rotate(90deg)}
 html.c125 section.dest.c125-open{animation:c125in .45s cubic-bezier(.2,.8,.2,1)!important}
 @keyframes c125in{from{opacity:.4;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -8692,7 +8692,7 @@ html.c125 .c125-toc{all:unset;box-sizing:border-box;cursor:pointer;margin:2px 0 
     J.forEach(k => { const s = document.getElementById("d-" + k), b = bar(k); if (!s || !b) return;
       const on = k === cur; s.classList.toggle("c125-open", on); s.classList.toggle("c125-shut", !on); fold(s, b, on);
       b.style.setProperty("--c125s", sc); b.classList.toggle("fit", k === fit);
-      b.setAttribute("aria-expanded", String(on)); const t = line(k); const sp = b.querySelector("span"); if (sp.textContent !== t) sp.textContent = t;
+      b.setAttribute("aria-expanded", String(on)); const t = String(line(k) || "").replace(/\b(RECOVERY|STABILIZE|OPTIMIZE|PEAK|SOVEREIGN)\b/g, w => w.charAt(0) + w.slice(1).toLowerCase()); const sp = b.querySelector("span"); if (sp.textContent !== t) sp.textContent = t;
       b.setAttribute("aria-label", NAME[k] + (on ? ", open" : ", open it here") + ". " + t); if (on) deep(k); });
   }
 
@@ -9245,7 +9245,8 @@ html body #g88Row #c130 button{all:unset;box-sizing:border-box;cursor:pointer;di
 html body #g88Row #c130 button:active{transform:scale(.98)}
 html body #g88Row #c130 button:focus-visible{outline:2px solid #c552c8;outline-offset:3px}
 html body #g88Row #c130 button i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.25);font-size:12px}
-html.c130 body #g88Row .gr-go{display:none!important}`;
+html.c130 body #g88Row .gr-go{display:none!important}
+@media (max-width:560px){html.c130 body #c98Snd .c98-big{box-sizing:border-box!important;width:100%!important;justify-content:center!important}}`;
   document.head.appendChild(st);
   document.documentElement.classList.add("c130");
   function paint() {
