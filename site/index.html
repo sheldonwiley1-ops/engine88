@@ -9261,13 +9261,18 @@ html.c130 body #g88Row .gr-go{display:none!important}
     /* right under the greeting, so the banner reads: hello, how you are, what helps, then your numbers */
     const greet = [...row.querySelectorAll("p")].find(p => /^(Still up|Good morning|Good afternoon|Good evening|Late night)\b/.test(p.textContent.trim()));
     const host = greet ? greet.parentElement : row;
-    if (greet) { if (greet.nextElementSibling !== el) greet.after(el); } else if (row.firstElementChild !== el) row.prepend(el);
+    if (!greet) return; /* wait for the greeting, so the line never lands in one place and then jumps */
+    if (greet.nextElementSibling !== el) greet.after(el);
     el.style.setProperty("--c130s", SC[String(n.code).toUpperCase()] || "#2fbf8f");
     const html = `<p>${E(line(n, R))}</p>${shift(n) ? `<p class="cr-s">${E(shift(n))}</p>` : ""}<button type="button"><i aria-hidden="true">▶</i>${E(label)}</button>`;
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
     void host;
   }
-  setInterval(paint, 1000);
+  /* one voice: a state named inside a sentence reads in plain case (the badges keep their capitals) */
+  const CAPS = /\b(RECOVERY|STABILIZE|OPTIMIZE|PEAK|SOVEREIGN)\b/g;
+  function voice() { document.querySelectorAll("#c98Snd *").forEach(e => { if (e.children.length || !/^Your healing music for /.test(e.textContent)) return;
+    const t = e.textContent.replace(CAPS, w => w.charAt(0) + w.slice(1).toLowerCase()); if (t !== e.textContent) e.textContent = t; }); }
+  setInterval(() => { paint(); voice(); }, 1000);
   window.G88CARE = { v: 1, paint };
 })();
 
