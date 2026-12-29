@@ -9139,5 +9139,48 @@ html body #c128 .tn-c em{font-style:normal;font-size:11.5px;line-height:1.3;colo
 })();
 
 </script>
-<script>__p(116,"END")</script></body>
+<script>__p(116,"/* c129 \u00b7 thumbs first (owner Dec 29 06:35 UTC: The Atlas [")</script><script>
+/* c129 · thumbs first (owner Dec 29 06:35 UTC: "The Atlas [moves] all around and isn't fixed. That's problematic. On the phone we use
+   our thumbs to navigate ... that needs to be taken into consideration ... What do humans need ... How do we deliver it in the simplest
+   most careful form ... with care").
+   Maps and charts no longer take your thumb while you scroll. One finger always moves the page; two fingers move or zoom the map
+   (as the best map apps do); a tap still opens what you tap. On a computer, the wheel scrolls the page; hold Ctrl (or pinch the
+   trackpad) to zoom. The first time a map would have moved, a quiet line says how. Nothing else changes. */
+(function () {
+  "use strict";
+  if (window.G88THUMB || /[?&]thumb=0/.test(location.search)) return;
+  const SEL = "#atCv, #k21Cv, #g88Sky .sk-stage, #trb .c12-cv";
+  document.documentElement.classList.add("c129");
+  const st = document.createElement("style"); st.id = "c129css";
+  st.textContent = `html.c129 #atCv,html.c129 #k21Cv,html.c129 #g88Sky .sk-stage,html.c129 #trb .c12-cv{touch-action:pan-y!important}
+html.c129 .c129-tip{position:fixed;z-index:2147483000;transform:translate(-50%,-50%);padding:9px 14px;border-radius:999px;background:rgba(22,19,31,.78);color:#fff;
+ font:600 13px/1.2 -apple-system,system-ui,sans-serif;letter-spacing:.01em;pointer-events:none;opacity:0;transition:opacity .25s;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);white-space:nowrap}
+html.c129 .c129-tip.on{opacity:1}`;
+  document.head.appendChild(st);
+  const guarded = t => t && t.closest && t.closest(SEL);
+  let tip = null, tipT = 0;
+  function hint(el, text) {
+    if (!tip) { tip = document.createElement("div"); tip.className = "c129-tip"; tip.setAttribute("role", "status"); document.body.appendChild(tip); }
+    const r = el.getBoundingClientRect(); tip.textContent = text;
+    tip.style.left = (r.left + r.width / 2) + "px"; tip.style.top = Math.max(90, Math.min(innerHeight - 120, r.top + r.height / 2)) + "px";
+    tip.classList.add("on"); clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove("on"), 1600);
+  }
+  const T = new Map();   /* touch pointers that started on a map or chart */
+  addEventListener("pointerdown", e => { if (e.pointerType !== "touch") return; const g = guarded(e.target); if (g) T.set(e.pointerId, { x: e.clientX, y: e.clientY, g, told: 0 }); }, true);
+  addEventListener("pointermove", e => {
+    if (e.pointerType !== "touch" || !T.has(e.pointerId) || T.size > 1) return;
+    e.stopImmediatePropagation();   /* one finger: the map stays still; the page scrolls by itself */
+    const p = T.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y;
+    if (!p.told && Math.abs(dx) > 22 && Math.abs(dx) > Math.abs(dy) * 1.2) { p.told = 1; hint(p.g, "Use two fingers to move the map"); }
+  }, true);
+  const end = e => { T.delete(e.pointerId); };
+  addEventListener("pointerup", end, true); addEventListener("pointercancel", end, true);
+  /* the wheel scrolls the page; Ctrl or a trackpad pinch zooms */
+  let wTold = 0;
+  addEventListener("wheel", e => { const g = guarded(e.target); if (!g || e.ctrlKey || e.metaKey) return; e.stopImmediatePropagation(); if (Date.now() - wTold > 8000) { wTold = Date.now(); hint(g, "Hold Ctrl and scroll to zoom"); } }, { capture: true, passive: true });
+  window.G88THUMB = { v: 1 };
+})();
+
+</script>
+<script>__p(117,"END")</script></body>
 </html>
