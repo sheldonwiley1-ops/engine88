@@ -9549,7 +9549,8 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
 #c134 input::placeholder{color:rgba(255,255,255,.45)}
 #c134 .d-m{all:unset;cursor:pointer;flex:0 0 48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,#5ff3ff,#a35cff 55%,#ff4fd8);color:#0b0818}
 #c134 .d-m.on{animation:c134p 1.2s ease-in-out infinite}@keyframes c134p{50%{box-shadow:0 0 0 10px rgba(255,79,216,.18)}}
-#c134 .d-q{all:unset;cursor:pointer;margin-top:10px;font:600 12px/1 -apple-system,system-ui,sans-serif;letter-spacing:.08em;color:rgba(255,255,255,.45)}`;
+#c134 .d-k{display:flex;gap:18px;align-items:center;margin-top:10px}#c134 .d-lk{display:flex;gap:4px;padding:3px;border-radius:999px;box-shadow:0 0 0 1px rgba(255,255,255,.14) inset}#c134 .d-lk button{all:unset;cursor:pointer;padding:5px 11px;border-radius:999px;font:600 12px/1 -apple-system,system-ui,sans-serif;color:rgba(255,255,255,.55)}#c134 .d-lk button[aria-pressed=true]{background:rgba(255,255,255,.14);color:#fff}
+#c134 .d-q{all:unset;cursor:pointer;font:600 12px/1 -apple-system,system-ui,sans-serif;letter-spacing:.08em;color:rgba(255,255,255,.45)}`;
   document.head.appendChild(st);
 
   /* the mark by your thumb */
@@ -9572,12 +9573,13 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
   function act(raw) {
     const t = String(raw || "").toLowerCase().trim(); if (!t) return;
     if (/\b(stop|pause|quiet|silence|enough)\b/.test(t)) { const b = [...document.querySelectorAll("header.top button")].find(x => /^Stop/i.test(x.getAttribute("aria-label") || "")); if (b) b.click(); try { speechSynthesis.cancel(); } catch (x) { } return tell("Okay. I've stopped the sound.", true); }
+    if (/\b(look|theme|wing|prism|colou?rs?|palette)\b/.test(t) && window.G88LOOK) { const v = /prism/.test(t) ? "prism" : /wing/.test(t) ? "wing" : (G88LOOK.cur === "wing" ? "prism" : "wing"); tell(`Changing to ${G88LOOK.names[v]}.`, true); return setTimeout(() => G88LOOK.set(v), 900); }
     if (/\b(breathe?|breathing|calm|anxious|panic|slow)\b/.test(t)) return breathe();
     if (/\b(how am i|how are we|state|feel|feeling|reading|signal)\b/.test(t)) return tell(how(), true);
     if (/\b(rest|heal|healing|bio ?regenesis|tired|heavy|sleep)\b/.test(t)) { const b = document.getElementById("g88Bio"); if (b) { close(); setTimeout(() => b.click(), 450); return; } }
     if (/\b(play|start|journey|session|help me|help)\b/.test(t)) return start();
     for (const [k, re] of FAC) if (re.test(t)) { close(); setTimeout(() => { try { G88FACET.open(k, true); } catch (x) { } }, 450); return; }
-    tell("I can play what helps, breathe with you, tell you how you are, or open your music, sky, Earth, tribe or shine.", true);
+    tell("I can play what helps, breathe with you, tell you how you are, change the look, or open your music, sky, Earth, tribe or shine.", true);
   }
   function start() { close(); setTimeout(() => { if (rest()) { const b = document.getElementById("g88Bio"); if (b) return b.click(); } const R = ready(); if (R.b) R.b.click(); }, 450); }
 
@@ -9596,10 +9598,11 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
     ov.innerHTML = `<button type="button" class="d-x" aria-label="Close Dolores">×</button><canvas class="d-f" aria-label="Your signal, alive"></canvas>
 <div class="d-l" aria-live="polite"></div><div class="d-a"><button type="button" class="p" data-d="start">${E(main)}</button><button type="button" data-d="breathe">Breathe with me</button><button type="button" data-d="how">How am I?</button></div>
 <form><input type="text" enterkeyhint="go" autocomplete="off" placeholder="Ask Dolores" aria-label="Ask Dolores">${SR ? `<button type="button" class="d-m" aria-label="Speak to Dolores">●</button>` : ""}</form>
-<button type="button" class="d-q">${quiet ? "Voice off · turn on" : "Voice on · turn off"}</button>`;
+<div class="d-k"><button type="button" class="d-q">${quiet ? "Voice off · turn on" : "Voice on · turn off"}</button>${window.G88LOOK ? `<span class="d-lk" role="group" aria-label="Look">${["prism", "wing"].map(k => `<button type="button" data-lk="${k}" aria-pressed="${G88LOOK.cur === k}">${G88LOOK.names[k]}</button>`).join("")}</span>` : ""}</div>`;
     document.documentElement.appendChild(ov); requestAnimationFrame(() => ov.classList.add("in"));
     stopForm = window.G88FORM ? G88FORM.live(ov.querySelector("canvas")) : null; tell(line(), true);
     ov.querySelector(".d-x").onclick = close;
+    ov.querySelectorAll("[data-lk]").forEach(b => b.onclick = () => { if (b.dataset.lk !== G88LOOK.cur) G88LOOK.set(b.dataset.lk); });
     ov.querySelector(".d-a").onclick = e => { const d = e.target.closest("button"); if (!d) return; d.dataset.d === "start" ? start() : d.dataset.d === "breathe" ? breathe() : tell(how(), true); };
     ov.querySelector("form").onsubmit = e => { e.preventDefault(); const i = ov.querySelector("input"); const v = i.value; i.value = ""; i.blur(); act(v); };
     ov.querySelector(".d-q").onclick = e => { quiet = !quiet; try { localStorage.setItem("g88dqv", quiet ? "0" : "1"); } catch (x) { } if (quiet) try { speechSynthesis.cancel(); } catch (x) { } e.target.textContent = quiet ? "Voice off · turn on" : "Voice on · turn off"; };
@@ -9614,5 +9617,87 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
 })();
 
 </script>
-<script>__p(122,"END")</script></body>
+<script>__p(122,"/* c135 \u00b7 Look 3 Wing (owner Dec 29 19:24 UTC, with a pale")</script><script>
+/* c135 · Look 3 "Wing" (owner Dec 29 19:24 UTC, with a palette of five colours taken from a butterfly wing: "minus the actual
+   butterfly, lets see a third branding look/feel. Address everything including the new SIGNAL element").
+   Palette: orange #DD8E58, sage #708A81, cream #E5D1B8, tan #C2956E, plum-black #2B2129. No butterfly anywhere.
+   How it reaches everything: every colour the app uses (style sheets, inline styles, SVG, and every canvas, so the Signal, the hero
+   curve, the wheel and the sky too) passes through one fixed map: darks become plum, lights become cream, greys become warm plum-greys,
+   purples and greens and blues become sage, pinks and reds become terracotta-orange, oranges and yellows become tan. Each colour keeps
+   its own lightness, so nothing loses its contrast. Off unless chosen: ?look=wing turns it on and remembers it, ?look=prism turns it off.
+   Dolores can switch it too. Fixed math, no AI. */
+(function () {
+  "use strict";
+  if (window.G88LOOK) return;
+  const q = location.search.match(/[?&]look=(wing|prism)\b/);
+  try { if (q) localStorage.setItem("g88look", q[1]); } catch (x) { }
+  let look = "prism"; try { look = localStorage.getItem("g88look") || "prism"; } catch (x) { }
+  function set(v) { try { localStorage.setItem("g88look", v); } catch (x) { } const u = new URL(location.href); u.searchParams.set("look", v); location.replace(u.toString()); }
+  window.G88LOOK = { v: 1, cur: look, set, names: { prism: "Prism", wing: "Wing" } };
+  if (look !== "wing") return;
+  document.documentElement.classList.add("lk-wing");
+
+  const cache = new Map();
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  function hsl2rgb(h, s, l) { h = ((h % 360) + 360) % 360 / 360; if (!s) return [l, l, l].map(v => Math.round(v * 255));
+    const f = (p, q, t) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+    const q2 = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q2; return [f(p, q2, h + 1 / 3), f(p, q2, h), f(p, q2, h - 1 / 3)].map(v => Math.round(v * 255)); }
+  function rgb2hsl(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; if (mx === mn) return [0, 0, l];
+    const d = mx - mn, s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); let h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, s, l]; }
+  /* the one map */
+  function wing(r, g, b) {
+    const [h, s, l] = rgb2hsl(r, g, b);
+    if (l <= .2) return hsl2rgb(312, .14, clamp(l * 1.05, .06, .2));                         /* darks: plum-black */
+    if (s < .14 || (l > .9 && s < .5)) {
+      if (l >= .86) return hsl2rgb(34, .42, clamp(.88 + (l - .86) * .5, .86, .955));          /* lights: cream paper */
+      return hsl2rgb(318, .08, l);                                                           /* greys: warm plum-grey */
+    }
+    let H, S;
+    if (h < 40 || h >= 345) { H = 22; S = .62; }                                             /* reds and oranges: orange */
+    else if (h < 70) { H = 30; S = .42; }                                                    /* yellows: tan */
+    else if (h < 200) { H = 158; S = .16; }                                                  /* greens, teals, cyans: sage */
+    else if (h < 250) { H = 164; S = .15; }                                                  /* blues: deep sage */
+    else if (h < 300) { H = 158; S = .14; }                                                  /* purples: sage */
+    else { H = 14; S = .52; }                                                                /* magentas and pinks: terracotta */
+    return hsl2rgb(H, S, clamp(l, .2, .9));
+  }
+  const hx = n => n.toString(16).padStart(2, "0");
+  function mapStr(str) {
+    if (typeof str !== "string" || str.length > 400000) return str;
+    const hit = cache.get(str); if (hit != null) return hit;
+    const out = str.replace(/#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/g, (m, x) => {
+      if (x.length <= 4) x = x.split("").map(c => c + c).join("");
+      const [r, g, b] = wing(parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16));
+      return "#" + hx(r) + hx(g) + hx(b) + (x.length === 8 ? x.slice(6) : "");
+    }).replace(/rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})\s*([,/]\s*[\d.]+%?\s*)?\)/g, (m, r, g, b, a) => {
+      const c = wing(+r, +g, +b); return a ? `rgba(${c[0]},${c[1]},${c[2]},${a.replace(/^[,/]\s*/, "").trim()})` : `rgb(${c[0]},${c[1]},${c[2]})`;
+    }).replace(/\b(white)\b(?=\s*[;,)!}]|\s*$)/g, "#fbf6ee");
+    if (cache.size < 20000) cache.set(str, out); return out;
+  }
+  window.G88LOOK.map = mapStr;
+  /* style sheets, now and later */
+  const done = new WeakSet();
+  function doStyle(st) { if (done.has(st) || st.id === "c135css") return; done.add(st); const t = st.textContent; const m = mapStr(t); if (m !== t) st.textContent = m; done.add(st); }
+  document.querySelectorAll("style").forEach(doStyle);
+  new MutationObserver(ms => { for (const m of ms) { if (m.type === "characterData" || m.type === "childList") { const t = m.target; if (t.nodeName === "STYLE") { done.delete(t); doStyle(t); } }
+    for (const n of m.addedNodes || []) { if (n.nodeName === "STYLE") doStyle(n); else if (n.querySelectorAll) n.querySelectorAll("style").forEach(doStyle); } } })
+    .observe(document.documentElement, { childList: true, subtree: true });
+  /* inline styles and SVG paint, swept gently */
+  const last = new WeakMap();
+  function sweep() {
+    for (const el of document.querySelectorAll("[style]")) { const s = el.getAttribute("style"); if (!s || last.get(el) === s || !/#|rgb|white/.test(s)) continue; const m = mapStr(s); last.set(el, m); if (m !== s) el.setAttribute("style", m); }
+    for (const el of document.querySelectorAll("[fill],[stroke],[stop-color],[flood-color]")) for (const a of ["fill", "stroke", "stop-color", "flood-color"]) { const v = el.getAttribute(a); if (v && /#|rgb/.test(v)) { const m = mapStr(v); if (m !== v) el.setAttribute(a, m); } }
+  }
+  sweep(); setInterval(sweep, 1200);
+  /* every canvas: the Signal, the curve, the wheel, the sky */
+  const C2 = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype;
+  if (C2) for (const p of ["fillStyle", "strokeStyle", "shadowColor"]) { const d = Object.getOwnPropertyDescriptor(C2, p); if (!d || !d.set) continue;
+    Object.defineProperty(C2, p, { configurable: true, get: d.get, set(v) { d.set.call(this, typeof v === "string" ? mapStr(v) : v); } }); }
+  if (window.CanvasGradient) { const a = CanvasGradient.prototype.addColorStop; CanvasGradient.prototype.addColorStop = function (o, c) { return a.call(this, o, mapStr(c)); }; }
+  const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute("content", "#f5ede3");
+  const st = document.createElement("style"); st.id = "c135css"; st.textContent = `html.lk-wing{background:#f5ede3}`; document.head.appendChild(st);
+})();
+
+</script>
+<script>__p(123,"END")</script></body>
 </html>
