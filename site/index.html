@@ -9418,7 +9418,7 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
       raf = requestAnimationFrame(sky); }
     raf = requestAnimationFrame(sky);
     let gone = false; const go = () => { if (gone) return; gone = true; a.classList.add("out"); setTimeout(() => { cancelAnimationFrame(raf); a.remove(); }, 1200); };
-    a.addEventListener("click", go); addEventListener("keydown", e => { if (e.key === "Escape" || e.key === "Enter") go(); }, { once: true });
+    a.tabIndex = 0; a.addEventListener("click", e => { if (e.isTrusted) go(); }); a.addEventListener("keydown", e => { if (e.isTrusted && (e.key === "Escape" || e.key === "Enter" || e.key === " ")) go(); }); try { a.focus({ preventScroll: true }); } catch (x) { }
     setTimeout(go, 8200);
   }
 
