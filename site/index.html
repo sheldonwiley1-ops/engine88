@@ -9718,14 +9718,22 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
   const q = location.search.match(/[?&]look=(wing|prism)\b/);
   try { if (q) localStorage.setItem("g88look", q[1]); } catch (x) { }
   let look = "prism"; try { look = localStorage.getItem("g88look") || "prism"; } catch (x) { }
-  function set(v, theme) { try { localStorage.setItem("g88look", v); } catch (x) { } const u = new URL(location.href); u.searchParams.set("look", v); u.searchParams.set("theme", theme || "light"); location.replace(u.toString()); }
+  /* leaving Wing reloads the page into the chosen view; it works inside Claude's frame too, where the address can't take new words */
+  function set(v, theme) { theme = theme || "light"; try { localStorage.setItem("g88look", v); sessionStorage.setItem("g88lkth", theme); } catch (x) { }
+    try { if (/^https?:/.test(location.protocol)) { const u = new URL(location.href); u.searchParams.set("look", v); u.searchParams.set("theme", theme); location.replace(u.toString()); return; } } catch (x) { }
+    location.reload(); }
+  /* the view chosen before a reload comes back after it */
+  try { const t = sessionStorage.getItem("g88lkth"); if (t) { sessionStorage.removeItem("g88lkth"); if (!/[?&]theme=/.test(location.search)) { let n = 0; const iv = setInterval(() => { const tb = document.getElementById("themeBtn"), cur = document.documentElement.dataset.theme === "dark" ? "dark" : "light"; if (cur === t) return clearInterval(iv); if (tb) { tb.click(); clearInterval(iv); paintViews(); } if (++n > 40) clearInterval(iv); }, 150); } } } catch (x) { }
   /* the view option (owner Dec 29 20:01 UTC: "I need to see the view option reflect the addition in views."): Light, Dark and Wing,
      side by side wherever the view is chosen: the three-dot menu, Settings, and under Dolores */
   const VIEWS = ["light", "dark", "wing"], VN = { light: "Light", dark: "Dark", wing: "Wing" };
   const view = () => look === "wing" ? "wing" : (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
   function setView(v) {
     if (v === view()) return;
-    if (v === "wing") return set("wing", "light");
+    if (v === "wing") { if (document.documentElement.dataset.theme === "dark") { const tb = document.getElementById("themeBtn"); if (tb) tb.click(); }
+      look = "wing"; window.G88LOOK.cur = "wing"; try { localStorage.setItem("g88look", "wing"); } catch (x) { }
+      try { if (/^https?:/.test(location.protocol)) { const u = new URL(location.href); u.searchParams.set("look", "wing"); u.searchParams.set("theme", "light"); history.replaceState(history.state, "", u.toString()); } } catch (x) { }
+      enableWing(); paintViews(); return; }   /* Wing comes on in place, no reload */
     if (look === "wing") return set("prism", v);
     const tb = document.getElementById("themeBtn"); if (tb) tb.click(); paintViews();
   }
@@ -9750,7 +9758,10 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
   document.head.appendChild(vst);
   setInterval(mountViews, 800); mountViews();
   window.G88LOOK = { v: 1, cur: look, set, names: { prism: "Prism", wing: "Wing" }, views: VIEWS, viewNames: VN, view, setView };
-  if (look !== "wing") return;
+  let wingOn = false;
+  if (look === "wing") enableWing();
+  function enableWing() {
+  if (wingOn) return; wingOn = true;
   document.documentElement.classList.add("lk-wing");
 
   const cache = new Map(), outs = new Set();
@@ -9831,6 +9842,7 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
   const st = document.createElement("style"); st.id = "c135css"; st.textContent = `html.lk-wing{background:#f5ede3}
 /* the 22-layer wheel keeps its own rainbow rule deep in its code; in Wing it is warmed into the palette as one piece */
 html.lk-wing [aria-label="The 22 layers of life"]{filter:sepia(.62) saturate(.78) hue-rotate(-14deg) brightness(1.02)}`; document.head.appendChild(st);
+  }
 })();
 
 </script>
