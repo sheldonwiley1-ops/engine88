@@ -9133,7 +9133,7 @@ html body #c128 .tn-c em{font-style:normal;font-size:11.5px;line-height:1.3;colo
     };
     setTimeout(hit, p.k ? 700 : 0);
   }
-  function start() { paint(); setInterval(paint, 5000); }
+  function start() { paint(); const f = setInterval(() => { paint(); if (document.getElementById("c128")) clearInterval(f); }, 150); setInterval(paint, 5000); }
   window.G88SPOT = { v: 1, go, pick, pieces: () => Object.keys(P) };
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", start); else start();
 })();
