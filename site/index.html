@@ -9671,6 +9671,8 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
       return "#" + hx(r) + hx(g) + hx(b) + (x.length === 8 ? x.slice(6) : "");
     }).replace(/rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})\s*([,/]\s*[\d.]+%?\s*)?\)/g, (m, r, g, b, a) => {
       const c = wing(+r, +g, +b); return a ? `rgba(${c[0]},${c[1]},${c[2]},${a.replace(/^[,/]\s*/, "").trim()})` : `rgb(${c[0]},${c[1]},${c[2]})`;
+    }).replace(/hsla?\(\s*(-?[\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%\s*([,/]\s*[\d.]+%?\s*)?\)/g, (m, h, s2, l, a) => {
+      const c = wing(...hsl2rgb(+h, +s2 / 100, +l / 100)); return a ? `rgba(${c[0]},${c[1]},${c[2]},${a.replace(/^[,/]\s*/, "").trim()})` : `rgb(${c[0]},${c[1]},${c[2]})`;
     }).replace(/\b(white)\b(?=\s*[;,)!}]|\s*$)/g, "#fbf6ee");
     if (cache.size < 20000) cache.set(str, out); return out;
   }
