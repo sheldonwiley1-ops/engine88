@@ -8650,7 +8650,12 @@ html.c125 .c125-open>.c125-f>span{white-space:normal;color:var(--ink,#16131f)}
 html.c125 .c125-open>.c125-f>em{transform:rotate(90deg)}
 html.c125 section.dest.c125-open{animation:c125in .45s cubic-bezier(.2,.8,.2,1)!important}
 @keyframes c125in{from{opacity:.4;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){html.c125 section.dest.c125-open{animation:none!important}}`;
+@media (prefers-reduced-motion:reduce){html.c125 section.dest.c125-open{animation:none!important}}
+html.c125 section.dest.c125-open>.pg-more{margin:18px 0 0!important;padding:0!important;text-align:left!important}
+html.c125 section.dest.c125-open>.pg-more>button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:10px;padding:10px 0 4px;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;background:linear-gradient(90deg,#9b5de5,#ef4f8c 55%,#f59b2e);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-tap-highlight-color:transparent}
+html.c125 section.dest.c125-open>.pg-more>button::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c125s,#2fbf8f);box-shadow:0 0 0 3px color-mix(in srgb,var(--c125s,#2fbf8f) 25%,transparent)}
+html.c125 section.dest.c125-open>.pg-more>button:focus-visible{outline:2px solid #c552c8;outline-offset:3px;border-radius:6px}
+html.c125 .c125-toc{all:unset;box-sizing:border-box;cursor:pointer;margin:2px 0 6px 17px;font-size:13px;line-height:1.5;color:color-mix(in srgb,var(--ink,#16131f) 62%,transparent);-webkit-tap-highlight-color:transparent}`;
   document.head.appendChild(st);
 
   /* each facet reads your one state in its own words, from what that facet already shows */
@@ -8688,8 +8693,33 @@ html.c125 section.dest.c125-open{animation:c125in .45s cubic-bezier(.2,.8,.2,1)!
       const on = k === cur; s.classList.toggle("c125-open", on); s.classList.toggle("c125-shut", !on); fold(s, b, on);
       b.style.setProperty("--c125s", sc); b.classList.toggle("fit", k === fit);
       b.setAttribute("aria-expanded", String(on)); const t = line(k); const sp = b.querySelector("span"); if (sp.textContent !== t) sp.textContent = t;
-      b.setAttribute("aria-label", NAME[k] + (on ? ", open" : ", open it here") + ". " + t); });
+      b.setAttribute("aria-label", NAME[k] + (on ? ", open" : ", open it here") + ". " + t); if (on) deep(k); });
   }
+
+  /* nothing left out (owner Dec 29 01:09 UTC: "make sure we're not leaving anything out by unifying... providing options for the
+     signal to expand their experience in view everything in a calculated and organized format"): where a facet keeps more one tap
+     deeper, that tap names the facet and lists, in order, everything it opens, read live from what is there */
+  function deep(k) {
+    const s = document.getElementById("d-" + k); if (!s) return;
+    const b = s.querySelector(":scope>.pg-more>button[data-pgmore]"); if (!b) return;
+    const p = b.parentElement, q = s.classList.contains("pg-quiet");
+    const want = q ? "Everything in " + NAME[k] : "Show less";
+    if (b.textContent !== want) b.textContent = want;
+    b.setAttribute("aria-expanded", String(!q));
+    const items = [];
+    s.querySelectorAll("[role=tablist],[role=group]").forEach(g => { const L = g.getAttribute("aria-label") || ""; const m = L.match(/^(.*)\bview$/i); if (!m) return;
+      const n = g.querySelectorAll("[role=tab],button").length; if (n < 2) return; const w = m[1].trim(); items.push(n + " " + (w && w.toUpperCase() !== NAME[k] ? w.toLowerCase() + " " : "") + "views"); });
+    s.querySelectorAll(".flw-r>span>b").forEach(e => { const t = txt(e); if (t && !items.includes(t)) items.push(t); });
+    if (k === "atlas") { if (s.querySelector("#hnPan")) items.push("Here and now"); const h = [...s.querySelectorAll("h3")].map(txt).find(t => /^Key \d+/.test(t)); if (h) items.push(h.split(" · ")[0]); if ([...s.querySelectorAll("button")].some(x => /all 88 keys/i.test(txt(x)))) items.push("All 88 keys"); }
+    let c = s.querySelector(":scope>.c125-toc");
+    if (!items.length) { if (c) c.remove(); return; }
+    if (!c) { c = document.createElement("button"); c.type = "button"; c.className = "c125-toc"; c.addEventListener("click", () => b.click()); }
+    if (p.nextElementSibling !== c) p.after(c);
+    c.style.setProperty("display", q ? "block" : "none", "important");
+    const t = items.join(" · "); if (c.textContent !== t) { c.textContent = t; c.setAttribute("aria-label", "Open everything in " + NAME[k] + ": " + t); }
+    b.setAttribute("aria-label", q ? "Everything in " + NAME[k] + ": " + t : "Show less of " + NAME[k]);
+  }
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-pgmore]"); if (b) setTimeout(() => deep(b.dataset.pgmore), 0); });
   /* the open facet sits right under your signal; the other four follow in journey order */
   function open(k, scroll, byYou) {
     if (!J.includes(k)) return; if (byYou) mine = Date.now();
