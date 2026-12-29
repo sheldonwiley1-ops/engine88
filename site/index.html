@@ -9533,7 +9533,7 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
       const vs = speechSynthesis.getVoices(), pick = vs.find(v => /Samantha|Ava|Allison|Serena|Karen|Moira|Google US English|Female/i.test(v.name) && /^en/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)); if (pick) u.voice = pick; speechSynthesis.speak(u); } catch (x) { }
   }
   const st = document.createElement("style"); st.id = "c134css"; st.textContent = `
-#c134d{position:fixed;right:14px;z-index:2147482000;width:58px;height:58px;border-radius:50%;padding:0;border:0;cursor:pointer;background:radial-gradient(circle at 50% 45%,#1d1338,#0b0818 72%);
+#c134d{position:fixed!important;right:14px;z-index:2147483600!important;display:block!important;width:58px;height:58px;border-radius:50%;padding:0;border:0;cursor:pointer;background:radial-gradient(circle at 50% 45%,#1d1338,#0b0818 72%);
  box-shadow:0 8px 24px rgba(40,20,90,.35),0 0 0 1px rgba(255,255,255,.08) inset;-webkit-tap-highlight-color:transparent;transition:transform .3s ease,opacity .4s ease}
 #c134d:active{transform:scale(.94)}#c134d canvas{position:absolute;inset:7px;width:44px;height:44px;pointer-events:none}
 #c134{position:fixed;inset:0;z-index:2147483100;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(18px,env(safe-area-inset-top)) 20px max(22px,env(safe-area-inset-bottom));
@@ -9556,7 +9556,7 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
   const dock = document.createElement("button"); dock.id = "c134d"; dock.type = "button"; dock.setAttribute("aria-label", "Dolores, your signal. Open her full screen");
   dock.innerHTML = `<canvas aria-hidden="true"></canvas>`; let stopDock = null;
   function place() {
-    if (!document.body) return; if (!dock.isConnected) document.body.appendChild(dock);
+    if (!dock.isConnected) document.documentElement.appendChild(dock); /* outside the page body, so no page layer can cover or move her */
     const nav = document.querySelector("nav[aria-label^='Your journey']"), r = nav && nav.getBoundingClientRect();
     dock.style.bottom = ((r && r.height && r.top < innerHeight ? innerHeight - r.top : 0) + 14) + "px";
     dock.style.opacity = document.getElementById("c132a") || document.getElementById("c134") ? "0" : "1";
