@@ -9442,7 +9442,8 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
   function vitals() {
     let n = {}; try { n = G88NOW.get() || {}; } catch (x) { }
     const h = isFinite(+n.h) ? +n.h : .5, arc = +n.arc || 44;
-    return { h: Math.max(0, Math.min(1, h)), arc, bpm: num(/Pulse\s*([\d.]+)/, 60), br: num(/Breath\s*([\d.]+)/, 12) };
+    const o = { h: Math.max(0, Math.min(1, h)), arc, bpm: num(/Pulse\s*([\d.]+)/, 60), br: num(/Breath\s*([\d.]+)/, 12) };
+    return window.G88FORM && G88FORM.over ? Object.assign(o, G88FORM.over) : o;
   }
   /* draw one frame into a canvas; t in ms */
   function draw(cv, t, opt) {
@@ -9451,7 +9452,7 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
     if (cv.width !== Wc || cv.height !== Hc) { cv.width = Wc; cv.height = Hc; }
     const g = cv.getContext("2d"); g.clearRect(0, 0, Wc, Hc);
     const N = 110 + (v.arc % 8) * 4;                                                  /* strand count from the arc */
-    const sec = t / 1000, bf = v.br / 60, breath = Math.sin(2 * Math.PI * sec * bf); /* one cycle per breath */
+    const sec = t / 1000, bf = v.br / 60, bsec = v.ph != null ? (t - v.ph) / 1000 : sec, breath = Math.sin(2 * Math.PI * bsec * bf); /* Dolores can lead the breath from a set moment */ /* one cycle per breath */
     const beat = Math.pow(Math.max(0, Math.cos(Math.PI * ((sec * v.bpm / 60) % 1))), 12); /* a short lift on each beat */
     const loose = .35 + (1 - v.h) * .65;                                           /* low H: strands wander and cross more */
     const top = Hc * .05, bot = Hc * .95, len = bot - top, cx = Wc / 2, W = Wc * .4 * (1 + .06 * breath);
@@ -9487,7 +9488,7 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
     const io = "IntersectionObserver" in window ? new IntersectionObserver(es => { on = es.some(e => e.isIntersecting); if (on && !raf) raf = requestAnimationFrame(loop); }) : null;
     if (io) io.observe(cv);
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function loop(t) { raf = 0; if (!cv.isConnected) { if (io) io.disconnect(); return; } if (t - last > 2000) { v = vitals(); last = t; }
+    function loop(t) { raf = 0; if (!cv.isConnected) { if (io) io.disconnect(); return; } if (t - last > 500) { v = vitals(); last = t; }
       draw(cv, still ? 0 : t, { v }); if (on && !still) raf = requestAnimationFrame(loop); }
     raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); if (io) io.disconnect(); };
@@ -9496,5 +9497,122 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
 })();
 
 </script>
-<script>__p(121,"END")</script></body>
+<script>__p(121,"/* c134 \u00b7 Dolores (owner Dec 29 18:52 UTC: It needs to work")</script><script>
+/* c134 · Dolores (owner Dec 29 18:52 UTC: "It needs to work in a full screen, but it's also like our Siri (Dolores) and of course, SIGNAL
+   expression. She wants to do everything and gentle way. This is not another concept, rather the consolidation of the systems entirety
+   whilst ever expanding").
+   Dolores is the living Signal form as the app's one voice. A small living mark sits by your right thumb on every page; one tap opens her
+   full screen. She says one gentle line for where you are, offers the one thing that helps, breathes with you, tells you how you are, and
+   opens any part of MOONSHINE when you ask her by voice or by typing. Words are matched by fixed rules, no AI. */
+(function () {
+  "use strict";
+  if (window.G88DOLORES || /[?&]dolores=0/.test(location.search)) return;
+  const E = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const now = () => { try { return G88NOW.get() || {}; } catch (x) { return {}; } };
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const ready = () => { const b = document.querySelector("#c98Snd .c98-big"); const t = b ? b.textContent.replace(/^\W+/, "").trim() : ""; return { b, t, name: (t.match(/^Start (.+)$/i) || [])[1] || "" }; };
+  const feel = () => { try { const f = JSON.parse(localStorage.getItem("g88feel") || "{}"); return f.d === new Date().toISOString().slice(0, 10) ? f.v || "" : ""; } catch (x) { return ""; } };
+  const rest = () => String(now().code).toUpperCase() === "RECOVERY" || feel() === "heavy";
+  function line() {
+    const n = now(), c = String(n.code || "").toUpperCase(), R = ready(), j = R.name ? "the " + R.name.replace(/^the /i, "") : "your sound";
+    if (feel() === "heavy") return "I'm here. Let's go gentle. Bioregenesis is ready when you are.";
+    return ({ RECOVERY: "I'm here. Your body is asking for rest. Bioregenesis is ready when you are.",
+      STABILIZE: `I'm here. You're settling. ${cap(j)} can help you land.`, OPTIMIZE: `I'm here. You're finding your flow. ${cap(j)} keeps it going.`,
+      PEAK: `I'm here. You're bright right now. Let ${j} hold it, or share it with your tribe.`, SOVEREIGN: `I'm here. You're whole and clear. ${cap(j)} is ready when you want it.` })[c]
+      || "I'm here. Your signal is reading.";
+  }
+  function how() {
+    const n = now(), c = String(n.code || ""), h = +n.h;
+    const w = { RECOVERY: "resting and rebuilding", STABILIZE: "settling", OPTIMIZE: "in your flow", PEAK: "bright", SOVEREIGN: "whole and clear" }[c.toUpperCase()] || "reading";
+    return `You're in ${cap(c.toLowerCase()) || "your reading"}${isFinite(h) ? ", H " + h.toFixed(2) : ""}${n.arc ? ", arc " + n.arc : ""}. You're ${w}.`;
+  }
+  /* her voice: the device's own voice, soft and slow; a tap opened her, so the phone allows it */
+  let quiet = false; try { quiet = localStorage.getItem("g88dqv") === "0"; } catch (x) { }
+  function say(t) {
+    if (quiet || !("speechSynthesis" in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = .9; u.pitch = 1.05; u.volume = .9;
+      const vs = speechSynthesis.getVoices(), pick = vs.find(v => /Samantha|Ava|Allison|Serena|Karen|Moira|Google US English|Female/i.test(v.name) && /^en/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)); if (pick) u.voice = pick; speechSynthesis.speak(u); } catch (x) { }
+  }
+  const st = document.createElement("style"); st.id = "c134css"; st.textContent = `
+#c134d{position:fixed;right:14px;z-index:2147482000;width:58px;height:58px;border-radius:50%;padding:0;border:0;cursor:pointer;background:radial-gradient(circle at 50% 45%,#1d1338,#0b0818 72%);
+ box-shadow:0 8px 24px rgba(40,20,90,.35),0 0 0 1px rgba(255,255,255,.08) inset;-webkit-tap-highlight-color:transparent;transition:transform .3s ease,opacity .4s ease}
+#c134d:active{transform:scale(.94)}#c134d canvas{position:absolute;inset:7px;width:44px;height:44px;pointer-events:none}
+#c134{position:fixed;inset:0;z-index:2147483100;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(18px,env(safe-area-inset-top)) 20px max(22px,env(safe-area-inset-bottom));
+ background:radial-gradient(90% 70% at 50% 42%,#1d1338 0%,#0d0a1c 60%,#060510 100%);color:#fff;opacity:0;transition:opacity .7s ease;font-family:-apple-system,system-ui,sans-serif}
+#c134.in{opacity:1}#c134 .d-x{all:unset;cursor:pointer;align-self:flex-end;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:rgba(255,255,255,.6)}
+#c134 canvas.d-f{flex:1 1 auto;width:min(84vw,420px);min-height:0;max-height:58vh}
+#c134 .d-l{min-height:3.2em;max-width:24em;margin:6px auto 0;text-align:center;font:600 17px/1.45 -apple-system,system-ui,sans-serif;color:rgba(255,255,255,.9);transition:opacity .5s}
+#c134 .d-a{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0 10px;max-width:30em}
+#c134 .d-a button{all:unset;cursor:pointer;padding:12px 18px;border-radius:999px;font:700 15px/1 -apple-system,system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.08);box-shadow:0 0 0 1px rgba(255,255,255,.14) inset;-webkit-tap-highlight-color:transparent}
+#c134 .d-a button.p{background:linear-gradient(90deg,#5ff3ff33,#a35cff55,#ff4fd855);box-shadow:0 0 0 1px rgba(255,180,240,.35) inset}
+#c134 form{display:flex;gap:10px;width:min(92vw,460px);align-items:center}
+#c134 input{flex:1;min-width:0;padding:13px 16px;border-radius:999px;border:0;font:500 16px/1.2 -apple-system,system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.07);box-shadow:0 0 0 1px rgba(255,255,255,.12) inset;outline:none}
+#c134 input::placeholder{color:rgba(255,255,255,.45)}
+#c134 .d-m{all:unset;cursor:pointer;flex:0 0 48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,#5ff3ff,#a35cff 55%,#ff4fd8);color:#0b0818}
+#c134 .d-m.on{animation:c134p 1.2s ease-in-out infinite}@keyframes c134p{50%{box-shadow:0 0 0 10px rgba(255,79,216,.18)}}
+#c134 .d-q{all:unset;cursor:pointer;margin-top:10px;font:600 12px/1 -apple-system,system-ui,sans-serif;letter-spacing:.08em;color:rgba(255,255,255,.45)}`;
+  document.head.appendChild(st);
+
+  /* the mark by your thumb */
+  const dock = document.createElement("button"); dock.id = "c134d"; dock.type = "button"; dock.setAttribute("aria-label", "Dolores, your signal. Open her full screen");
+  dock.innerHTML = `<canvas aria-hidden="true"></canvas>`; let stopDock = null;
+  function place() {
+    if (!document.body) return; if (!dock.isConnected) document.body.appendChild(dock);
+    const nav = document.querySelector("nav[aria-label^='Your journey']"), r = nav && nav.getBoundingClientRect();
+    dock.style.bottom = ((r && r.height && r.top < innerHeight ? innerHeight - r.top : 0) + 14) + "px";
+    dock.style.opacity = document.getElementById("c132a") || document.getElementById("c134") ? "0" : "1";
+    if (!stopDock && window.G88FORM) stopDock = G88FORM.live(dock.querySelector("canvas"));
+  }
+  setInterval(place, 1000); place();
+  dock.addEventListener("click", () => open());
+
+  /* what she can do: fixed words, matched in order */
+  const FAC = [["tribe", /\b(tribe|people|friends?|social|circle|connect|someone)\b/], ["twinkl", /\b(sky|stars?|planets?|moon|astro|twinkl)\b/],
+    ["atlas", /\b(earth|map|atlas|air|weather|where|place|nodes?|schumann)\b/], ["vibe", /\b(vibe|music|songs?|sounds?|studio|listen)\b/],
+    ["shine", /\b(shine|score|layers?|wheel|quotients?|numbers?)\b/]];
+  function act(raw) {
+    const t = String(raw || "").toLowerCase().trim(); if (!t) return;
+    if (/\b(stop|pause|quiet|silence|enough)\b/.test(t)) { const b = [...document.querySelectorAll("header.top button")].find(x => /^Stop/i.test(x.getAttribute("aria-label") || "")); if (b) b.click(); try { speechSynthesis.cancel(); } catch (x) { } return tell("Okay. I've stopped the sound.", true); }
+    if (/\b(breathe?|breathing|calm|anxious|panic|slow)\b/.test(t)) return breathe();
+    if (/\b(how am i|how are we|state|feel|feeling|reading|signal)\b/.test(t)) return tell(how(), true);
+    if (/\b(rest|heal|healing|bio ?regenesis|tired|heavy|sleep)\b/.test(t)) { const b = document.getElementById("g88Bio"); if (b) { close(); setTimeout(() => b.click(), 450); return; } }
+    if (/\b(play|start|journey|session|help me|help)\b/.test(t)) return start();
+    for (const [k, re] of FAC) if (re.test(t)) { close(); setTimeout(() => { try { G88FACET.open(k, true); } catch (x) { } }, 450); return; }
+    tell("I can play what helps, breathe with you, tell you how you are, or open your music, sky, Earth, tribe or shine.", true);
+  }
+  function start() { close(); setTimeout(() => { if (rest()) { const b = document.getElementById("g88Bio"); if (b) return b.click(); } const R = ready(); if (R.b) R.b.click(); }, 450); }
+
+  let ov = null, stopForm = null, br = null;
+  function tell(t, speak) { if (!ov) return; const l = ov.querySelector(".d-l"); l.style.opacity = 0; setTimeout(() => { l.textContent = t; l.style.opacity = 1; }, 250); if (speak) say(t); }
+  function breathe() {
+    if (!window.G88FORM) return; clearInterval(br); const t0 = performance.now(); G88FORM.over = { br: 6, ph: t0 }; let last = "";
+    tell("Breathe with me. In as I open, out as I soften.", true);
+    br = setInterval(() => { const s = (performance.now() - t0) / 1000; if (s > 62 || !ov) { clearInterval(br); G88FORM.over = null; if (ov) tell("Thank you. You're here.", true); return; }
+      if (s < 3) return; const w = Math.cos(2 * Math.PI * s * 6 / 60) > 0 ? "Breathe in" : "Breathe out"; if (w !== last) { last = w; tell(w, false); } }, 200);
+  }
+  function open() {
+    if (ov) return; ov = document.createElement("div"); ov.id = "c134"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Dolores");
+    const R = ready(), main = rest() ? "Start Bioregenesis" : (R.t || "Play your sound");
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    ov.innerHTML = `<button type="button" class="d-x" aria-label="Close Dolores">×</button><canvas class="d-f" aria-label="Your signal, alive"></canvas>
+<div class="d-l" aria-live="polite"></div><div class="d-a"><button type="button" class="p" data-d="start">${E(main)}</button><button type="button" data-d="breathe">Breathe with me</button><button type="button" data-d="how">How am I?</button></div>
+<form><input type="text" enterkeyhint="go" autocomplete="off" placeholder="Ask Dolores" aria-label="Ask Dolores">${SR ? `<button type="button" class="d-m" aria-label="Speak to Dolores">●</button>` : ""}</form>
+<button type="button" class="d-q">${quiet ? "Voice off · turn on" : "Voice on · turn off"}</button>`;
+    document.documentElement.appendChild(ov); requestAnimationFrame(() => ov.classList.add("in"));
+    stopForm = window.G88FORM ? G88FORM.live(ov.querySelector("canvas")) : null; tell(line(), true);
+    ov.querySelector(".d-x").onclick = close;
+    ov.querySelector(".d-a").onclick = e => { const d = e.target.closest("button"); if (!d) return; d.dataset.d === "start" ? start() : d.dataset.d === "breathe" ? breathe() : tell(how(), true); };
+    ov.querySelector("form").onsubmit = e => { e.preventDefault(); const i = ov.querySelector("input"); const v = i.value; i.value = ""; i.blur(); act(v); };
+    ov.querySelector(".d-q").onclick = e => { quiet = !quiet; try { localStorage.setItem("g88dqv", quiet ? "0" : "1"); } catch (x) { } if (quiet) try { speechSynthesis.cancel(); } catch (x) { } e.target.textContent = quiet ? "Voice off · turn on" : "Voice on · turn off"; };
+    const m = ov.querySelector(".d-m"); if (m) m.onclick = () => { try { const r = new SR(); r.lang = navigator.language || "en-US"; r.interimResults = false; r.maxAlternatives = 1;
+      m.classList.add("on"); tell("I'm listening.", false); r.onresult = ev => { const t = ev.results[0][0].transcript; ov.querySelector("input").value = t; setTimeout(() => { if (ov) { ov.querySelector("input").value = ""; act(t); } }, 300); };
+      r.onend = () => m.classList.remove("on"); r.onerror = () => { m.classList.remove("on"); tell("I couldn't hear that. You can type to me too.", false); }; r.start(); } catch (x) { m.classList.remove("on"); } };
+    ov.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  }
+  function close() { if (!ov) return; const o = ov; ov = null; clearInterval(br); if (window.G88FORM) G88FORM.over = null; try { speechSynthesis.cancel(); } catch (x) { } o.classList.remove("in"); setTimeout(() => { if (stopForm) stopForm(); stopForm = null; o.remove(); }, 700); }
+  if (/[?&]dolores=1/.test(location.search)) setTimeout(open, 1200);
+  window.G88DOLORES = { v: 1, open, close, act };
+})();
+
+</script>
+<script>__p(122,"END")</script></body>
 </html>
