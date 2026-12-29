@@ -9656,7 +9656,7 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
   function act(raw) {
     const t = String(raw || "").toLowerCase().trim(); if (!t) return;
     if (/\b(stop|pause|quiet|silence|enough)\b/.test(t)) { const b = [...document.querySelectorAll("header.top button")].find(x => /^Stop/i.test(x.getAttribute("aria-label") || "")); if (b) b.click(); try { speechSynthesis.cancel(); } catch (x) { } hush(); return talk(["m_stopped"]); }
-    if (/\b(look|theme|wing|prism|colou?rs?|palette)\b/.test(t) && window.G88LOOK) { const v = /prism/.test(t) ? "prism" : /wing/.test(t) ? "wing" : (G88LOOK.cur === "wing" ? "prism" : "wing"); return setTimeout(() => G88LOOK.set(v), 300); }
+    if (/\b(look|theme|wing|prism|colou?rs?|palette|dark mode|light mode|view)\b/.test(t) && window.G88LOOK) { const v = /\bdark\b|night/.test(t) ? "dark" : /\blight\b|day|prism/.test(t) ? "light" : /wing/.test(t) ? "wing" : (G88LOOK.view() === "wing" ? "light" : "wing"); return setTimeout(() => G88LOOK.setView(v), 300); }
     if (/\b(breathe?|breathing|calm|anxious|panic|slow)\b/.test(t)) return breathe();
     if (/\b(how am i|how are we|state|feel|feeling|reading|signal)\b/.test(t)) return talk(howIds());
     if (/\b(rest|heal|healing|bio ?regenesis|tired|heavy|sleep)\b/.test(t)) { const b = document.getElementById("g88Bio"); if (b) { talk(["m_start"], () => { close(true); setTimeout(() => b.click(), 450); }); return; } }
@@ -9682,11 +9682,11 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
     ov.innerHTML = `<button type="button" class="d-x" aria-label="Close Dolores">×</button><canvas class="d-f" aria-label="Your signal, alive"></canvas>
 <div class="d-l" aria-live="polite"></div><div class="d-n" aria-label="Your numbers"></div><div class="d-a"><button type="button" class="p" data-d="start">${E(main)}</button><button type="button" data-d="breathe">Breathe with me</button><button type="button" data-d="how">How am I?</button></div>
 <form><input type="text" enterkeyhint="go" autocomplete="off" placeholder="Ask Dolores" aria-label="Ask Dolores">${SR ? `<button type="button" class="d-m" aria-label="Speak to Dolores">●</button>` : ""}</form>
-<div class="d-k"><button type="button" class="d-q">${quiet ? "Voice off · turn on" : "Voice on · turn off"}</button>${window.G88LOOK ? `<span class="d-lk" role="group" aria-label="Look">${["prism", "wing"].map(k => `<button type="button" data-lk="${k}" aria-pressed="${G88LOOK.cur === k}">${G88LOOK.names[k]}</button>`).join("")}</span>` : ""}</div>`;
+<div class="d-k"><button type="button" class="d-q">${quiet ? "Voice off · turn on" : "Voice on · turn off"}</button>${window.G88LOOK ? `<span class="d-lk" role="group" aria-label="Look">${G88LOOK.views.map(k => `<button type="button" data-lk="${k}" aria-pressed="${G88LOOK.view() === k}">${G88LOOK.viewNames[k]}</button>`).join("")}</span>` : ""}</div>`;
     document.documentElement.appendChild(ov); requestAnimationFrame(() => ov.classList.add("in"));
     stopForm = window.G88FORM ? G88FORM.live(ov.querySelector("canvas")) : null; nums(); ov._n = setInterval(nums, 2000); dAC(); talk(greetIds(), memSet);
     ov.querySelector(".d-x").onclick = () => close();
-    ov.querySelectorAll("[data-lk]").forEach(b => b.onclick = () => { if (b.dataset.lk !== G88LOOK.cur) G88LOOK.set(b.dataset.lk); });
+    ov.querySelectorAll("[data-lk]").forEach(b => b.onclick = () => { G88LOOK.setView(b.dataset.lk); ov.querySelectorAll("[data-lk]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.lk === G88LOOK.view()))); });
     ov.querySelector(".d-a").onclick = e => { const d = e.target.closest("button"); if (!d) return; d.dataset.d === "start" ? start() : d.dataset.d === "breathe" ? breathe() : talk(howIds()); };
     ov.querySelector("form").onsubmit = e => { e.preventDefault(); const i = ov.querySelector("input"); const v = i.value; i.value = ""; i.blur(); act(v); };
     ov.querySelector(".d-q").onclick = e => { quiet = !quiet; try { localStorage.setItem("g88dqv", quiet ? "0" : "1"); } catch (x) { } if (quiet) { hush(); bedOff(); } e.target.textContent = quiet ? "Voice off · turn on" : "Voice on · turn off"; };
@@ -9718,8 +9718,38 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
   const q = location.search.match(/[?&]look=(wing|prism)\b/);
   try { if (q) localStorage.setItem("g88look", q[1]); } catch (x) { }
   let look = "prism"; try { look = localStorage.getItem("g88look") || "prism"; } catch (x) { }
-  function set(v) { try { localStorage.setItem("g88look", v); } catch (x) { } const u = new URL(location.href); u.searchParams.set("look", v); location.replace(u.toString()); }
-  window.G88LOOK = { v: 1, cur: look, set, names: { prism: "Prism", wing: "Wing" } };
+  function set(v, theme) { try { localStorage.setItem("g88look", v); } catch (x) { } const u = new URL(location.href); u.searchParams.set("look", v); u.searchParams.set("theme", theme || "light"); location.replace(u.toString()); }
+  /* the view option (owner Dec 29 20:01 UTC: "I need to see the view option reflect the addition in views."): Light, Dark and Wing,
+     side by side wherever the view is chosen: the three-dot menu, Settings, and under Dolores */
+  const VIEWS = ["light", "dark", "wing"], VN = { light: "Light", dark: "Dark", wing: "Wing" };
+  const view = () => look === "wing" ? "wing" : (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+  function setView(v) {
+    if (v === view()) return;
+    if (v === "wing") return set("wing", "light");
+    if (look === "wing") return set("prism", v);
+    const tb = document.getElementById("themeBtn"); if (tb) tb.click(); paintViews();
+  }
+  const seg = cls => `<span class="${cls}" role="radiogroup" aria-label="View">${VIEWS.map(k => `<button type="button" role="radio" data-view="${k}" aria-checked="${view() === k}">${VN[k]}</button>`).join("")}</span>`;
+  function paintViews() { document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.view === view()))); }
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-view]"); if (b) { e.preventDefault(); setView(b.dataset.view); } }, true);
+  function mountViews() {
+    const m = document.getElementById("hdMenu"), tb = document.getElementById("themeBtn");
+    if (m && !document.getElementById("lkMenu")) { const r = document.createElement("div"); r.id = "lkMenu"; r.innerHTML = `<b>View</b>` + seg("lk-seg"); if (tb && tb.parentElement === m) tb.after(r); else m.prepend(r); }
+    const lk = document.getElementById("lkMenu"); if (m && lk && tb && tb.parentElement === m && lk.previousElementSibling !== tb) tb.after(lk);
+    const at = document.getElementById("acTheme"); if (at && !document.getElementById("lkPref")) { const r = document.createElement("span"); r.id = "lkPref"; r.innerHTML = seg("lk-seg"); at.after(r); }
+    paintViews();
+  }
+  const vst = document.createElement("style"); vst.id = "c135v"; vst.textContent = `
+#hdMenu>#themeBtn,#acTheme{display:none!important}
+#lkMenu{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px}
+#lkMenu>b{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+.lk-seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--ink,#16131f) 7%,transparent)}
+.lk-seg button{all:unset;cursor:pointer;padding:6px 11px;border-radius:999px;font:700 12px/1 -apple-system,system-ui,sans-serif;color:color-mix(in srgb,var(--ink,#16131f) 62%,transparent);-webkit-tap-highlight-color:transparent}
+.lk-seg button[aria-checked=true]{background:linear-gradient(90deg,#9b5de5,#ef4f8c 55%,#f59b2e);color:#fff}
+.lk-seg button:focus-visible{outline:2px solid #ef4f8c;outline-offset:2px}`;
+  document.head.appendChild(vst);
+  setInterval(mountViews, 800); mountViews();
+  window.G88LOOK = { v: 1, cur: look, set, names: { prism: "Prism", wing: "Wing" }, views: VIEWS, viewNames: VN, view, setView };
   if (look !== "wing") return;
   document.documentElement.classList.add("lk-wing");
 
