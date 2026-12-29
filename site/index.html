@@ -9274,6 +9274,9 @@ html.c130 body #g88Row .gr-go{display:none!important}
   const CAPS = /\b(RECOVERY|STABILIZE|OPTIMIZE|PEAK|SOVEREIGN)\b/g;
   function voice() { document.querySelectorAll("#c98Snd *").forEach(e => { if (e.children.length || !/^Your healing music for /.test(e.textContent)) return;
     const t = e.textContent.replace(CAPS, w => w.charAt(0) + w.slice(1).toLowerCase()); if (t !== e.textContent) e.textContent = t; }); }
+  /* first paint as soon as the greeting lands (fast look), with the circle line in the same frame, so the banner grows once */
+  let fast = setInterval(() => { paint(); if (document.getElementById("c130")) { try { G88KIN.paint(); } catch (x) { } clearInterval(fast); } }, 100);
+  setTimeout(() => clearInterval(fast), 20000);
   setInterval(() => { paint(); voice(); }, 1000);
   window.G88CARE = { v: 1, paint };
 })();
@@ -9332,7 +9335,7 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
     el.setAttribute("aria-label", `${who} ${verb} ${near ? "close to your state" : w + " too"}. ${first(p)} played ${helped(code)}. Open TRIBE on ${first(p)}.${L.some(x => x.sample) ? " Sample profiles." : ""}`);
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   }
-  setInterval(paint, 1500);
+  setInterval(paint, 1000);
   window.G88KIN = { v: 1, paint };
 })();
 
