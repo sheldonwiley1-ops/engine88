@@ -9405,7 +9405,7 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
 
   /* the arrival: once a day, one breath long */
   let seen = ""; try { seen = localStorage.getItem("g88arrive") || ""; } catch (x) { }
-  if (seen !== today && !/[?&]wire=1/.test(location.search)) {
+  if ((seen !== today || /[?&]arrive=1/.test(location.search)) && !/[?&]wire=1/.test(location.search)) {
     try { localStorage.setItem("g88arrive", today); } catch (x) { }
     const a = document.createElement("div"); a.id = "c132a"; a.setAttribute("role", "dialog"); a.setAttribute("aria-label", "Welcome to MOONSHINE. Tap to come in.");
     a.innerHTML = `<canvas aria-hidden="true"></canvas><div class="w-in"><div class="w-k">MOONSHINE</div><h1>An experience.</h1>${LINES.map(l => `<p>${l}</p>`).join("")}<div class="w-b" aria-hidden="true"></div><small>Breathe with the light · tap to come in</small></div>`;
