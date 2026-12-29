@@ -9687,8 +9687,8 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
   /* inline styles and SVG paint, swept gently */
   const last = new WeakMap();
   function sweep() {
-    for (const el of document.querySelectorAll("[style]")) { const s = el.getAttribute("style"); if (!s || last.get(el) === s || !/#|rgb|white/.test(s)) continue; const m = mapStr(s); last.set(el, m); if (m !== s) el.setAttribute("style", m); }
-    for (const el of document.querySelectorAll("[fill],[stroke],[stop-color],[flood-color]")) for (const a of ["fill", "stroke", "stop-color", "flood-color"]) { const v = el.getAttribute(a); if (v && /#|rgb/.test(v)) { const m = mapStr(v); if (m !== v) el.setAttribute(a, m); } }
+    for (const el of document.querySelectorAll("[style]")) { const s = el.getAttribute("style"); if (!s || last.get(el) === s || !/#|rgb|hsl|white/.test(s)) continue; const m = mapStr(s); last.set(el, m); if (m !== s) el.setAttribute("style", m); }
+    for (const el of document.querySelectorAll("[fill],[stroke],[stop-color],[flood-color]")) for (const a of ["fill", "stroke", "stop-color", "flood-color"]) { const v = el.getAttribute(a); if (v && /#|rgb|hsl/.test(v)) { const m = mapStr(v); if (m !== v) el.setAttribute(a, m); } }
   }
   sweep(); setInterval(sweep, 1200);
   /* every canvas: the Signal, the curve, the wheel, the sky */
