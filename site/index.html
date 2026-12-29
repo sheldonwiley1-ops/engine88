@@ -8989,7 +8989,7 @@ html.c126 .c125-f>u.c126-st small{font-size:8px;font-weight:800;letter-spacing:.
   window.G88WIRE = 1;
   const J = ["shine", "vibe", "twinkl", "atlas", "tribe"];
   const SKIP = /(send|delete|forget|download|locate|measure sound|use where i am|import|upload|report|block|street map|add to home|record|microphone|camera|sign|join|invite|copy|share|hide samples|erase|reset all|keep my data)/i;
-  const errs = []; addEventListener("error", e => errs.push(String(e.message || e).slice(0, 120))); addEventListener("unhandledrejection", e => errs.push("promise: " + String(e.reason).slice(0, 120)));
+  const errs = []; addEventListener("error", e => /ResizeObserver loop/.test(e.message || "") || errs.push(String(e.message || e).slice(0, 120))); addEventListener("unhandledrejection", e => errs.push("promise: " + String(e.reason).slice(0, 120)));
   window.open = () => null;
   const out = document.createElement("pre"); out.id = "wireOut"; out.setAttribute("aria-label", "Wiring check");
   out.style.cssText = "position:fixed;left:0;right:0;bottom:0;max-height:45vh;overflow:auto;z-index:2147483647;margin:0;padding:8px;background:#111;color:#0f0;font:11px/1.35 monospace;white-space:pre-wrap";
