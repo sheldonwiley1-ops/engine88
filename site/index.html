@@ -4129,7 +4129,7 @@ html body #g88Row[hidden]${X}{display:none!important}
     if (!NAME[d]) return;
     if (!el) { el = document.createElement("div"); el.id = "g88Row"; el.setAttribute("aria-label", "Readings for this page"); }
     /* c28 keeps rfBar → rfHeroLine → rfTick → engCard in that order (both hidden but the line); the row goes after them */
-    const anchor = document.getElementById("engCard") || document.getElementById("rfTick") || document.getElementById("rfHeroLine");
+    const anchor0 = document.getElementById("engCard") || document.getElementById("rfTick") || document.getElementById("rfHeroLine"), cw = document.getElementById("c90Card"); const anchor = cw && anchor0 && !cw.hidden && cw.parentElement === anchor0.parentElement ? cw : anchor0;
     if (anchor) { const intro = anchor.parentElement && anchor.parentElement.querySelector(":scope>section.intro");
       const placed = el.parentElement === anchor.parentElement && (anchor.compareDocumentPosition(el) & 4) && (!intro || (el.compareDocumentPosition(intro) & 4));
       if (!placed) anchor.after(el); }   /* c28 may hang the life-wheel heading after engCard; the row then stays just below it, no tug of war */
