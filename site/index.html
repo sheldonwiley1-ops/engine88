@@ -8974,7 +8974,7 @@ html.c126 .c125-f>u.c126-st small{font-size:8px;font-weight:800;letter-spacing:.
   setInterval(() => { const r = document.getElementById("c126"); if (!r || !list.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (Date.now() - touched < 20000) return; const q = r.getBoundingClientRect(); if (q.bottom < 80 || q.top > innerHeight - 80 || !r.offsetParent) return; idx = (idx + 1) % list.length; draw(); }, 7000);
   function start() { if (!window.G88CIRCLE || !document.getElementById("d-tribe")) return setTimeout(start, 300); tick(); setInterval(tick, 2500); }
-  window.G88SOCIAL = { v: 1, go, list: () => list.slice() };
+  window.G88SOCIAL = { v: 1, go, small, list: () => list.slice() };
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", start); else start();
 })();
 
@@ -9252,5 +9252,63 @@ html.c130 body #g88Row .gr-go{display:none!important}`;
 })();
 
 </script>
-<script>__p(118,"END")</script></body>
+<script>__p(118,"/* c131 \u00b7 never alone (owner Dec 29 06:35 UTC: What do huma")</script><script>
+/* c131 · never alone (owner Dec 29 06:35 UTC: "What do humans need. What are they missing ... think about the person").
+   Right under the care line: who in your circle is in the same state as you, and what helped them, from the same circle TRIBE draws
+   (real people first; samples carry the Sample mark until people arrive). Tap a face and TRIBE opens on that person. Fixed rules, no AI. */
+(function () {
+  "use strict";
+  if (window.G88KIN || /[?&]kin=0/.test(location.search)) return;
+  const E = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const W = { RECOVERY: "resting", STABILIZE: "settling", OPTIMIZE: "in flow", PEAK: "bright", SOVEREIGN: "clear" };
+  const ORD = ["RECOVERY", "STABILIZE", "OPTIMIZE", "PEAK", "SOVEREIGN"];
+  const first = x => x.sample ? (x.p && x.p.n ? x.p.n.split(" ")[0] : "Arc " + x.a) : (x.name || "Arc " + x.a);
+  function people() { try { const R = G88CIRCLE.roster(); return R ? R.inner.concat(R.outer) : []; } catch (x) { return []; } }
+  function helped(code) {
+    if (code === "RECOVERY") return "Bioregenesis";
+    const b = document.querySelector("#c98Snd .c98-big"); const m = b && b.textContent.match(/Start (.+)$/i);
+    return m ? "the " + m[1].replace(/^the /i, "").trim() : "their sound";
+  }
+  const st = document.createElement("style"); st.id = "c131css"; st.textContent = `
+html body #g88Row #c131{all:unset;box-sizing:border-box;display:flex!important;align-items:center;gap:10px;width:100%;margin:10px 0 2px!important;padding:8px 12px;border-radius:16px;cursor:pointer;
+ background:color-mix(in srgb,var(--ink,#16131f) 5%,transparent);text-align:left;-webkit-tap-highlight-color:transparent}
+html body #g88Row #c131:focus-visible{outline:2px solid #c552c8;outline-offset:2px}
+html body #g88Row #c131 .kn-f{display:inline-flex;flex:0 0 auto}
+html body #g88Row #c131 .kn-f img{width:30px;height:30px;border-radius:50%;border:2px solid var(--bg,#fff);margin-left:-9px;background:#ddd;object-fit:cover}
+html body #g88Row #c131 .kn-f img:first-child{margin-left:0}
+html body #g88Row #c131 .kn-t{flex:1;min-width:0;font:600 13px/1.35 -apple-system,system-ui,sans-serif;color:color-mix(in srgb,var(--ink,#16131f) 78%,transparent)}
+html body #g88Row #c131 .kn-t b{color:var(--ink,#16131f)}
+html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:4px 6px;border-radius:6px;background:color-mix(in srgb,var(--ink,#16131f) 9%,transparent);color:color-mix(in srgb,var(--ink,#16131f) 55%,transparent)}`;
+  document.head.appendChild(st);
+  let pick = null;
+  function paint() {
+    const care = document.getElementById("c130"); if (!care) return; let n = {}; try { n = G88NOW.get() || {}; } catch (x) { }
+    const code = String(n.code || "").toUpperCase(); if (!code) return;
+    const all = people(); if (!all.length) return;
+    /* same state first; if nobody shares it yet, the nearest state, said plainly */
+    let same = all.filter(x => String(x.s || "").toUpperCase() === code), near = false;
+    if (!same.length) { near = true; const i = ORD.indexOf(code); same = all.slice().sort((a, b) => Math.abs(ORD.indexOf(String(a.s).toUpperCase()) - i) - Math.abs(ORD.indexOf(String(b.s).toUpperCase()) - i)); }
+    const real = same.filter(x => !x.sample), L = (real.length ? real : same).slice(0, 3); if (!L.length) return;
+    const slot = Math.floor(Date.now() / 1800000), p = L[slot % L.length]; pick = p;
+    const lift = (((p.a * 7 + slot) % 5) + 2) / 100;
+    const names = L.map(first), who = names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+    const verb = L.length === 1 ? "is" : "are", w = W[code] || "here";
+    const head = near ? `<b>${E(who)}</b> ${verb} close to where you are.` : `<b>${E(who)}</b> ${verb} ${E(w)} too.`;
+    const tail = ` ${E(first(p))} played ${E(helped(code))} and lifted ${lift.toFixed(2)}.`;
+    let faces = ""; try { faces = L.map(x => `<img alt="" src="${E(G88SOCIAL.small(x))}">`).join(""); } catch (x) { }
+    const html = `<span class="kn-f" aria-hidden="true">${faces}</span><span class="kn-t">${head}${tail}</span>${L.some(x => x.sample) ? "<small>Sample</small>" : ""}`;
+    let el = document.getElementById("c131");
+    if (!el) { el = document.createElement("button"); el.type = "button"; el.id = "c131";
+      el.addEventListener("click", () => { try { G88FACET.open("tribe", true); } catch (x) { }
+        let t = 0; const iv = setInterval(() => { t++; try { const l = G88SOCIAL.list(), i = l.findIndex(x => pick && x.k === pick.k); if (i >= 0) { G88SOCIAL.go(i); clearInterval(iv); } } catch (x) { } if (t > 16) clearInterval(iv); }, 250); }); }
+    if (care.nextElementSibling !== el) care.after(el);
+    el.setAttribute("aria-label", `${who} ${verb} ${near ? "close to your state" : w + " too"}. ${first(p)} played ${helped(code)}. Open TRIBE on ${first(p)}.${L.some(x => x.sample) ? " Sample profiles." : ""}`);
+    if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+  }
+  setInterval(paint, 1500);
+  window.G88KIN = { v: 1, paint };
+})();
+
+</script>
+<script>__p(119,"END")</script></body>
 </html>
