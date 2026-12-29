@@ -9637,7 +9637,7 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
   if (look !== "wing") return;
   document.documentElement.classList.add("lk-wing");
 
-  const cache = new Map();
+  const cache = new Map(), outs = new Set();
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   function hsl2rgb(h, s, l) { h = ((h % 360) + 360) % 360 / 360; if (!s) return [l, l, l].map(v => Math.round(v * 255));
     const f = (p, q, t) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
@@ -9662,9 +9662,9 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
     return hsl2rgb(H, S, clamp(l, .2, .9));
   }
   const hx = n => n.toString(16).padStart(2, "0");
-  function mapStr(str) {
+  function mapVal(str) {
     if (typeof str !== "string" || str.length > 400000) return str;
-    const hit = cache.get(str); if (hit != null) return hit;
+    if (outs.has(str)) return str; const hit = cache.get(str); if (hit != null) return hit;
     const out = str.replace(/#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/g, (m, x) => {
       if (x.length <= 4) x = x.split("").map(c => c + c).join("");
       const [r, g, b] = wing(parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16));
@@ -9674,12 +9674,19 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
     }).replace(/hsla?\(\s*(-?[\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%\s*([,/]\s*[\d.]+%?\s*)?\)/g, (m, h, s2, l, a) => {
       const c = wing(...hsl2rgb(+h, +s2 / 100, +l / 100)); return a ? `rgba(${c[0]},${c[1]},${c[2]},${a.replace(/^[,/]\s*/, "").trim()})` : `rgb(${c[0]},${c[1]},${c[2]})`;
     }).replace(/\b(white)\b(?=\s*[;,)!}]|\s*$)/g, "#fbf6ee");
-    if (cache.size < 20000) cache.set(str, out); return out;
+    if (cache.size < 20000) { cache.set(str, out); outs.add(out); } return out;
   }
-  window.G88LOOK.map = mapStr;
+  const mapStr = mapVal;
+  /* style sheets: only inside declaration blocks, never selectors (ids like #c130 look like colours) */
+  const mapCss = t => typeof t === "string" ? t.replace(/\{([^{}]*)\}/g, (m, d) => "{" + mapVal(d) + "}") : t;
+  /* markup: only paint attributes and style blocks */
+  const mapHtml = t => (typeof t !== "string" || !/#[0-9a-f]{3}|rgb|hsl|white/i.test(t)) ? t :
+    t.replace(/(\s(?:fill|stroke|stop-color|flood-color|color|style)\s*=\s*)("[^"]*"|'[^']*')/gi, (m, a, v) => a + v[0] + mapVal(v.slice(1, -1)) + v[0])
+     .replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/gi, (m, a, c, b) => a + mapCss(c) + b);
+  window.G88LOOK.map = mapVal;
   /* style sheets, now and later */
   const done = new WeakSet();
-  function doStyle(st) { if (done.has(st) || st.id === "c135css") return; done.add(st); const t = st.textContent; const m = mapStr(t); if (m !== t) st.textContent = m; done.add(st); }
+  function doStyle(st) { if (done.has(st) || st.id === "c135css") return; done.add(st); const t = st.textContent; const m = mapCss(t); if (m !== t) st.textContent = m; done.add(st); }
   document.querySelectorAll("style").forEach(doStyle);
   new MutationObserver(ms => { for (const m of ms) { if (m.type === "characterData" || m.type === "childList") { const t = m.target; if (t.nodeName === "STYLE") { done.delete(t); doStyle(t); } }
     for (const n of m.addedNodes || []) { if (n.nodeName === "STYLE") doStyle(n); else if (n.querySelectorAll) n.querySelectorAll("style").forEach(doStyle); } } })
@@ -9691,6 +9698,14 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
     for (const el of document.querySelectorAll("[fill],[stroke],[stop-color],[flood-color]")) for (const a of ["fill", "stroke", "stop-color", "flood-color"]) { const v = el.getAttribute(a); if (v && /#|rgb|hsl/.test(v)) { const m = mapStr(v); if (m !== v) el.setAttribute(a, m); } }
   }
   sweep(); setInterval(sweep, 1200);
+  /* colours set from code, caught where they are set */
+  const EP = Element.prototype, sa = EP.setAttribute, PAINT = /^(fill|stroke|stop-color|flood-color|color|style)$/i;
+  EP.setAttribute = function (n, v) { return sa.call(this, n, PAINT.test(n) && typeof v === "string" ? mapVal(v) : v); };
+  for (const P of ["innerHTML", "outerHTML"]) { const d = Object.getOwnPropertyDescriptor(EP, P); if (d && d.set) Object.defineProperty(EP, P, { configurable: true, get: d.get, set(v) { d.set.call(this, mapHtml(v)); } }); }
+  const iah = EP.insertAdjacentHTML; EP.insertAdjacentHTML = function (w, h) { return iah.call(this, w, mapHtml(h)); };
+  const CS = CSSStyleDeclaration.prototype, sp = CS.setProperty; CS.setProperty = function (n, v, pr) { return sp.call(this, n, typeof v === "string" ? mapVal(v) : v, pr); };
+  for (const P of ["cssText", "background", "backgroundColor", "backgroundImage", "color", "borderColor", "borderTopColor", "borderBottomColor", "borderLeftColor", "borderRightColor", "outlineColor", "boxShadow", "textShadow", "fill", "stroke", "stopColor", "caretColor", "accentColor", "textDecorationColor", "columnRuleColor", "border", "borderTop", "borderBottom", "borderLeft", "borderRight", "outline"]) {
+    const d = Object.getOwnPropertyDescriptor(CS, P); if (d && d.set) Object.defineProperty(CS, P, { configurable: true, get: d.get, set(v) { d.set.call(this, typeof v === "string" ? mapVal(v) : v); } }); }
   /* every canvas: the Signal, the curve, the wheel, the sky */
   const C2 = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype;
   if (C2) for (const p of ["fillStyle", "strokeStyle", "shadowColor"]) { const d = Object.getOwnPropertyDescriptor(C2, p); if (!d || !d.set) continue;
