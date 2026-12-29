@@ -9250,7 +9250,9 @@ html.c130 body #g88Row .gr-go{display:none!important}
   document.head.appendChild(st);
   document.documentElement.classList.add("c130");
   function paint() {
-    const row = document.getElementById("g88Row"); if (!row || row.hidden) return; const n = now(); if (!n.code) return;
+    const row = document.getElementById("g88Row"); if (!row || row.hidden) return;
+    /* paint only once your 22 layers sit above the banner, so nothing lands and then moves */
+    const wh = document.querySelector("[aria-label=\"22 layers of life and quotients\"]"); if (wh && !(wh.compareDocumentPosition(row) & 4)) return; const n = now(); if (!n.code) return;
     const R = ready(), rec = String(n.code).toUpperCase() === "RECOVERY";
     const label = rec ? "Start Bioregenesis · 15 min" : R.t;
     let el = document.getElementById("c130");
