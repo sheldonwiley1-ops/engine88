@@ -9004,6 +9004,8 @@ html.c126 .c125-f>u.c126-st small{font-size:8px;font-weight:800;letter-spacing:.
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await wait(120);
     return { n, err: errs.slice(e0) };
   }
+  const DEEP = /[?&]wire=1/.test(location.search);
+  const all = () => [...document.querySelectorAll("button,[role=button],summary,[role=tab]")].filter(vis);
   async function run() {
     document.body.appendChild(out); log("wiring check · " + new Date().toISOString());
     let total = 0, dead = 0, bad = 0;
@@ -9019,9 +9021,15 @@ html.c126 .c125-f>u.c126-st small{font-size:8px;font-weight:800;letter-spacing:.
         const t = label(e); if (!t || seen.has(t)) continue; seen.add(t);
         if (SKIP.test(t)) { log("   skip  " + t); continue; }
         total++;
+        const before = new Set(all());
         const r = await press(e);
         if (r.err.length) { bad++; log("   ERROR " + t + " → " + r.err.join(" | ")); }
         else if (!r.n) { dead++; log("   DEAD  " + t); }
+        /* one level deeper: whatever this control opened, press each new control in it too */
+        if (DEEP && r.n) { const fresh = all().filter(x => !before.has(x) && !x.closest("#wireOut")).slice(0, 30); const sub = new Set();
+          for (const f of fresh) { if (!f.isConnected || !vis(f)) continue; const ft = label(f); if (!ft || sub.has(ft) || seen.has(ft)) continue; sub.add(ft); if (SKIP.test(ft)) continue; total++;
+            const r2 = await press(f); if (r2.err.length) { bad++; log("   ERROR " + t + " › " + ft + " → " + r2.err.join(" | ")); } else if (!r2.n) { dead++; log("   DEAD  " + t + " › " + ft); } }
+          if (fresh.length) log("   ok    " + t + " · " + sub.size + " inside"); }
         try { if (G88FACET.cur() !== k) { G88FACET.open(k, false); await wait(400); } } catch (x) { }
       }
     }
@@ -9032,5 +9040,104 @@ html.c126 .c125-f>u.c126-st small{font-size:8px;font-weight:800;letter-spacing:.
 })();
 
 </script>
-<script>__p(115,"END")</script></body>
+<script>__p(115,"/* c128 \u00b7 try now (owner Dec 29 03:43 UTC: How can we conti")</script><script>
+/* c128 · try now (owner Dec 29 03:43 UTC: "How can we continue to better enhance and optimize everything at the same time highlighting
+   many of our bad ass components. I understand that the User is going to have to dig for them at times. I just want everything to be
+   accessible, simple actionable, functional wired correctly and sparkling.")
+   Under your signal, three of MOONSHINE's strongest pieces wait as one row, picked for your state and turning over each hour, so the
+   deep parts surface without digging. A tap opens the facet in place and presses the real control: nothing here is a copy. If the
+   control cannot be found, the facet still opens, so a tap never lands on nothing. Fixed rules, no AI. */
+(function () {
+  "use strict";
+  if (window.G88SPOT || /[?&]spot=0/.test(location.search)) return;
+  const txt = e => (e && e.textContent || "").replace(/\s+/g, " ").trim();
+  const lab = e => (e.getAttribute("aria-label") || "") + " " + txt(e);
+  /* each piece: where it lives, how to find its control, and its one line */
+  const P = {
+    bio:   { k: "vibe",   ic: "◉", t: "Bioregenesis",     d: "15 min up the harmonic ladder", f: () => q("#d-vibe button, main button", /^\s*15 min\s*Bioregenesis|Start Bioregenesis/i) },
+    zoom:  { k: "vibe",   ic: "◎", t: "Zoom Out",          d: "45 min, guided by a warm voice", f: () => q("#d-vibe button", /Zoom Out/i) },
+    jour:  { k: "vibe",   ic: "▶", t: "Your journey",      d: "the healing music your state calls for", f: () => q("#d-vibe button", /^Start .*journey/i) },
+    studio:{ k: "vibe",   ic: "♥", t: "Studio",            d: "your heartbeat is the kick", f: () => q("#d-vibe button", /^Studio$/i) },
+    bank:  { k: "vibe",   ic: "♪", t: "Sound Bank",        d: "every tone, tuned to your arc", f: () => q("#d-vibe button", /^Sound Bank$/i) },
+    guide: { k: "vibe",   ic: "☾", t: "Guided sessions",   d: "12 voices, pick the one that fits", f: () => q("#d-vibe button", /^Guided sessions$/i) },
+    h3d:   { k: "twinkl", ic: "✦", t: "88 Heavens in 3D",  d: "all 88 arcs as worlds", f: () => q("#d-twinkl button", /88 Heavens/i) },
+    bodies:{ k: "twinkl", ic: "✧", t: "The sky above you", d: "every body on its arc, now", f: () => q("#d-twinkl button", /bodies above you now/i) },
+    kath:  { k: "atlas",  ic: "✡", t: "Kathara grid",      d: "12 centres, 15 dimensions", f: () => q("#d-atlas [role=tab], #d-atlas button", /^Kathara$/i) },
+    globe: { k: "atlas",  ic: "◍", t: "The 88 nodes",      d: "Earth's grid, on a globe", f: () => q("#d-atlas [role=tab]", /^Globe$/i) },
+    here:  { k: "atlas",  ic: "≈", t: "Here and now",      d: "air, field and Schumann where you are", f: () => q("#d-atlas button", /Read the next hours/i) },
+    quo:   { k: null,  ic: "◈", t: "Quotients",         d: "the other wheel of your SHINE", f: () => q("#d-signal [role=tab], main [role=tab]", /^Quotients$/i) },
+    chan:  { k: "tribe",  ic: "#", t: "Channels",          d: "rooms where your tribe talks", f: () => q("#d-tribe button", /^Channels$/i) },
+    two:   { k: "tribe",  ic: "♫", t: "Hear you two",      d: "your arc and theirs, together", f: () => q("#c126 [data-so=hear]", /Hear you two/i) },
+    comp:  { k: null,     ic: "✣", t: "Your compass",      d: "where your arc sits in all 88", f: () => q("main button", /Open the GATE88 compass/i) }
+  };
+  /* what each state reaches for first, then what turns over with the hour */
+  const BY = {
+    RECOVERY:  ["bio", "zoom", "jour", "guide", "chan", "two"],
+    STABILIZE: ["jour", "here", "kath", "guide", "bodies", "two"],
+    OPTIMIZE:  ["studio", "h3d", "quo", "bank", "globe", "comp"],
+    PEAK:      ["studio", "chan", "h3d", "two", "kath", "bank"],
+    SOVEREIGN: ["comp", "kath", "h3d", "chan", "studio", "quo"]
+  };
+  function q(sel, re) { return [...document.querySelectorAll(sel)].find(e => re.test(lab(e).trim()) || re.test(txt(e))); }
+  const now = () => { try { return G88NOW.get() || {}; } catch (x) { return {}; } };
+  function pick() { const c = String(now().code || "STABILIZE").toUpperCase(), L = BY[c] || BY.STABILIZE, h = new Date().getHours();
+    return [L[0], L[1 + (h % (L.length - 1))], L[1 + ((h + 2) % (L.length - 1))]].filter((v, i, a) => a.indexOf(v) === i).slice(0, 3); }
+
+  const st = document.createElement("style"); st.id = "c128css"; st.textContent = `
+html body #c128{margin:14px 0 6px!important;padding:0!important}
+html body #c128 .tn-h{display:flex!important;align-items:baseline;gap:10px;margin:0 2px 9px!important;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+html body #c128 .tn-h b{background:linear-gradient(90deg,#9b5de5,#ef4f8c 55%,#f59b2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+html body #c128 .tn-h span{font-weight:700;letter-spacing:.08em;color:color-mix(in srgb,var(--ink,#16131f) 45%,transparent)}
+html body #c128 .tn-r{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}
+html body #c128 .tn-c{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:96px;padding:12px 11px 11px;border-radius:18px;position:relative;overflow:hidden;
+ background:color-mix(in srgb,var(--ink,#16131f) 4%,transparent);border:1px solid color-mix(in srgb,var(--ink,#16131f) 9%,transparent);-webkit-tap-highlight-color:transparent;transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .4s}
+html body #c128 .tn-c::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%);transform:translateX(-60%);animation:tnSp 7s ease-in-out infinite;animation-delay:var(--tn-d,0s);pointer-events:none}
+html body #c128 .tn-c:active{transform:scale(.97)}
+html body #c128 .tn-c:focus-visible{outline:2px solid #c552c8;outline-offset:2px}
+html body #c128 .tn-c i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;color:#fff;background:linear-gradient(135deg,var(--c128s,#2fbf8f),#ef4f8c 75%,#f59b2e)}
+html body #c128 .tn-c b{font-size:13.5px;font-weight:800;line-height:1.2;color:var(--ink,#16131f);margin-top:4px}
+html body #c128 .tn-c em{font-style:normal;font-size:11.5px;line-height:1.3;color:color-mix(in srgb,var(--ink,#16131f) 58%,transparent)}
+@keyframes tnSp{0%,70%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+@media (prefers-reduced-motion:reduce){html body #c128 .tn-c::after{animation:none;display:none}}
+@media (max-width:360px){html body #c128 .tn-c em{display:none}}`;
+  document.head.appendChild(st);
+
+  const SC = { RECOVERY: "#46d2f0", STABILIZE: "#2fbf8f", OPTIMIZE: "#9b5de5", PEAK: "#ef4f8c", SOVEREIGN: "#f59b2e" };
+  let keyNow = "";
+  function mount() {
+    const ch = document.getElementById("g88Chord"), m = document.querySelector("body>main"); if (!ch || !m) return null;
+    let r = document.getElementById("c128");
+    if (!r) { r = document.createElement("section"); r.id = "c128"; r.setAttribute("aria-label", "Try now");
+      r.innerHTML = `<div class="tn-h"><b>Try now</b><span></span></div><div class="tn-r"></div>`;
+      r.addEventListener("click", e => { const c = e.target.closest(".tn-c"); if (c) go(c.dataset.p); }); }
+    if (ch.parentElement === m && ch.nextElementSibling !== r) ch.after(r);
+    return r;
+  }
+  function paint() {
+    const r = mount(); if (!r) return; const n = now(), ids = pick(), key = ids.join(",") + (n.code || "");
+    r.style.setProperty("--c128s", SC[String(n.code || "").toUpperCase()] || "#2fbf8f");
+    if (key === keyNow) return; keyNow = key;
+    r.querySelector(".tn-h span").textContent = "for " + (n.code ? n.code.charAt(0) + n.code.slice(1).toLowerCase() : "you");
+    r.querySelector(".tn-r").innerHTML = ids.map((id, i) => { const p = P[id]; return `<button type="button" class="tn-c" data-p="${id}" style="--tn-d:${i * 1.3}s" aria-label="${p.t}: ${p.d}"><i aria-hidden="true">${p.ic}</i><b>${p.t}</b><em>${p.d}</em></button>`; }).join("");
+  }
+  /* open the facet in place, show its depth if the control sits there, then press the real control */
+  function go(id) {
+    const p = P[id]; if (!p) return;
+    if (p.k) { try { G88FACET.open(p.k, true); } catch (x) { } }
+    let tries = 0;
+    const hit = () => {
+      if (p.k) { const s = document.getElementById("d-" + p.k), mb = s && s.querySelector(":scope>.pg-more>button"); if (mb && s.classList.contains("pg-quiet") && !p.f()) mb.click(); }
+      const el = p.f();
+      if (el) { setTimeout(() => el.click(), 300); return; }
+      if (tries++ < 12) setTimeout(hit, 250);
+    };
+    setTimeout(hit, p.k ? 700 : 0);
+  }
+  function start() { paint(); setInterval(paint, 5000); }
+  window.G88SPOT = { v: 1, go, pick, pieces: () => Object.keys(P) };
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", start); else start();
+})();
+
+</script>
+<script>__p(116,"END")</script></body>
 </html>
