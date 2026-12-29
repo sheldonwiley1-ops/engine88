@@ -9457,31 +9457,32 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
     const Wc = Math.max(2, Math.round(cv.clientWidth * d)), Hc = Math.max(2, Math.round(cv.clientHeight * d));
     if (cv.width !== Wc || cv.height !== Hc) { cv.width = Wc; cv.height = Hc; }
     const g = cv.getContext("2d"); g.clearRect(0, 0, Wc, Hc);
-    const N = 60 + (v.arc % 8) * 6, wind = 1.1 + (v.arc % 5) * .18;                 /* strands and winding from the arc */
+    const N = 54 + (v.arc % 8) * 3, wind = .45 + (v.arc % 5) * .09;                 /* strands and winding from the arc */
     const sec = t / 1000, breath = Math.sin(2 * Math.PI * sec * v.br / 60);       /* one cycle per breath */
     const beat = Math.pow(Math.max(0, Math.cos(Math.PI * ((sec * v.bpm / 60) % 1))), 12); /* a short lift on each beat */
     const lean = (1 - v.h) * .22, twist = (1 - v.h) * 1.6;                         /* less whole: leans and twists more */
-    const top = Hc * .06, bot = Hc * .94, len = bot - top, cx = Wc / 2, W = Wc * .42 * (1 + .05 * breath);
+    const top = Hc * .06, bot = Hc * .94, len = bot - top, cx = Wc / 2, W = Wc * .46 * (1 + .06 * breath);
     const grad = g.createLinearGradient(0, bot, 0, top);
     grad.addColorStop(0, "#5ff3ff"); grad.addColorStop(.35, "#6f7bff"); grad.addColorStop(.7, "#a35cff"); grad.addColorStop(1, "#ff4fd8");
-    g.globalCompositeOperation = "lighter"; g.lineWidth = Math.max(.6, .55 * d); g.strokeStyle = grad;
+    g.globalCompositeOperation = "lighter"; g.lineWidth = Math.max(1, .9 * d); g.strokeStyle = grad;
     const rot = sec * .25, sway = .08 * Math.sin(2 * Math.PI * sec * v.br / 60 * .5);
     const STEPS = 64;
     for (let i = 0; i < N; i++) {
       const th = 2 * Math.PI * i / N;
       g.beginPath();
-      let frontSum = 0;
+      let frontSum = 0, edge = 0;
       for (let k = 0; k <= STEPS; k++) {
         const u = k / STEPS;                                                        /* 0 root, 1 crown */
-        const env = Math.pow(Math.sin(Math.PI * u), .85) * (1 + .18 * Math.sin(Math.PI * u * .9 - .6)); /* fuller low, tapering up */
+        const env = Math.pow(Math.sin(Math.PI * u), 1.15) * (1 + .22 * Math.sin(Math.PI * u * .9 - .6)); /* fuller low, tapering up */
         const ang = th + rot + wind * u * Math.PI + twist * Math.sin(Math.PI * u + sec * .4);
         const axis = cx + W * (lean * Math.sin(Math.PI * u) * Math.sin(sec * .3) + sway * Math.sin(Math.PI * u));
         const x = axis + W * env * Math.sin(ang), y = bot - len * u;
-        frontSum += Math.cos(ang);
+        frontSum += Math.cos(ang); edge += Math.abs(Math.sin(ang));
         if (k) g.lineTo(x, y); else g.moveTo(x, y);
       }
       const front = .5 + .5 * (frontSum / (STEPS + 1));                             /* strands facing you glow brighter */
-      g.globalAlpha = (.08 + .32 * front) * (1 + .5 * beat);
+      const rim = edge / (STEPS + 1);                                               /* strands near the outline catch the light */
+      g.globalAlpha = Math.min(1, (.06 + .3 * front + .35 * rim * rim) * (1 + .5 * beat));
       g.stroke();
     }
     /* root and crown: two small lights */
