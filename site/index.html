@@ -9461,20 +9461,20 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
     const sec = t / 1000, bf = v.br / 60, breath = Math.sin(2 * Math.PI * sec * bf); /* one cycle per breath */
     const beat = Math.pow(Math.max(0, Math.cos(Math.PI * ((sec * v.bpm / 60) % 1))), 12); /* a short lift on each beat */
     const loose = .35 + (1 - v.h) * .65;                                           /* low H: strands wander and cross more */
-    const top = Hc * .05, bot = Hc * .95, len = bot - top, cx = Wc / 2, W = Wc * .47 * (1 + .07 * breath);
+    const top = Hc * .05, bot = Hc * .95, len = bot - top, cx = Wc / 2, W = Wc * .38 * (1 + .06 * breath);
     const grad = g.createLinearGradient(0, bot, 0, top);
     grad.addColorStop(0, "#5ff3ff"); grad.addColorStop(.3, "#4f8dff"); grad.addColorStop(.62, "#8a5cff"); grad.addColorStop(1, "#ff4fd8");
     g.globalCompositeOperation = "lighter"; g.lineWidth = Math.max(1, 1 * d); g.strokeStyle = grad;
     const STEPS = 72;
     /* the outline: a petal, narrow neck to the crown, full below the middle; it breathes and sways as one */
     const env = u => Math.pow(Math.sin(Math.PI * Math.pow(u, .82)), 1.05) * (1 - .25 * u);
-    const bend = u => Math.sin(Math.PI * u) * (.16 * Math.sin(2 * Math.PI * sec * bf * .5) + .1 * (1 - v.h) * Math.sin(sec * .23 + u * 2.2));
+    const bend = u => Math.sin(Math.PI * u) * (.09 * Math.sin(2 * Math.PI * sec * bf * .5) + .06 * (1 - v.h) * Math.sin(sec * .23 + u * 2.2));
     for (let i = 0; i < N; i++) {
       const s = -1 + 2 * i / (N - 1), ss = Math.sign(s) * Math.pow(Math.abs(s), .8);  /* -1 left edge .. 1 right edge */
       g.beginPath();
       for (let k = 0; k <= STEPS; k++) {
         const u = k / STEPS;                                                        /* 0 root, 1 crown */
-        const wave = loose * .5 * Math.sin(2 * Math.PI * (u * 1.15 - sec * bf * .35) + ss * 2.4) * Math.sin(Math.PI * u);
+        const wave = loose * .42 * Math.sin(2 * Math.PI * (u * 1.15 - sec * bf * .35) + ss * 2.4) * Math.sin(Math.PI * u);
         const x = cx + W * (bend(u) + env(u) * (ss + wave * (1 - .55 * Math.abs(ss))));
         const y = bot - len * u;
         if (k) g.lineTo(x, y); else g.moveTo(x, y);
