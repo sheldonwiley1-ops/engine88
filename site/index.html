@@ -8979,5 +8979,58 @@ html.c126 .c125-f>u.c126-st small{font-size:8px;font-weight:800;letter-spacing:.
 })();
 
 </script>
-<script>__p(114,"END")</script></body>
+<script>__p(114,"/* c127 \u00b7 wiring check (owner Dec 29 03:43 UTC: I just want")</script><script>
+/* c127 · wiring check (owner Dec 29 03:43 UTC: "I just want everything to be accessible, simple actionable, functional wired correctly
+   and sparkling"). Runs only with ?wire=1 in the address: opens each facet, presses every visible control in it, and lists any that
+   do nothing (no change on the page within a moment) or throw an error. Nothing runs for anyone else. */
+(function () {
+  "use strict";
+  if (!/[?&]wire=1/.test(location.search) || window.G88WIRE) return;
+  window.G88WIRE = 1;
+  const J = ["shine", "vibe", "twinkl", "atlas", "tribe"];
+  const SKIP = /(send|delete|forget|download|locate|measure sound|use where i am|import|upload|report|block|street map|add to home|record|microphone|camera|sign|join|invite|copy|share|hide samples|erase|reset all|keep my data)/i;
+  const errs = []; addEventListener("error", e => errs.push(String(e.message || e).slice(0, 120))); addEventListener("unhandledrejection", e => errs.push("promise: " + String(e.reason).slice(0, 120)));
+  window.open = () => null;
+  const out = document.createElement("pre"); out.id = "wireOut"; out.setAttribute("aria-label", "Wiring check");
+  out.style.cssText = "position:fixed;left:0;right:0;bottom:0;max-height:45vh;overflow:auto;z-index:2147483647;margin:0;padding:8px;background:#111;color:#0f0;font:11px/1.35 monospace;white-space:pre-wrap";
+  const log = t => { out.textContent += t + "\n"; };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const label = e => (e.getAttribute("aria-label") || e.textContent || e.title || "").replace(/\s+/g, " ").trim().slice(0, 80);
+  function vis(e) { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 3 && r.height > 3 && cs.visibility !== "hidden" && cs.display !== "none" && !e.closest("[hidden]") && (e.offsetParent || cs.position === "fixed"); }
+  async function press(e) {
+    let n = 0; const mo = new MutationObserver(r => { n += r.length; }); mo.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+    const e0 = errs.length; try { e.scrollIntoView({ block: "center" }); e.click(); } catch (x) { errs.push("click: " + x); }
+    await wait(800); mo.disconnect();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await wait(120);
+    return { n, err: errs.slice(e0) };
+  }
+  async function run() {
+    document.body.appendChild(out); log("wiring check · " + new Date().toISOString());
+    let total = 0, dead = 0, bad = 0;
+    for (const k of J) {
+      try { G88FACET.open(k, false); } catch (x) { }
+      await wait(1500);
+      const s = document.getElementById("d-" + k); if (!s) { log(k + ": no section"); continue; }
+      const mb = s.querySelector(":scope>.pg-more>button"); if (mb && s.classList.contains("pg-quiet")) { mb.click(); await wait(600); }
+      const seen = new Set(), list = [...s.querySelectorAll("button,[role=button],summary,[role=tab]")].filter(e => vis(e) && !e.classList.contains("c125-f"));
+      log("== " + k.toUpperCase() + " · " + list.length + " controls");
+      for (const e of list) {
+        if (!e.isConnected || !vis(e)) continue;
+        const t = label(e); if (!t || seen.has(t)) continue; seen.add(t);
+        if (SKIP.test(t)) { log("   skip  " + t); continue; }
+        total++;
+        const r = await press(e);
+        if (r.err.length) { bad++; log("   ERROR " + t + " → " + r.err.join(" | ")); }
+        else if (!r.n) { dead++; log("   DEAD  " + t); }
+        try { if (G88FACET.cur() !== k) { G88FACET.open(k, false); await wait(400); } } catch (x) { }
+      }
+    }
+    log(`done · ${total} pressed · ${dead} did nothing · ${bad} errors`);
+    out.dataset.done = "1";
+  }
+  setTimeout(run, 9000);
+})();
+
+</script>
+<script>__p(115,"END")</script></body>
 </html>
