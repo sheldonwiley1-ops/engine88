@@ -9182,5 +9182,75 @@ html.c129 .c129-tip.on{opacity:1}`;
 })();
 
 </script>
-<script>__p(117,"END")</script></body>
+<script>__p(117,"/* c130 \u00b7 care first (owner Dec 29 06:35 UTC: What do human")</script><script>
+/* c130 · care first (owner Dec 29 06:35 UTC: "What do humans need. What are they missing. What are we offering. How do we deliver it in
+   the simplest most careful form ... I mean with care ... think about the person. The human. A light being.").
+   The banner under your 22 layers now speaks to you before it shows numbers: one plain sentence about how you are right now, how you
+   have moved since you opened MOONSHINE, and one button that starts what helps your state (the session your reading readied, or
+   Bioregenesis when your body asks for rest). Every page's own sound stays in its own part, one tap away. Fixed rules, no AI. */
+(function () {
+  "use strict";
+  if (window.G88CARE || /[?&]care=0/.test(location.search)) return;
+  const E = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const now = () => { try { return G88NOW.get() || {}; } catch (x) { return {}; } };
+  const SC = { RECOVERY: "#46d2f0", STABILIZE: "#2fbf8f", OPTIMIZE: "#9b5de5", PEAK: "#ef4f8c", SOVEREIGN: "#f59b2e" };
+  let h0 = null; const t0 = Date.now();
+  function ready() {
+    const b = document.querySelector("#c98Snd .c98-big"); const t = b ? b.textContent.replace(/^\W+/, "").trim() : "";
+    return { b, t: t || "Play your sound", name: (t.match(/^Start (.+)$/i) || [])[1] || "" };
+  }
+  /* one sentence for each state, in the app's own words; it names what helps and never a diagnosis */
+  function line(n, R) {
+    const c = String(n.code || "").toUpperCase(), j = R.name ? "the " + R.name.replace(/^the /i, "") : "your sound";
+    const S = {
+      RECOVERY:  "Your body is asking for rest. Bioregenesis is ready whenever you are.",
+      STABILIZE: `You're settling. ${cap(j)} can help you land.`,
+      OPTIMIZE:  `You're finding your flow. ${cap(j)} keeps it going.`,
+      PEAK:      `You're bright right now. Let ${j} hold it, or share it with your tribe.`,
+      SOVEREIGN: `You're whole and clear. ${cap(j)} is here when you want it.`
+    }[c];
+    return S || "Your signal is reading. Your sound is ready.";
+  }
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  function shift(n) {
+    const h = +n.h; if (!isFinite(h)) return ""; if (h0 == null) { h0 = h; return ""; }
+    const d = h - h0, m = Math.round((Date.now() - t0) / 60000); if (m < 2 || Math.abs(d) < .02) return "";
+    return d > 0 ? `You've lifted ${d.toFixed(2)} since you opened MOONSHINE.` : `You've come down ${Math.abs(d).toFixed(2)} since you opened. Be easy with yourself.`;
+  }
+  const st = document.createElement("style"); st.id = "c130css"; st.textContent = `
+html body #g88Row #c130{display:block!important;margin:4px 0 12px!important;text-align:center}
+html body #g88Row #c130 p{margin:0 auto!important;max-width:30em;font-size:17px;line-height:1.4;font-weight:600;color:var(--ink,#16131f)}
+html body #g88Row #c130 p.cr-s{margin-top:4px!important;font-size:13px;font-weight:600;color:color-mix(in srgb,var(--ink,#16131f) 58%,transparent)}
+html body #g88Row #c130 button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:12px 0 0;padding:14px 18px;border-radius:999px;
+ font:700 16px/1.2 -apple-system,system-ui,sans-serif;color:#fff;background:linear-gradient(90deg,#9b5de5,#ef4f8c 55%,#f59b2e);box-shadow:0 8px 22px color-mix(in srgb,var(--c130s,#2fbf8f) 30%,transparent);-webkit-tap-highlight-color:transparent;transition:transform .2s}
+html body #g88Row #c130 button:active{transform:scale(.98)}
+html body #g88Row #c130 button:focus-visible{outline:2px solid #c552c8;outline-offset:3px}
+html body #g88Row #c130 button i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.25);font-size:12px}
+html.c130 body #g88Row .gr-go{display:none!important}`;
+  document.head.appendChild(st);
+  document.documentElement.classList.add("c130");
+  function paint() {
+    const row = document.getElementById("g88Row"); if (!row || row.hidden) return; const n = now(); if (!n.code) return;
+    const R = ready(), rec = String(n.code).toUpperCase() === "RECOVERY";
+    const label = rec ? "Start Bioregenesis · 15 min" : R.t;
+    let el = document.getElementById("c130");
+    if (!el) { el = document.createElement("div"); el.id = "c130"; el.setAttribute("role", "group"); el.setAttribute("aria-label", "How you are, and what helps");
+      el.addEventListener("click", e => { if (!e.target.closest("button")) return; e.preventDefault(); try { if (navigator.vibrate) navigator.vibrate(8); } catch (x) { }
+        if (String(now().code).toUpperCase() === "RECOVERY") { const b = document.getElementById("g88Bio"); if (b) { b.click(); return; } }
+        const r = ready(); if (r.b) r.b.click(); else { const h = document.getElementById("heroPlay"); if (h) h.click(); } }); }
+    /* right under the greeting, so the banner reads: hello, how you are, what helps, then your numbers */
+    const greet = [...row.querySelectorAll("p")].find(p => /^(Still up|Good morning|Good afternoon|Good evening|Late night)\b/.test(p.textContent.trim()));
+    const host = greet ? greet.parentElement : row;
+    if (greet) { if (greet.nextElementSibling !== el) greet.after(el); } else if (row.firstElementChild !== el) row.prepend(el);
+    el.style.setProperty("--c130s", SC[String(n.code).toUpperCase()] || "#2fbf8f");
+    const html = `<p>${E(line(n, R))}</p>${shift(n) ? `<p class="cr-s">${E(shift(n))}</p>` : ""}<button type="button"><i aria-hidden="true">▶</i>${E(label)}</button>`;
+    if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+    void host;
+  }
+  setInterval(paint, 1000);
+  window.G88CARE = { v: 1, paint };
+})();
+
+</script>
+<script>__p(118,"END")</script></body>
 </html>
