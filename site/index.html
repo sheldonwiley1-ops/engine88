@@ -9558,7 +9558,7 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
   function place() {
     if (!dock.isConnected) document.documentElement.appendChild(dock); /* outside the page body, so no page layer can cover or move her */
     const nav = document.querySelector("nav[aria-label^='Your journey']"), r = nav && nav.getBoundingClientRect();
-    dock.style.bottom = ((r && r.height && r.top < innerHeight ? innerHeight - r.top : 0) + 14) + "px";
+    dock.style.setProperty("bottom", ((r && r.height && r.top < innerHeight ? innerHeight - r.top : 84) + 14) + "px", "important");
     dock.style.opacity = document.getElementById("c132a") || document.getElementById("c134") ? "0" : "1";
     if (!stopDock && window.G88FORM) stopDock = G88FORM.live(dock.querySelector("canvas"));
   }
