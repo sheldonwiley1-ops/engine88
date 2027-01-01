@@ -9927,7 +9927,7 @@ html.lk-wing [aria-label="The 22 layers of life"]{filter:sepia(.62) saturate(.78
      thing you carry (c132).
    - The end of every page closes on her again, small and breathing above the line (c132).
    - Gaps closed: the open movement's row no longer repeats the words of the panel under it; closed rows show their whole line on two
-     lines instead of cutting off with "…"; the chord chip in the top bar no longer gets clipped.
+     lines instead of cutting off with "…"; the chord chip in the top bar no longer gets clipped; on a phone, while your signal rides in the top bar, the date and the line switch step aside so it reads whole (they return at the top).
    Reads G88CHORD (the chord line's own voices and live clock); computes nothing new. Fixed math, no AI. Still when the device asks for
    reduced motion; paused in the background. */
 (function () {
@@ -9939,7 +9939,8 @@ html body #c106bg{display:none!important}
 html body #c136bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:block}
 html.c125 .c125-f>span{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 html.c125 .c125-open>.c125-f>span{visibility:hidden}
-#c119pl{flex:none!important;position:relative;z-index:1}#c111sig{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}`;
+#c119pl{flex:none!important;position:relative;z-index:1}#c111sig{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:620px){html body header.top:has(#c111sig.on) [aria-label^="Weather, date and time"],html body header.top:has(#c111sig.on) [aria-label^="SIGNAL line"]{display:none!important}}`;
   document.head.appendChild(st);
   const RM = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (x) { return false; } };
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
