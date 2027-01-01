@@ -10092,5 +10092,147 @@ html.c125 .c125-open>.c125-f>span{visibility:hidden}
 })();
 
 </script>
-<script>__p(125,"END")</script></body>
+<script>__p(125,"/* c138 \u00b7 Your arc's palette (owner Dec 29 21:48 UTC, layers")</script><script>
+/* c138 · Your arc's palette (owner Dec 29 21:48 UTC, layers-of-life: "there should be a branding Palette for each arc. Rather then
+   toggling views we provide the look that the 'mood' indicates... Use it in the build as a foundational component." Jan 1 21:53 UTC:
+   "Let's make that everything right now." Jan 1 21:55 UTC: "it should just automatically be that based on the arc/state of the
+   signal. If they wanna make it a particular tone like light and dark, they can do that, but we go ahead and show them where they are
+   in color form with their own individual ... bespoke pallet.")
+   The same palettes the Layers of Life universe uses: his colour wheel (12 colours sampled from his Dec 29 reference), one turn per 12
+   arcs with A (arc 49, 432 Hz) on Yellow; his NOTE_MOODS grade picks the scheme: GREAT = analogous, GOOD = triadic, BAD/UGLY =
+   complementary (the tritone sits opposite A on the wheel, the interval his record grades ugly).
+   How it reaches everything: like Wing, every colour the app paints (style sheets, inline styles, SVG, every canvas: the Signal, the
+   curve, the wheel, the silk) passes through one map. Greys, blacks and whites are left alone; every coloured hue takes the hue of one
+   of the arc's palette colours and keeps its own lightness and strength, so text and contrast hold. Light and Dark still choose the tone.
+   Follows the live arc (the arc in focus, else the signal's arc) and repaints when it changes. Wing keeps its own five colours.
+   Fixed math, no AI. Off for testing with ?c138=0. */
+(function () {
+  "use strict";
+  if (window.G88ARCPAL || /[?&]c138=0\b/.test(location.search)) return;
+  const PAL12 = ["#FFF490", "#F9E380", "#FFCD88", "#FFA894", "#F98089", "#F9B7C5", "#C193B8", "#A8B7E0", "#88D2F7", "#81E8E5", "#B7E5A5", "#EAEFAC"];
+  const PALN = ["Yellow", "Yellow-orange", "Orange", "Red-orange", "Red", "Red-violet", "Violet", "Blue-violet", "Blue", "Blue-green", "Green", "Yellow-green"];
+  const PCN = ["A", "A#", "B", "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#"];
+  const PGRADE = { A: "GREAT", "A#": "UGLY", B: "BAD", C: "GOOD", "C#": "GOOD", D: "GREAT", "D#": "UGLY", E: "GREAT", F: "GOOD", "F#": "GOOD", G: "BAD", "G#": "UGLY" };
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  function hsl2rgb(h, s, l) { h = ((h % 360) + 360) % 360 / 360; if (!s) return [l, l, l].map(v => Math.round(v * 255));
+    const f = (p, q, t) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+    const q2 = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q2; return [f(p, q2, h + 1 / 3), f(p, q2, h), f(p, q2, h - 1 / 3)].map(v => Math.round(v * 255)); }
+  function rgb2hsl(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; if (mx === mn) return [0, 0, l];
+    const d = mx - mn, s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); let h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, s, l]; }
+  const lin = v => { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+  const lum = (r, g, b) => .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(b);
+  const hex2hsl = x => rgb2hsl(parseInt(x.slice(1, 3), 16), parseInt(x.slice(3, 5), 16), parseInt(x.slice(5, 7), 16));
+
+  /* the palette of one arc, exactly as the Layers of Life universe builds it */
+  function palOf(arc) {
+    arc = clamp(Math.round(+arc || 49), 1, 88);
+    const p = (arc - 1) % 12, note = PCN[p], grade = PGRADE[note];
+    const scheme = grade === "GREAT" ? "Analogous" : grade === "GOOD" ? "Triadic" : "Complementary";
+    const ps = scheme === "Analogous" ? [p, (p + 11) % 12, (p + 1) % 12] : scheme === "Triadic" ? [p, (p + 4) % 12, (p + 8) % 12] : [p, (p + 6) % 12];
+    return { arc, note, grade, scheme, cols: ps.map(i => PAL12[i]), names: ps.map(i => PALN[i]) };
+  }
+
+  /* the map: the app's own colour families each take one of the arc's colours. Pinks and reds (the heart of the brand) take the
+     arc's own colour; violets, blues and cyans take the second; oranges, yellows and greens the third (the second again when the
+     scheme has two). Lightness and strength stay the colour's own. */
+  let P = null, HS = null, cache = new Map();
+  function setPal(arc) { P = palOf(arc); const c = P.cols.map(hex2hsl); HS = { A: c[1], B: c[0], C: c[2] || c[1] }; cache = new Map(); }
+  const revRGB = new Map();   /* painted colour → the app's own colour, so a new arc always repaints from the source */
+  function tint(r, g, b) {
+    const o = revRGB.get(r + "," + g + "," + b); if (o) [r, g, b] = o;
+    const out = tint0(r, g, b); if ((out[0] !== r || out[1] !== g || out[2] !== b) && revRGB.size < 80000) revRGB.set(out.join(","), [r, g, b]); return out;
+  }
+  function tint0(r, g, b) {
+    const [h, s, l] = rgb2hsl(r, g, b);
+    if (s < .16 || l < .1 || l > .95) return [r, g, b];                               /* neutrals stay */
+    const t = (h >= 300 || h < 25) ? HS.B : (h >= 170) ? HS.A : HS.C, S = clamp(Math.max(s * .92, t[1] * .7), .3, .95);
+    /* keep the colour's own brightness as the eye sees it (its luminance), not just its number, so a yellow stands where a pink stood */
+    const Y = lum(r, g, b); let lo = 0, hi = 1, L = l;
+    for (let i = 0; i < 16; i++) { L = (lo + hi) / 2; const c = hsl2rgb(t[0], S, L); if (lum(c[0], c[1], c[2]) < Y) lo = L; else hi = L; }
+    return hsl2rgb(t[0], S, L);
+  }
+  const hx = n => n.toString(16).padStart(2, "0");
+  function mapRaw(str) {
+    return str.replace(/#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/g, (m, x) => {
+      if (x.length <= 4) x = x.split("").map(c => c + c).join("");
+      const [r, g, b] = tint(parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16));
+      return "#" + hx(r) + hx(g) + hx(b) + (x.length === 8 ? x.slice(6) : "");
+    }).replace(/rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})\s*([,/]\s*[\d.]+%?\s*)?\)/g, (m, r, g, b, a) => {
+      const c = tint(+r, +g, +b); return a ? `rgba(${c[0]},${c[1]},${c[2]},${a.replace(/^[,/]\s*/, "").trim()})` : `rgb(${c[0]},${c[1]},${c[2]})`;
+    }).replace(/hsla?\(\s*(-?[\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%\s*([,/]\s*[\d.]+%?\s*)?\)/g, (m, h, s2, l, a) => {
+      const c = tint(...hsl2rgb(+h, +s2 / 100, +l / 100)); return a ? `rgba(${c[0]},${c[1]},${c[2]},${a.replace(/^[,/]\s*/, "").trim()})` : `rgb(${c[0]},${c[1]},${c[2]})`;
+    });
+  }
+  const off = () => document.documentElement.classList.contains("lk-wing") || !P;
+  function mapVal(str) {
+    if (typeof str !== "string" || off() || str.length > 400000 || !/#[0-9a-f]{3}|rgb|hsl/i.test(str)) return str;
+    const hit = cache.get(str); if (hit != null) return hit;
+    const out = mapRaw(str); if (cache.size < 30000) { cache.set(str, out); cache.set(out, out); } return out;
+  }
+  const mapCss = t => typeof t === "string" ? t.replace(/\{([^{}]*)\}/g, (m, d) => "{" + mapVal(d) + "}") : t;
+  const mapHtml = t => (typeof t !== "string" || off() || !/#[0-9a-f]{3}|rgb|hsl/i.test(t)) ? t :
+    t.replace(/(\s(?:fill|stroke|stop-color|flood-color|color|style)\s*=\s*)("[^"]*"|'[^']*')/gi, (m, a, v) => a + v[0] + mapVal(v.slice(1, -1)) + v[0])
+     .replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/gi, (m, a, c, b) => a + mapCss(c) + b);
+
+  /* style sheets keep their original text beside them, so every arc paints from the source */
+  const orig = new WeakMap(), painted = new WeakMap();
+  function doStyle(st) { if (off() || /^c13[58]/.test(st.id || "")) return; const t = st.textContent;
+    if (painted.get(st) === t) return; orig.set(st, t); const m = mapCss(t); painted.set(st, m); if (m !== t) st.textContent = m; painted.set(st, st.textContent); }
+  function repaintStyles() { document.querySelectorAll("style").forEach(st => { if (off() || /^c13[58]/.test(st.id || "")) return; const o = painted.get(st) === st.textContent ? orig.get(st) : st.textContent;
+    if (o == null) return doStyle(st); orig.set(st, o); const m = mapCss(o); if (m !== st.textContent) st.textContent = m; painted.set(st, st.textContent); }); }
+  new MutationObserver(ms => { if (off()) return; for (const m of ms) { const t = m.target; if (t && t.nodeName === "STYLE") doStyle(t);
+    for (const n of m.addedNodes || []) { if (n.nodeName === "STYLE") doStyle(n); else if (n.querySelectorAll) n.querySelectorAll("style").forEach(doStyle); } } })
+    .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  /* inline styles and SVG paint */
+  function sweep() { if (off()) return;
+    for (const el of document.querySelectorAll("[style]")) { const s = el.getAttribute("style"); if (!s || !/#|rgb|hsl/.test(s)) continue; const m = mapVal(s); if (m !== s) sa.call(el, "style", m); }
+    for (const el of document.querySelectorAll("[fill],[stroke],[stop-color],[flood-color]")) for (const a of ["fill", "stroke", "stop-color", "flood-color"]) { const v = el.getAttribute(a); if (v && /#|rgb|hsl/.test(v)) { const m = mapVal(v); if (m !== v) sa.call(el, a, m); } }
+  }
+  /* colours set from code, caught where they are set */
+  const EP = Element.prototype, sa = EP.setAttribute, PAINT = /^(fill|stroke|stop-color|flood-color|color|style)$/i;
+  EP.setAttribute = function (n, v) { return sa.call(this, n, PAINT.test(n) && typeof v === "string" ? mapVal(v) : v); };
+  for (const Pp of ["innerHTML", "outerHTML"]) { const d = Object.getOwnPropertyDescriptor(EP, Pp); if (d && d.set) Object.defineProperty(EP, Pp, { configurable: true, get: d.get, set(v) { d.set.call(this, mapHtml(v)); } }); }
+  const iah = EP.insertAdjacentHTML; EP.insertAdjacentHTML = function (w, h) { return iah.call(this, w, mapHtml(h)); };
+  const CS = CSSStyleDeclaration.prototype, sp = CS.setProperty; CS.setProperty = function (n, v, pr) { return sp.call(this, n, typeof v === "string" ? mapVal(v) : v, pr); };
+  for (const Pp of ["cssText", "background", "backgroundColor", "backgroundImage", "color", "borderColor", "borderTopColor", "borderBottomColor", "borderLeftColor", "borderRightColor", "outlineColor", "boxShadow", "textShadow", "fill", "stroke", "stopColor", "caretColor", "accentColor", "textDecorationColor", "border", "borderTop", "borderBottom", "borderLeft", "borderRight", "outline"]) {
+    const d = Object.getOwnPropertyDescriptor(CS, Pp); if (d && d.set) Object.defineProperty(CS, Pp, { configurable: true, get: d.get, set(v) { d.set.call(this, typeof v === "string" ? mapVal(v) : v); } }); }
+  const C2 = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype;
+  if (C2) for (const p of ["fillStyle", "strokeStyle", "shadowColor"]) { const d = Object.getOwnPropertyDescriptor(C2, p); if (!d || !d.set) continue;
+    Object.defineProperty(C2, p, { configurable: true, get: d.get, set(v) { d.set.call(this, typeof v === "string" ? mapVal(v) : v); } }); }
+  if (window.CanvasGradient) { const a = CanvasGradient.prototype.addColorStop; CanvasGradient.prototype.addColorStop = function (o, c) { return a.call(this, o, mapVal(c)); }; }
+
+  /* which arc: the one in focus, else the signal's live arc */
+  const liveArc = () => { let a = null; try { a = window.G88FOCUS && G88FOCUS.arc; } catch (x) { } if (!a) { try { a = G88NOW.get().arc; } catch (x) { } } return a ? +a : null; };
+  let cur = 0; try { cur = +localStorage.getItem("g88arcpal") || 0; } catch (x) { }
+  function apply(arc, force) { if (!arc || (!force && arc === cur && P)) return; cur = arc; setPal(arc); try { localStorage.setItem("g88arcpal", String(arc)); } catch (x) { }
+    wheel(); if (off()) return; repaintStyles(); sweep(); paintChip(); document.dispatchEvent(new CustomEvent("g88arcpal", { detail: P })); }
+  /* the 22-layer wheel draws its own hues from a number, so it gets the arc's colours directly: they take turns around the wheel */
+  function wheel() {
+    let w = document.getElementById("c138w"); if (!w) { w = document.createElement("style"); w.id = "c138w"; document.head.appendChild(w); }
+    const C = P.cols.map(c => { const [h, s2] = hex2hsl(c); return [h, Math.max(.55, s2 * .8)]; }), L = [.58, .5, .64]; let o = "";
+    for (let i = 0; i < 22; i++) { const [h, s2] = C[i % C.length], l = L[Math.floor(i / C.length) % 3], col = "hsl(" + h.toFixed(0) + " " + (s2 * 100).toFixed(0) + "% " + (l * 100).toFixed(0) + "%)",
+      q = `html:not(.lk-wing) [aria-label="The 22 layers of life"] .rfw-seg[data-lw="${i}"]`; o += `${q} .rfw-p,${q} .rfw-glow{fill:${col}}\n`; }
+    w.textContent = o;
+  }
+  /* where you are, in colour: a quiet line in the View menu naming your arc's palette */
+  function paintChip() {
+    const m = document.getElementById("lkMenu"); if (!m || !P) return; let r = document.getElementById("c138pal");
+    if (!r) { r = document.createElement("div"); r.id = "c138pal"; m.after(r); }
+    const k = `${P.arc}|${P.scheme}`; if (r.dataset.k === k) return; r.dataset.k = k;
+    r.innerHTML = `<span class="c138d">${P.cols.map(c => `<i style="background:${c}"></i>`).join("")}</span><span><b>Arc ${P.arc} · ${P.note}</b> · ${P.scheme.toLowerCase()} · ${P.names.join(", ")}</span>`;
+  }
+  const css = document.createElement("style"); css.id = "c138css"; css.textContent =
+    `#c138pal{display:flex;align-items:center;gap:10px;padding:0 16px 10px;font-size:12px;color:var(--mut)}#c138pal b{color:var(--ink);font-weight:700}
+.c138d{display:inline-flex;gap:3px}.c138d i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}html.lk-wing #c138pal{display:none}`;
+  document.head.appendChild(css);
+  window.G88ARCPAL = { v: 1, palOf, get: () => P, map: mapVal, apply: a => apply(+a, true) };
+  setPal(cur || 49);
+  const first = liveArc(); apply(first || cur || 49, true);
+  document.querySelectorAll("style").forEach(doStyle); sweep();
+  setInterval(() => { const a = liveArc(); if (a) apply(a); }, 900);
+  setInterval(() => { sweep(); paintChip(); }, 1500);
+})();
+
+</script>
+<script>__p(126,"END")</script></body>
 </html>
