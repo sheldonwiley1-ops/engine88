@@ -10014,5 +10014,35 @@ html.c125 .c125-open>.c125-f>span{visibility:hidden}
 })();
 
 </script>
-<script>__p(124,"END")</script></body>
+<script>__p(124,"/* c137 \u00b7 ATLAS words on top (owner Dec 29 21:43 UTC: conti")</script><script>
+/* c137 · ATLAS words on top (owner Dec 29 21:43 UTC: "continue filling in the gaps. There are several").
+   On the ATLAS chart the Schumann mode labels ("7.83 Hz · Schumann mode" …) and node names were drawn before the node dots, so the
+   dots sat on top of the words and hid parts of them. Now every word on that chart is held until the chart has finished drawing its
+   frame, then written last, with the same words, the same style and the same place (c109 still keeps words from sitting on each other).
+   Nothing else on the chart or anywhere else changes. */
+(function () {
+  "use strict";
+  if (window.G88C137) return;
+  const P = CanvasRenderingContext2D.prototype, F = P.fillText, S = P.strokeText;
+  const on = c => c && c.canvas && c.canvas.id === "atCv";
+  const Q = new WeakMap(), K = ["font", "fillStyle", "strokeStyle", "lineWidth", "lineJoin", "textAlign", "textBaseline", "globalAlpha", "shadowColor", "shadowBlur", "shadowOffsetX", "shadowOffsetY", "globalCompositeOperation", "miterLimit"];
+  function hold(c, fn, args) {
+    let q = Q.get(c); if (!q) { q = []; Q.set(c, q); }
+    const st = {}; for (const k of K) st[k] = c[k];
+    q.push([fn, args, st, c.getTransform ? c.getTransform() : null]);
+    if (q.length === 1) Promise.resolve().then(() => flush(c));   /* after the frame's drawing, before the screen shows it */
+  }
+  function flush(c) {
+    const q = Q.get(c); if (!q || !q.length) return; Q.set(c, []);
+    c.save(); try { if (c.resetTransform) c.resetTransform(); } catch (x) { }
+    for (const [fn, args, st, tf] of q) { try { for (const k of K) c[k] = st[k]; if (tf) c.setTransform(tf); fn.apply(c, args); } catch (x) { } }
+    c.restore();
+  }
+  P.fillText = function () { if (!on(this) || this.__c137) return F.apply(this, arguments); hold(this, F, [...arguments]); };
+  P.strokeText = function () { if (!on(this) || this.__c137) return S.apply(this, arguments); hold(this, S, [...arguments]); };
+  window.G88C137 = { v: 1 };
+})();
+
+</script>
+<script>__p(125,"END")</script></body>
 </html>
