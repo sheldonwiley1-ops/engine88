@@ -10022,7 +10022,7 @@ html.c125 .c125-open>.c125-f>span{visibility:hidden}
    Nothing else on the chart or anywhere else changes. */
 (function () {
   "use strict";
-  if (window.G88C137) return;
+  if (window.G88C137 || /[?&]c137=0\b/.test(location.search)) return;
   const P = CanvasRenderingContext2D.prototype, F = P.fillText, S = P.strokeText;
   const on = c => c && c.canvas && c.canvas.id === "atCv";
   const Q = new WeakMap(), K = ["font", "fillStyle", "strokeStyle", "lineWidth", "lineJoin", "textAlign", "textBaseline", "globalAlpha", "shadowColor", "shadowBlur", "shadowOffsetX", "shadowOffsetY", "globalCompositeOperation", "miterLimit"];
