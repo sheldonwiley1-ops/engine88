@@ -9909,8 +9909,16 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
   if (window.CanvasGradient) { const a = CanvasGradient.prototype.addColorStop; CanvasGradient.prototype.addColorStop = function (o, c) { return a.call(this, o, mapStr(c)); }; }
   const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute("content", "#f5ede3");
   const st = document.createElement("style"); st.id = "c135css"; st.textContent = `html.lk-wing{background:#f5ede3}
-/* the 22-layer wheel keeps its own rainbow rule deep in its code; in Wing it is warmed into the palette as one piece */
-html.lk-wing [aria-label="The 22 layers of life"]{filter:sepia(.62) saturate(.78) hue-rotate(-14deg) brightness(1.02)}`; document.head.appendChild(st);
+/* owner 1 Jan 2027: "One of my five each". In Wing every one of the 22 layers wears one of his five colours, only his five.
+   His record ties no colour to a layer, so the order is ours: the five walk the wheel in turn from layer 1, so no two
+   neighbours share a colour (22 = 4 rounds + 2; layer 22 and layer 1 differ). Symbols sit in plum on the light two, cream on the rest. */
+${(() => { const F = ["#DD8E58", "#708A81", "#C2956E", "#2B2129", "#E5D1B8"], INK = ["#fbf6ee", "#fbf6ee", "#2B2129", "#E5D1B8", "#2B2129"]; let o = "";
+  for (let i = 0; i < 22; i++) { const k = i % 5, q = `html.lk-wing [aria-label="The 22 layers of life"] .rfw-seg[data-lw="${i}"]`;
+    o += `${q} .rfw-p,${q} .rfw-glow{fill:${F[k]}!important}${q} .rfw-y{fill:${INK[k]}!important;stroke:none!important}\n`; }
+  return o; })()}
+html.lk-wing [aria-label="The 22 layers of life"] .rfw-glow{opacity:.28!important}
+html.lk-wing [aria-label="The 22 layers of life"] .rfw-p{stroke:#f5ede3!important}
+html.lk-wing [aria-label="The 22 layers of life"] .rfw-seg.on .rfw-p{stroke:#2B2129!important}`; document.head.appendChild(st);
   }
 })();
 
