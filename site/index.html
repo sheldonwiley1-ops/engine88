@@ -10069,7 +10069,13 @@ html.c125 .c125-open>.c125-f>span{visibility:hidden}
     const d = document.body.dataset.dest || "";
     slot.querySelectorAll(":scope>nav.j20[data-c137h]").forEach(n => { if (n.dataset.c137h !== d) { const ph = document.querySelector(`nav.j20[data-c137ph="${n.dataset.c137h}"]`); if (ph) ph.replaceWith(n); else n.remove(); delete n.dataset.c137h; } });
     if (slot.querySelector(":scope>nav.j20")) return;
-    const sec = document.getElementById("d-" + d), card = sec && sec.querySelector("nav.j20:not([data-rfph]):not([data-c137ph])"); if (!card) return;
+    const sec = document.getElementById("d-" + d), card = sec && sec.querySelector("nav.j20:not([data-rfph]):not([data-c137ph])");
+    if (!card) {   /* that page never built its own journey bar (ATLAS, opened straight from a link): the same bar, with this page lit */
+      const src = document.querySelector("section.dest nav.j20:not([data-rfph]):not([data-c137ph]), [id^='d-'] nav.j20:not([data-rfph]):not([data-c137ph])"); if (!src || !d) return;
+      const c = src.cloneNode(true); c.dataset.c137h = d; c.dataset.c137clone = "1";
+      c.querySelectorAll("li").forEach(li => { const b = li.querySelector("[data-j20]"), on = !!b && b.dataset.j20 === d; li.classList.toggle("on", on); if (on) li.setAttribute("aria-current", "page"); else li.removeAttribute("aria-current"); });
+      slot.appendChild(c); return;
+    }
     const ph = document.createElement("nav"); ph.className = "j20"; ph.dataset.c137ph = d; ph.hidden = true; ph.setAttribute("aria-hidden", "true");
     card.replaceWith(ph); card.dataset.c137h = d; slot.appendChild(card);
   }
