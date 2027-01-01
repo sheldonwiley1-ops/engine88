@@ -10055,7 +10055,8 @@ html.c125 .c125-open>.c125-f>span{visibility:hidden}
       L.push(`rfJ parent=${j.parentElement && (j.parentElement.id || j.parentElement.tagName)} disp=${cs.display} vis=${cs.visibility} op=${cs.opacity} pos=${cs.position} tf=${cs.transform} r=${Math.round(r.top)},${Math.round(r.bottom)},${Math.round(r.height)} hid=${j.hidden} aria=${j.getAttribute("aria-hidden")} inert=${j.inert} cls=${j.className}`);
       if (n) { const c2 = getComputedStyle(n), r2 = n.getBoundingClientRect(); L.push(`nav disp=${c2.display} vis=${c2.visibility} op=${c2.opacity} r=${Math.round(r2.top)},${Math.round(r2.height)} cls=${n.className}`); } else L.push("nav in rfJ: NONE");
       let p = j.parentElement, k = 0; while (p && k < 6) { const c3 = getComputedStyle(p); if (c3.display === "none" || c3.visibility === "hidden" || p.hidden || p.inert || p.getAttribute("aria-hidden") === "true") L.push("hidden anc: " + (p.id || p.tagName) + " " + c3.display + " " + c3.visibility); p = p.parentElement; k++; } }
-    L.push("navs: " + [...document.querySelectorAll("nav")].map(x => (x.id || x.className || "nav") + (x.offsetParent ? "" : "(off)")).join(" | "));
+    L.push("navs: " + [...document.querySelectorAll("nav")].map(x => { let p = x.parentElement, ch = []; for (let k = 0; p && k < 3; k++, p = p.parentElement) ch.push(p.id || p.tagName.toLowerCase() + "." + String(p.className).split(" ")[0]); return (x.id || x.className || "nav") + (x.offsetParent ? "" : "(off)") + "[" + Object.keys(x.dataset).join(",") + "]<" + ch.join("<"); }).join(" | "));
+    L.push("secs: " + [...document.querySelectorAll("section.dest, [id^=d-]")].map(x => x.id).join(","));
     L.push("errs: " + errs.join(" || ")); o.textContent = L.join("\n"); }
   setInterval(run, 1000);
 })();
