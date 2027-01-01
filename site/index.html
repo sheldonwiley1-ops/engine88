@@ -10042,6 +10042,23 @@ html.c125 .c125-open>.c125-f>span{visibility:hidden}
   P.strokeText = function () { if (!on(this) || this.__c137) return S.apply(this, arguments); hold(this, S, [...arguments]); };
   window.G88C137 = { v: 1 };
 })();
+/* ?diag=1 only: a small read-out of the bottom bar's state, for checking; nothing shows for anyone else */
+(function () {
+  if (!/[?&]diag=1\b/.test(location.search)) return;
+  const o = document.createElement("pre"); o.id = "g88diag"; o.setAttribute("aria-label", "diag");
+  o.style.cssText = "position:fixed;left:0;right:0;top:60px;z-index:2147483647;margin:0;padding:6px;background:#111;color:#0f0;font:10px/1.3 monospace;white-space:pre-wrap;max-height:40vh;overflow:auto";
+  const errs = []; addEventListener("error", e => errs.push(String(e.message || e).slice(0, 140)));
+  function run() { if (!o.isConnected) document.documentElement.appendChild(o);
+    const j = document.getElementById("rfJourney"), n = j && j.querySelector("nav"), L = [];
+    L.push("html: " + document.documentElement.className.slice(0, 200)); L.push("body dest=" + document.body.dataset.dest + " cls=" + document.body.className.slice(0, 160));
+    if (!j) L.push("rfJourney: NONE"); else { const cs = getComputedStyle(j), r = j.getBoundingClientRect();
+      L.push(`rfJ parent=${j.parentElement && (j.parentElement.id || j.parentElement.tagName)} disp=${cs.display} vis=${cs.visibility} op=${cs.opacity} pos=${cs.position} tf=${cs.transform} r=${Math.round(r.top)},${Math.round(r.bottom)},${Math.round(r.height)} hid=${j.hidden} aria=${j.getAttribute("aria-hidden")} inert=${j.inert} cls=${j.className}`);
+      if (n) { const c2 = getComputedStyle(n), r2 = n.getBoundingClientRect(); L.push(`nav disp=${c2.display} vis=${c2.visibility} op=${c2.opacity} r=${Math.round(r2.top)},${Math.round(r2.height)} cls=${n.className}`); } else L.push("nav in rfJ: NONE");
+      let p = j.parentElement, k = 0; while (p && k < 6) { const c3 = getComputedStyle(p); if (c3.display === "none" || c3.visibility === "hidden" || p.hidden || p.inert || p.getAttribute("aria-hidden") === "true") L.push("hidden anc: " + (p.id || p.tagName) + " " + c3.display + " " + c3.visibility); p = p.parentElement; k++; } }
+    L.push("navs: " + [...document.querySelectorAll("nav")].map(x => (x.id || x.className || "nav") + (x.offsetParent ? "" : "(off)")).join(" | "));
+    L.push("errs: " + errs.join(" || ")); o.textContent = L.join("\n"); }
+  setInterval(run, 1000);
+})();
 
 </script>
 <script>__p(125,"END")</script></body>
