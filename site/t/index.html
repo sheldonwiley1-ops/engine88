@@ -10983,8 +10983,8 @@ html:has(#c141) #c134d{opacity:0!important;pointer-events:none!important}
       if (Math.abs(it.p[2]) > .004) { x.strokeStyle = rgba(c, .3); x.lineWidth = u * .7; x.beginPath(); x.moveTo(bl[0], bl[1]); x.lineTo(q[0], q[1]); x.stroke(); }
       const tip = P([Math.cos(l) * 1.0, Math.sin(l) * 1.0, 0]); x.fillStyle = lite(c, .3); x.beginPath(); x.arc(tip[0], tip[1], u * (on ? 3.2 : 2), 0, TAU); x.fill();
       x.globalAlpha = dim ? .5 : 1;
-      if (b.b === "Sun") { const gs = x.createRadialGradient(q[0], q[1], 0, q[0], q[1], rad * 4.5); gs.addColorStop(0, "rgba(255,246,220,.95)"); gs.addColorStop(.25, rgba(c, .55)); gs.addColorStop(1, rgba(c, 0));
-        x.fillStyle = gs; x.beginPath(); x.arc(q[0], q[1], rad * 4.5, 0, TAU); x.fill(); x.fillStyle = "#fffaf0"; x.beginPath(); x.arc(q[0], q[1], rad, 0, TAU); x.fill(); }
+      if (b.b === "Sun") { const gs = x.createRadialGradient(q[0], q[1], 0, q[0], q[1], rad * 3); gs.addColorStop(0, "rgba(255,246,220,.9)"); gs.addColorStop(.3, rgba(c, .3)); gs.addColorStop(1, rgba(c, 0));
+        x.fillStyle = gs; x.beginPath(); x.arc(q[0], q[1], rad * 3, 0, TAU); x.fill(); x.fillStyle = "#fffaf0"; x.beginPath(); x.arc(q[0], q[1], rad, 0, TAU); x.fill(); }
       else { const gl = x.createRadialGradient(q[0], q[1], 0, q[0], q[1], rad * 3); gl.addColorStop(0, rgba(c, on ? .6 : .35)); gl.addColorStop(1, rgba(c, 0)); x.fillStyle = gl; x.beginPath(); x.arc(q[0], q[1], rad * 3, 0, TAU); x.fill();
         /* lit from the Sun's side */
         let lx = -.35, ly = -.35; if (sun) { const sq = P(PB.find(z => z.b.b === "Sun").p), dx = sq[0] - q[0], dy = sq[1] - q[1], dl = Math.hypot(dx, dy) || 1; lx = dx / dl * .45; ly = dy / dl * .45; }
@@ -11091,8 +11091,8 @@ html:has(#c142) #c134d{opacity:0!important;pointer-events:none!important}
   function loop() { cancelAnimationFrame(raf); const cv = ov && ov.querySelector("canvas"); if (!cv) return; let k = 0;
     const fr = t => { if (!ov) return; const d = Math.min(3, devicePixelRatio || 1), W = Math.round(cv.clientWidth * d), H = Math.round(cv.clientHeight * d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
       const x = cv.getContext("2d"); const portrait = H > W * 1.15; /* keep the globe above the card on a phone */
-      x.save(); if (portrait) { x.translate(0, -H * .1); } const r = frame(x, W, H * (portrait ? 1 : 1), t / 1000, { view: V, hi: HI, jd: jdNow() }); x.restore();
-      frame.hitsBig = r.hits.map(h => Object.assign({}, h, { y: h.y - (portrait ? H * .1 : 0) }));
+      x.save(); if (portrait) { x.translate(0, -H * .07); } const r = frame(x, W, H * (portrait ? 1 : 1), t / 1000, { view: V, hi: HI, jd: jdNow() }); x.restore();
+      frame.hitsBig = r.hits.map(h => Object.assign({}, h, { y: h.y - (portrait ? H * .07 : 0) }));
       if (++k % 90 === 0) card(); raf = requestAnimationFrame(fr); };
     raf = requestAnimationFrame(fr); }
   function close() { if (!ov) return; hush(); ov.classList.remove("in"); cancelAnimationFrame(raf); raf = 0; const o = ov; ov = null; setTimeout(() => o.remove(), 420);
@@ -11101,7 +11101,10 @@ html:has(#c142) #c134d{opacity:0!important;pointer-events:none!important}
   /* ---------- ways in ---------- */
   /* 1. TWINKL: the 3D sky, live and spinning, at the top of the movement; a tap opens it full screen */
   const WIN = newView({ el: .38, dist: 3.3 });
-  function twinklDoor() { const pg = document.getElementById("pgTw"); if (!pg || pg.querySelector(".c142-win")) return;
+  function twinklDoor() { const chart = document.querySelector('[aria-label="Your sky chart"]'), pg = document.getElementById("pgTw"), have = document.querySelector(".c142-win");
+    /* first in TWINKL: right above the chart it grows from */
+    if (have) { if (chart && chart.parentNode && have.nextElementSibling !== chart) chart.parentNode.insertBefore(have, chart); return; }
+    if (!chart && !pg) return;
     if (!document.getElementById("c142css2")) { const st = document.createElement("style"); st.id = "c142css2"; st.textContent = `
 .c142-win{all:unset;display:block;box-sizing:border-box;position:relative;width:100%;aspect-ratio:1/1;max-height:min(92vw,440px);margin:0 auto 16px;border-radius:24px;overflow:hidden;background:#010104;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.06) inset}
 .c142-win canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -11109,7 +11112,7 @@ html:has(#c142) #c134d{opacity:0!important;pointer-events:none!important}
 .c142-win span b{font:800 11px/1 ${FONT};letter-spacing:.18em;text-transform:uppercase;opacity:.8}
 .c142-win span em{font-style:normal;padding:8px 16px;border-radius:20px;background:rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}`; document.head.appendChild(st); }
     const w = document.createElement("div"); w.className = "c142-win"; w.setAttribute("role", "button"); w.tabIndex = 0; w.setAttribute("aria-label", "The sky now in 3D: every body on its arc. Open full screen");
-    w.innerHTML = `<canvas aria-hidden="true"></canvas><span><b>The sky now · 3D</b><em>Full screen ⤢</em></span>`; pg.insertBefore(w, pg.firstChild);
+    w.innerHTML = `<canvas aria-hidden="true"></canvas><span><b>The sky now · 3D</b><em>Full screen ⤢</em></span>`; if (chart && chart.parentNode) chart.parentNode.insertBefore(w, chart); else pg.insertBefore(w, pg.firstChild);
     const cv = w.querySelector("canvas"); gestures(cv, WIN, () => open({}));
     w.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open({}); } });
     let io = null, vis = false; try { io = new IntersectionObserver(es => { vis = es.some(e => e.isIntersecting); if (vis) run(); }); io.observe(w); } catch (x) { vis = true; }
