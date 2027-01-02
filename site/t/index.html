@@ -10897,7 +10897,7 @@ html:has(#c141) #c134d{opacity:0!important;pointer-events:none!important}
 
   /* ---------- the camera ---------- */
   function newView(o) { return Object.assign({ yaw: -1.2, el: .42, dist: 3.1, vy: 0, auto: true, drag: 0, t0: 0 }, o || {}); }
-  function cam(V, W, H, zoomK) { const cy = Math.cos(V.yaw), sy = Math.sin(V.yaw), ce = Math.cos(V.el), se = Math.sin(V.el), R = Math.min(W, H) * .5 * (zoomK || .92), F = V.dist - 1.05;
+  function cam(V, W, H, zoomK) { const cy = Math.cos(V.yaw), sy = Math.sin(V.yaw), ce = Math.cos(V.el), se = Math.sin(V.el), R = Math.min(W, H) * .5 * (zoomK || .74), F = V.dist;
     return p => { const x1 = p[0] * cy - p[1] * sy, y1 = p[0] * sy + p[1] * cy, z1 = p[2];
       const sx = x1, su = y1 * se + z1 * ce, d = -y1 * ce + z1 * se, k = F / (V.dist - d) * R;
       return [W / 2 + sx * k, H / 2 - su * k, d, k / R]; }; }
@@ -10905,23 +10905,23 @@ html:has(#c141) #c134d{opacity:0!important;pointer-events:none!important}
   /* ---------- draw one frame ---------- */
   function frame(x, W, H, t, o) { o = o || {}; prep(); const V = o.view || (frame.V = frame.V || newView()); const dt = Math.min(.05, Math.max(0, t - (V.t0 || t))); V.t0 = t;
     if (!V.drag) { if (Math.abs(V.vy) > .0005) { V.yaw += V.vy; V.vy *= .94; } else if (V.auto) V.yaw += dt * .07; }
-    const jd = o.jd || (Date.now() / 864e5 + 2440587.5), P = cam(V, W, H, o.small ? .9 : .86), u = Math.min(W, H) / 400, me = clampA(+(o.me || now().arc) || 49), mc = col(me);
+    const jd = o.jd || (Date.now() / 864e5 + 2440587.5), P = cam(V, W, H, o.small ? .7 : .72), u = Math.min(W, H) / 400, me = clampA(+(o.me || now().arc) || 49), mc = col(me);
     const B = bodiesAt(jd), hi = o.hi || null;
     /* space */
     const bg = x.createRadialGradient(W / 2, H * .45, 0, W / 2, H / 2, Math.hypot(W, H) * .6); bg.addColorStop(0, "#0b0c1e"); bg.addColorStop(.55, "#05060f"); bg.addColorStop(1, "#010104");
     x.fillStyle = bg; x.fillRect(0, 0, W, H);
-    const neb = x.createRadialGradient(W * .3, H * .3, 0, W * .3, H * .3, W * .7); neb.addColorStop(0, rgba(mc, .12)); neb.addColorStop(1, rgba(mc, 0)); x.fillStyle = neb; x.fillRect(0, 0, W, H);
+    const neb = x.createRadialGradient(W * .5, H * .5, 0, W * .5, H * .5, W * .6); neb.addColorStop(0, rgba(mc, .06)); neb.addColorStop(1, rgba(mc, 0)); x.fillStyle = neb; x.fillRect(0, 0, W, H);
     x.globalCompositeOperation = "lighter";
     /* constellation figures */
     x.lineWidth = Math.max(1, u * .7);
     for (const L of LINES) { x.beginPath(); let started = false, front = 0;
       for (let i = 0; i < L.length; i++) { const q = P(L[i]); front += q[2]; if (!started) { x.moveTo(q[0], q[1]); started = true; } else x.lineTo(q[0], q[1]); }
-      x.strokeStyle = front > 0 ? "rgba(150,170,255,.22)" : "rgba(150,170,255,.07)"; x.stroke(); }
+      x.strokeStyle = front > 0 ? "rgba(200,210,240,.13)" : "rgba(200,210,240,.035)"; x.stroke(); }
     /* stars */
     const S = sprites();
-    for (const s of STARS) { const q = P(s.v), back = q[2] < 0, br = Math.max(0, 5.6 - s.m); let r = u * (.55 + br * .62) * (.75 + q[3] * .45); const a = back ? .32 : 1;
+    for (const s of STARS) { const q = P(s.v), back = q[2] < 0, br = Math.max(0, 5.6 - s.m); let r = u * (.4 + br * .5) * (.8 + q[3] * .3); const a = back ? .2 : 1;
       if (o.small) r *= .85; const tw = 1;
-      x.globalAlpha = Math.min(1, a * (.35 + br * .16)); const d = r * 3.4 * tw; x.drawImage(S[s.c], q[0] - d / 2, q[1] - d / 2, d, d); }
+      x.globalAlpha = Math.min(1, a * (.22 + br * .15)); const d = r * 3.4 * tw; x.drawImage(S[s.c], q[0] - d / 2, q[1] - d / 2, d, d); }
     x.globalAlpha = 1; x.globalCompositeOperation = "source-over";
     /* ecliptic: the ring of 88 arcs */
     const ring = (r, z) => { const pts = []; for (let i = 0; i <= 180; i++) { const l = i * 2 * D2R; pts.push(P([Math.cos(l) * r, Math.sin(l) * r, z || 0])); } return pts; };
@@ -10983,7 +10983,7 @@ html:has(#c141) #c134d{opacity:0!important;pointer-events:none!important}
       /* glyph and words */
       x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle";
       if (o.small) { if (on || !hi) { x.font = `700 ${u * (on ? 15 : 11)}px ${FONT}`; x.fillText(GLY[b.b] + "\uFE0E", q[0], q[1] - rad - u * 9); } }
-      else { x.globalAlpha = dim ? .55 : 1; x.font = `700 ${u * (on ? 13 : 10.5)}px ${FONT}`; x.fillText(GLY[b.b] + "\uFE0E " + b.b, q[0], q[1] - rad - u * 9);
+      else { x.globalAlpha = dim ? .55 : 1; x.font = `700 ${u * (on ? 13 : 11)}px ${FONT}`; x.fillText(on ? GLY[b.b] + "\uFE0E " + b.b : GLY[b.b] + "\uFE0E", q[0], q[1] - rad - u * 8);
         if (on) { x.font = `600 ${u * 10}px ${FONT}`; x.fillStyle = "rgba(255,255,255,.75)"; x.fillText(`${b.sign} · arc ${b.k} · ${noteOf(b.k)}${b.retro ? " · ℞" : ""}`, q[0], q[1] + rad + u * 11); } x.globalAlpha = 1; }
       hits.push({ b: b.b, x: q[0], y: q[1], r: Math.max(rad * 1.6, u * 16) }); }
     /* a few named stars, in the large view */
@@ -11038,6 +11038,7 @@ html:has(#c141) #c134d{opacity:0!important;pointer-events:none!important}
 #c142 .k-t{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
 #c142 .k-t input{width:100%;accent-color:var(--me,#aaa)}
 #c142 .k-t label{display:grid;gap:8px;font:700 12px/1 ${FONT};color:rgba(255,255,255,.6);letter-spacing:.04em}
+html:has(#c142) #c134d{opacity:0!important;pointer-events:none!important}
 @media (min-width:900px){#c142 .k-b{left:auto;width:440px}}
 `;
   function open(opts) { opts = opts || {}; HI = opts.hi || null; DAYS = 0; prep();
