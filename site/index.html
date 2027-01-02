@@ -9744,6 +9744,8 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
      away, your state, whether you came up or down since you last spoke with her, your heart's pace, and what is ready to help.
      Numbers stay on screen, small; she speaks in human words. She breathes at a pace drawn from your own breath, a little slower,
      says the first two breaths aloud, then lets you go quiet. If her recordings can't load, the device voice takes over as before. */
+  /* her words, built in, so a raw key never shows if the recordings index cannot load */
+  const DLINES = {"g_morning": "Good morning. I'm here.", "g_afternoon": "Hey, you. I'm here.", "g_evening": "Good evening. I'm right here.", "g_late": "It's late. I'm here with you.", "r_back": "Welcome back. I missed your signal.", "f_heavy": "Heavy day? I've got you. We'll go gentle.", "s_RECOVERY": "Your body's asking for rest right now. That's okay. Rest is part of it.", "s_STABILIZE": "You're settling. Not all the way there yet, and that's fine.", "s_OPTIMIZE": "You're finding your flow. I can feel it in your rhythm.", "s_PEAK": "You're bright right now. This is a good moment.", "s_SOVEREIGN": "You're whole, and clear. Just be here for a second.", "s_none": "I'm still reading your signal. Give me a moment.", "d_up": "You've come up since we last spoke.", "d_down": "You're a little lower than last time. Let's be gentle with you.", "d_same": "You're holding steady.", "h_calm": "Your heart is slow, and calm.", "h_steady": "Your heart is steady.", "h_quick": "Your heart's running a little quick. Let's slow it down together.", "o_bio": "Bioregenesis is ready, whenever you are.", "o_journey": "Your journey is ready. Want me to start it?", "o_sound": "Your sound is ready, whenever you want it.", "o_share": "Let it play, or share it with your tribe.", "how": "Here's where you are.", "b_intro": "Breathe with me. In, as I open. Out, as I soften.", "b_in": "Breathe in.", "b_out": "And out.", "b_end": "Thank you. You're here. That's enough.", "m_listen": "I'm listening.", "m_stopped": "Okay. I've stopped the sound.", "m_help": "I can play what helps, breathe with you, tell you how you are, or take you anywhere in MOONSHINE.", "m_nohear": "I couldn't quite hear that. You can type to me, too.", "m_vibe": "Let's go to your music.", "m_twinkl": "Let's look at your sky.", "m_atlas": "Let's go out to the Earth.", "m_tribe": "Let's find your people.", "m_shine": "Let's look at your shine.", "m_start": "Here we go.", "m_bye": "I'll be right here."};
   const DV = { idx: null, buf: new Map(), ac: null, bed: null, tok: 0, src: null };
   const dIdx = () => DV.idx || (DV.idx = fetch("voice/dolores/index.json").then(r => r.ok ? r.json() : null).catch(() => null));
   function dAC() { try { DV.ac = DV.ac || (window.G88VX && G88VX.ac && G88VX.ac()) || new (window.AudioContext || window.webkitAudioContext)(); if (DV.ac.state !== "running") DV.ac.resume(); } catch (x) { } return DV.ac; }
@@ -9759,8 +9761,8 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
   /* say these phrases in order; each line appears as she says it; done() when she's finished */
   async function talk(ids, done) {
     const my = ++DV.tok; try { if (DV.src) DV.src.stop(); } catch (x) { } DV.src = null; try { speechSynthesis.cancel(); } catch (x) { }
-    const I = await dIdx(); if (my !== DV.tok) return; const L = I ? I.lines : {}, D = I ? I.dur : {};
-    const txt = ids.map(id => L[id] || id); if (!I) { capt(txt.join(" ")); say(txt.join(" ")); done && setTimeout(done, 400 * txt.join(" ").split(" ").length); return; }
+    const I = await dIdx(); if (my !== DV.tok) return; const L = I ? I.lines : DLINES, D = I ? I.dur : {};
+    const txt = ids.map(id => L[id] || DLINES[id] || ""); if (!I) { capt(txt.join(" ")); say(txt.join(" ")); done && setTimeout(done, 400 * txt.join(" ").split(" ").length); return; }
     if (quiet) { for (let k = 0; k < ids.length; k++) { if (my !== DV.tok) return; capt(txt[k]); await wait(((D[ids[k]] || 2) + .45) * 1000); } done && my === DV.tok && done(); return; }
     bedOn(); const bufs = ids.map(dBuf);
     for (let k = 0; k < ids.length; k++) { const b = await bufs[k]; if (my !== DV.tok) return; capt(txt[k]);
@@ -10402,7 +10404,7 @@ html.c125 .c125-open>.c125-f>span{visibility:hidden}
 
   const st = document.createElement("style"); st.id = "c139css"; st.textContent = `
 #c139{box-sizing:border-box;width:100%;flex:0 0 100%;align-self:flex-start;height:auto!important;min-height:0!important;grid-column:1/-1;position:relative;margin:2px 0 16px;padding:16px 18px 14px;border-radius:22px;overflow:hidden;isolation:isolate;text-align:left;
- background:color-mix(in srgb,var(--paper,#fff) 86%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink,#16131f) 9%,transparent)}
+ background:color-mix(in srgb,var(--ink,#16131f) 4%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink,#16131f) 10%,transparent)}   /* owner Jan 2 03:15: reads in light and dark alike */
 #c139::before{content:"";position:absolute;inset:-40%;z-index:-1;pointer-events:none;opacity:.85;filter:blur(26px);
  background:radial-gradient(38% 46% at 18% 30%,color-mix(in srgb,#9b5de5 38%,transparent),transparent 70%),
  radial-gradient(34% 40% at 80% 70%,color-mix(in srgb,#ef4f8c 30%,transparent),transparent 72%),
@@ -10419,7 +10421,7 @@ html.c125 .c125-open>.c125-f>span{visibility:hidden}
 #c139 .s-fill{background:linear-gradient(90deg,#46d2f0,#2fbf8f 30%,#9b5de5 60%,#ef4f8c 85%,#f59b2e)}
 #c139 .s-node{all:unset;box-sizing:border-box;position:absolute;top:0;width:30px;height:30px;margin-left:-15px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
  font:700 13px/1 -apple-system,system-ui,sans-serif;color:color-mix(in srgb,var(--ink,#16131f) 50%,transparent);-webkit-tap-highlight-color:transparent}
-#c139 .s-node::before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--paper,#fff);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ink,#16131f) 22%,transparent)}
+#c139 .s-node::before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--bg,#fff);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ink,#16131f) 22%,transparent)}
 #c139 .s-node.on::before{background:color-mix(in srgb,var(--ink,#16131f) 70%,transparent);box-shadow:none}
 #c139 .s-node.sel::before{box-shadow:inset 0 0 0 2px var(--ink,#16131f)}
 #c139 .s-node:focus-visible{outline:2px solid #c552c8;outline-offset:1px}
@@ -10427,8 +10429,8 @@ html.c125 .c125-open>.c125-f>span{visibility:hidden}
 #c139 .s-node.here b,#c139 .s-node.sel b{color:var(--ink,#16131f)}
 #c139 .s-node:first-of-type b{left:0;transform:none}#c139 .s-node.last b{left:auto;right:0;transform:none}
 #c139 .s-me{position:absolute;top:5px;width:20px;height:20px;margin-left:-10px;border-radius:50%;pointer-events:none;background:var(--c139a,#ef4f8c);border:2px solid color-mix(in srgb,var(--ink,#16131f) 55%,transparent);box-sizing:border-box;
- box-shadow:0 0 0 3px var(--paper,#fff),0 0 18px 6px color-mix(in srgb,var(--c139s,#ef4f8c) 60%,transparent);animation:c139b 5s ease-in-out infinite}
-@keyframes c139b{50%{box-shadow:0 0 0 3px var(--paper,#fff),0 0 26px 10px color-mix(in srgb,var(--c139s,#ef4f8c) 45%,transparent)}}
+ box-shadow:0 0 0 3px var(--bg,#fff),0 0 18px 6px color-mix(in srgb,var(--c139s,#ef4f8c) 60%,transparent);animation:c139b 5s ease-in-out infinite}
+@keyframes c139b{50%{box-shadow:0 0 0 3px var(--bg,#fff),0 0 26px 10px color-mix(in srgb,var(--c139s,#ef4f8c) 45%,transparent)}}
 @media (prefers-reduced-motion:reduce){#c139 .s-me{animation:none}}
 #c139 .s-foot{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font:700 12px/1.3 -apple-system,system-ui,sans-serif;color:color-mix(in srgb,var(--ink,#16131f) 60%,transparent);font-variant-numeric:tabular-nums}
 #c139 .s-foot em{font-style:normal;color:var(--ink,#16131f)}
@@ -10536,7 +10538,23 @@ html body #oscSlot .sn-scope{min-height:0!important;grid-template-rows:auto auto
 html body #oscSlot .sn-scope>#hov{grid-area:1/1!important;padding-top:6px!important;min-height:0!important}   /* the 46 px kept for the wave's label goes with the wave */
 html body #oscSlot .sn-scope>#snScope{grid-area:2/1!important;align-self:start!important;height:112px!important;margin:6px 0 0!important;
  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-@media (min-width:761px){html body #oscSlot .sn-scope>#snScope{height:132px!important;margin-top:10px!important}}`;
+@media (min-width:761px){html body #oscSlot .sn-scope>#snScope{height:132px!important;margin-top:10px!important}}
+/* Bioregenesis in the hero (owner Jan 2 03:15: "the waveform looks a little messy mixed in with copy ... I would rather see it in a clean
+   space much like as it's viewed in the hero on the laptop. Nothing can be crowded."): the session's words stop above the wave's band, the
+   coherence line follows the Stop row on the 8-point grid, and the live wave keeps its band to itself. */
+html body.g88-bioh #oscSlot .sn-scope>#g88BioHero{position:relative!important;inset:auto!important;grid-area:1/1!important;align-self:start!important}
+html body.g88-bioh #g88BioHero .hov{position:relative!important;inset:auto!important;height:auto!important;padding-top:6px!important;padding-bottom:8px!important}
+html body.g88-bioh #g88BioHero .bh-m{margin-top:24px!important;padding-top:0!important}
+html body.g88-bioh #g88BioHero .bh-rail{margin-top:16px!important}
+html body.g88-bioh #g88BioHero .bh-row{margin-top:16px!important}
+/* Dolores full screen on a phone (owner Jan 2 03:15): fits between the phone's own bars, one 16-point rhythm, nothing under the toolbar */
+html body #c134{height:100vh!important;height:100dvh!important;bottom:auto!important;padding-bottom:max(28px,calc(env(safe-area-inset-bottom) + 16px))!important;justify-content:flex-start!important}
+html body #c134 canvas.d-f,html body #c134 svg.d-f{flex:1 1 auto!important;max-height:46vh!important;margin:8px 0 0!important}
+html body #c134 .d-l{margin:16px auto 0!important;min-height:0!important}
+html body #c134 .d-n{margin-top:8px!important}
+html body #c134 .d-a{margin:20px 0 16px!important;gap:12px!important}
+html body #c134 .d-k{margin-top:16px!important}
+@media (max-height:720px){html body #c134 canvas.d-f,html body #c134 svg.d-f{max-height:36vh!important}html body #c134 .d-a{margin:16px 0 12px!important}}`;
   document.head.appendChild(st);
   document.documentElement.classList.add("c140");
   /* the curve reads its own size when it draws; tell it the band changed */
