@@ -11435,12 +11435,7 @@ html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(
     /* the words over the start: arc, tempo, mood */
     const code = n.code || M.code || "STABILIZE", mood = MOOD[code] || MOOD.STABILIZE, bpm = Math.round((L && L.bpm) || 60), h = (L && L.h) || .45;
     const dyn = h < .3 ? "p" : h < .6 ? "mp" : h < .9 ? "mf" : "f";
-    g.textBaseline = "alphabetic"; g.textAlign = "left";
-    g.font = `800 ${8}px system-ui,-apple-system,"Segoe UI",sans-serif`; const arcT = String(M.arc), aw = g.measureText(arcT).width + 7;
-    g.strokeStyle = ink(.3); g.lineWidth = .6; g.strokeRect(x0 + .5, tTop - s * 3.1, aw, 11); g.fillStyle = ink(.42); g.fillText(arcT, x0 + 4, tTop - s * 3.1 + 8.5);
-    g.font = `700 8px system-ui,-apple-system,"Segoe UI",sans-serif`; g.fillStyle = ink(.38); g.fillText(`\u2669 = ${bpm}`, x0 + aw + 7, tTop - s * 3.1 + 8.5);
-    g.font = `italic 600 8.5px Georgia,"Times New Roman",serif`; g.fillStyle = ink(.42); g.fillText(`${mood[0]} \u00b7 ${mood[1]}`, x0 + aw + 46, tTop - s * 3.1 + 8.5);
-    g.font = `italic 800 10px Georgia,"Times New Roman",serif`; g.fillStyle = ink(.4); g.fillText(dyn, xs, tBot + s * 2.2);
+    /* the arc, tempo and mood now rise with the notes instead of sitting over the hero's words (owner 09:19: "align cleaner") */
     /* the score, scrolling at your pulse: one bar per chord, the playhead where the notes sound */
     const pos = clock(L), bar = Math.max(150, W * .5), px = Math.round(W * .62);
     const xOf = c => px + (c - pos) * bar, NC = M.V.length, mod = (c, k) => ((c % k) + k) % k;
@@ -11532,6 +11527,90 @@ html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(
   window.G88STAFF = { v: 1, redraw: kick };
 })();
 </script>
+<script>__p(133,"/* c145 \u00b7 ship pass on the hero (owner Jan 2 2027 09:19 UTC,")</script><script>
+/* c145 · ship pass on the hero (owner Jan 2 2027 09:19 UTC, three phone screenshots: the reading line circled, the play icon by
+   SIGNAL circled, the FREQUENCY CURVE · ring · SIGNAL cluster circled): "Not aligned. We must get tighter with wording. We need to be
+   ready to ship mode as we comb through each section. Next pic: Should be a beautiful bell 🔔 or Tibetan bowl. Not a harsh tone.
+   Next pic: align cleaner and make it awesome."
+   1. Wording. The reading line says what it means: "key 41" was the arc number again, so it now names the musical key the arc sets
+      (arc n = piano key n; RECOVERY and STABILIZE are minor, the other states major, the chord line's own rule): "in C♯ minor".
+      "reading 09:13 AM" reads "read 9:13 AM"; note names take a true sharp (F♯3). VIBE drops the filler "feel good music".
+   2. The hero's play icon strikes a singing bowl at your arc's own pitch, in place of the curve's bare tone (a sawtooth on many arcs).
+      The bowl is drawn from the way a real bowl rings: partials at 1, 2.71, 5.15 and 8.43 times the note, each a slightly detuned pair
+      so it beats and shimmers, a soft mallet strike, and a long decay (about 10 s for the note itself). Fixed math; level kept well
+      under the hearing gate. Tap again to strike again. Every other way the app sounds your arc is unchanged.
+   3. Alignment. The FREQUENCY CURVE label was painted on the ribbon's canvas, so it was squeezed by the tightened wave and sat off the
+      ring's centre line. It is now real text at the head of the row, on the same left edge as the lines under it, centred on the ring:
+      label · ring · SIGNAL H · play, one line, one gap. While sound plays it reads LIVE SOUND and the notes heard, as before. */
+(function () {
+  "use strict";
+  if (window.G88SHIP || /[?&]c145=0\b/.test(location.search)) return;
+  const st = document.createElement("style"); st.id = "c145css"; st.textContent = `
+html body #oscSlot .sn-scope>#snScope{-webkit-mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000);mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000);-webkit-mask-size:100% 100%,150px 64px;mask-size:100% 100%,150px 64px;-webkit-mask-position:0 0,0 0;mask-position:0 0,0 0;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-composite:xor;mask-composite:exclude}
+html body #oscSlot .g88-ctitle{display:none!important}
+html body #oscSlot .sn-scope #hov .hov-top{align-items:center!important;column-gap:14px!important;flex-wrap:nowrap!important}
+html body #oscSlot .sn-scope #hov .hov-top>#hovRing{margin-left:0!important;flex:none}
+html body #oscSlot .sn-scope #hov .hov-top>.c145-lab{flex:none;display:flex;flex-direction:column;justify-content:center;gap:2px;font:700 8.5px/1.15 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--mut,rgba(255,255,255,.55));white-space:nowrap;min-width:0}
+html body #oscSlot .sn-scope #hov .hov-top>.c145-lab.live{color:var(--ink,#fff)}
+@media (min-width:761px){html body #oscSlot .sn-scope #hov .hov-top{column-gap:22px!important}html body #oscSlot .sn-scope #hov .hov-top>.c145-lab{font-size:9.5px}}`;
+  document.head.appendChild(st);
+  const now = () => { try { return (window.G88NOW && G88NOW.get()) || {}; } catch (x) { return {}; } };
+
+  /* 1. the reading line */
+  const MINOR = ["C", "C\u266f", "D", "E\u266d", "E", "F", "F\u266f", "G", "G\u266f", "A", "B\u266d", "B"];
+  const MAJOR = ["C", "D\u266d", "D", "E\u266d", "E", "F", "F\u266f", "G", "A\u266d", "A", "B\u266d", "B"];
+  function keyName(arc, code) { const pc = ((arc + 20) % 12 + 12) % 12, minor = code === "RECOVERY" || code === "STABILIZE"; return (minor ? MINOR : MAJOR)[pc] + (minor ? " minor" : " major"); }
+  function fix(t) {
+    if (!t) return t; const code = now().code || "STABILIZE";
+    return String(t).replace(/\bfeel good music · /i, "").replace(/\breading (\d)/, "read $1").replace(/\bread 0(\d):/, "read $1:")
+      .replace(/([A-G])#(-?\d)/g, "$1\u266f$2").replace(/ · key (\d+)\s*$/, (m, a) => " · in " + keyName(+a, code));
+  }
+  const sub0 = window.G88SUB; if (typeof sub0 === "function") window.G88SUB = function () { return fix(sub0.apply(this, arguments)); };
+  function subTick() { const el = document.getElementById("hovSub"); if (!el) return; const t = el.textContent, f = fix(t); if (f !== t) el.textContent = f; }
+
+  /* 3. the label, as text on the row */
+  function labTick() {
+    const top = document.querySelector("#hov .hov-top"), ring = document.getElementById("hovRing"); if (!top || !ring) return;
+    let lab = top.querySelector(".c145-lab"); if (!lab) { lab = document.createElement("span"); lab.className = "c145-lab"; lab.setAttribute("aria-hidden", "true"); }
+    if (lab.nextElementSibling !== ring) top.insertBefore(lab, ring);
+    let L = ["Frequency", "curve"], live = false;
+    try { if (window.G88HEROSOUND && G88HEROSOUND.on()) { L = G88HEROSOUND.label(); live = true; } } catch (x) { }
+    const h = `<span>${L[0]}</span><span>${L[1]}</span>`; if (lab.innerHTML !== h) lab.innerHTML = h; lab.classList.toggle("live", live);
+  }
+
+  /* 2. the singing bowl */
+  let AC = null, OUT = null;
+  function ac() { try { AC = AC || (window.G88VX && G88VX.ac && G88VX.ac()) || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (x) { } return AC; }
+  function out(c) { if (OUT && OUT.context === c) return OUT; const comp = c.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3; comp.attack.value = .01; comp.release.value = .4;
+    const g = c.createGain(); g.gain.value = .55; comp.connect(g); g.connect(c.destination); OUT = comp; return OUT; }
+  function arcNow() { const r = document.getElementById("hovRing"), a = r ? parseInt(r.textContent, 10) : NaN; if (a >= 1 && a <= 88) return a; const n = +now().arc; return n >= 1 && n <= 88 ? n : 49; }
+  function strike() {
+    const c = ac(); if (!c) return; const o = out(c), t0 = c.currentTime + .02;
+    let f = 432 * Math.pow(2, (arcNow() - 49) / 12); while (f < 150) f *= 2; while (f > 620) f /= 2;   /* a bowl's voice sits in the middle register */
+    const P = [[1, 1, 10], [2.71, .5, 6.5], [5.15, .26, 3.8], [8.43, .12, 2.2]];   /* ratio, level, seconds to fade */
+    P.forEach(([r, a, d], i) => [-1, 1].forEach(sd => {
+      const os = c.createOscillator(), g = c.createGain(); os.type = "sine"; os.frequency.value = f * r + sd * (.35 + i * .45);   /* the pair beats slowly: the bowl's shimmer */
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(a * .13, t0 + .012 + i * .004); g.gain.exponentialRampToValueAtTime(a * .09, t0 + .35);
+      g.gain.exponentialRampToValueAtTime(.0001, t0 + d); os.connect(g); g.connect(o); os.start(t0); os.stop(t0 + d + .1); }));
+    /* the mallet: a short, soft, low-passed touch */
+    const n = c.createBuffer(1, Math.round(c.sampleRate * .06), c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.sin(i * 12.9898) * 43758.5453 % 1) * (1 - i / d.length);
+    const ns = c.createBufferSource(), lp = c.createBiquadFilter(), ng = c.createGain(); ns.buffer = n; lp.type = "lowpass"; lp.frequency.value = 900; ng.gain.value = .05;
+    ns.connect(lp); lp.connect(ng); ng.connect(o); ns.start(t0);
+    try { if (navigator.vibrate) navigator.vibrate(6); } catch (x) { }
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("#heroPlay"); if (!b || !e.isTrusted || !b.closest("#hov")) return;
+    e.preventDefault(); e.stopImmediatePropagation(); strike();
+    b.classList.add("c145-hit"); setTimeout(() => b.classList.remove("c145-hit"), 900);
+  }, true);
+  const hp = () => { const b = document.getElementById("heroPlay"); if (b && b.closest("#hov") && b.getAttribute("aria-label") !== "Strike your singing bowl") { b.setAttribute("aria-label", "Strike your singing bowl"); b.title = "Strike your singing bowl"; } };
+
+  function tick() { try { subTick(); labTick(); hp(); } catch (x) { } }
+  setInterval(tick, 500); tick(); addEventListener("hashchange", () => setTimeout(tick, 60));
+  window.G88SHIP = { v: 1, keyName, strike };
+})();
+
+</script>
 <style id="d349">/* D-349 (owner Jan 1 23:22, phone screenshot: "Shift the arc line up and over nestling nicely next to 'frequency curve'. I've also circled
    void spacing."): the arc ring, SIGNAL and H rise into the empty top of the hero and sit beside the FREQUENCY CURVE label; the space under
    the reading line tightens. */
@@ -11541,5 +11620,5 @@ html body #oscSlot #hov .hov-top>#hovRing{margin-left:92px!important}
 html body #oscSlot #hov #hovSub{margin-bottom:4px!important}
 html body main>#oscSlot{margin-top:0!important}
 @media (min-width:761px){html body #oscSlot #hov .hov-top>#hovRing{margin-left:118px!important}html body #oscSlot #hov .hov-top{column-gap:22px!important}}
-</style><script>__p(133,"END")</script></body>
+</style><script>__p(134,"END")</script></body>
 </html>
