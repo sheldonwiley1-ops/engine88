@@ -11390,6 +11390,12 @@ html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(
       g.fillStyle = fresh > .02 ? P.col : (DARK ? "#ffffff" : "#16131f"); if (fresh > .02) { g.shadowColor = P.col; g.shadowBlur = 5 * fresh; }
       g.fillText(P.w, P.x, y); g.shadowBlur = 0; g.globalAlpha = 1; });
   }
+  /* the sheet keeps time on its own: c105 only moves its playhead while the chord line is on screen, so the sheet runs on your beats
+     (which always tick) and locks to c105's position whenever that moves */
+  let OFF = null, lastLP = null;
+  function clock(L) { if (!L || !isFinite(L.beats)) return 0; const b4 = L.beats / 4;
+    if (isFinite(L.pos)) { const want = L.pos - b4; if (OFF === null) OFF = want; else if (L.pos !== lastLP) OFF += Math.abs(want - OFF) > .5 ? want - OFF : (want - OFF) * .1; lastLP = L.pos; }
+    return b4 + (OFF || 0); }
   function draw(ts) {
     raf = 0; if (!cv || !cv.isConnected || document.hidden || !VIS) return;
     if (!size()) { raf = requestAnimationFrame(draw); return; }
@@ -11433,7 +11439,7 @@ html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(
     g.font = `italic 600 8.5px Georgia,"Times New Roman",serif`; g.fillStyle = ink(.42); g.fillText(`${mood[0]} \u00b7 ${mood[1]}`, x0 + aw + 46, tTop - s * 3.1 + 8.5);
     g.font = `italic 800 10px Georgia,"Times New Roman",serif`; g.fillStyle = ink(.4); g.fillText(dyn, xs, tBot + s * 2.2);
     /* the score, scrolling at your pulse: one bar per chord, the playhead where the notes sound */
-    const pos = L && isFinite(L.pos) ? L.pos : 0, bar = Math.max(150, W * .5), px = Math.round(W * .62);
+    const pos = clock(L), bar = Math.max(150, W * .5), px = Math.round(W * .62);
     const xOf = c => px + (c - pos) * bar, NC = M.V.length, mod = (c, k) => ((c % k) + k) % k;
     g.save(); g.beginPath(); g.rect(xs, 0, W - xs, H); g.clip();
     const sm = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
