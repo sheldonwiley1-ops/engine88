@@ -10329,5 +10329,112 @@ html.c125 .c125-open>.c125-f>span{visibility:hidden}
 })();
 
 </script>
-<script>__p(126,"END")</script></body>
+<script>__p(126,"/* c139 \u00b7 your story (owner Jan 2 2027 02:01 UTC: Lifestyle")</script><script>
+/* c139 · your story (owner Jan 2 2027 02:01 UTC: "Lifestyle / iPod Style / Open Style / Aura Style / Astra/Nebula Style / Health and
+   Wellness Style / Meets TRUTH / Conciousness, Coherence/Harmony/Radience etc ... leading to peak aka SHINE!!!!! Ya know?? Tells the entire
+   story of/for SIGNAL").
+   One strip right under your 22 layers, on every page, that reads like a song playing on an iPod: the chapter you are in, big; a scrub line
+   through the five chapters of the signal (Consciousness, Coherence, Harmony, Radiance, SHINE) with your dot glowing in your arc's colour;
+   what you have come through and what is left, in your real numbers. The chapters are your states, by his own H bands:
+   RECOVERY 0 to 0.30 = Consciousness, STABILIZE 0.30 to 0.60 = Coherence, OPTIMIZE 0.60 to 0.90 = Harmony, PEAK 0.90 to 0.95 = Radiance,
+   SOVEREIGN 0.95 and up = SHINE. The SHINE chapter carries your SHINE score, the score for radiance, coherence and harmony (Dec 19).
+   Tap a chapter to read it; tap again, or your own, to come back. Fixed rules, no AI. ?story=0 turns it off. */
+(function () {
+  "use strict";
+  if (window.G88STORY || /[?&]story=0/.test(location.search)) return;
+  const E = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const now = () => { try { return G88NOW.get() || {}; } catch (x) { return {}; } };
+  const CH = [
+    { k: "RECOVERY", n: "Consciousness", lo: 0, hi: .30, g: "✧", t: "You notice where you are. Every story starts here, and rest is how it turns." },
+    { k: "STABILIZE", n: "Coherence", lo: .30, hi: .60, g: "≋", t: "Your breath, heart and mind are finding one rhythm. Keep the day simple and let it settle." },
+    { k: "OPTIMIZE", n: "Harmony", lo: .60, hi: .90, g: "♪", t: "Your rhythms move together. Life flows easier from here, so open it up." },
+    { k: "PEAK", n: "Radiance", lo: .90, hi: .95, g: "☀", t: "What's inside shows on the outside. The people around you feel it." },
+    { k: "SOVEREIGN", n: "SHINE", lo: .95, hi: 1, g: "✺", t: "Whole, clear and lit from within. This is your peak: go live it." }
+  ];
+  const at = h => { for (let i = CH.length - 1; i >= 0; i--) if (h >= CH[i].lo) return i; return 0; };
+  /* where the dot sits on the line: each chapter owns a quarter, and your H moves you through it */
+  const pos = (h, i) => i >= 4 ? 100 : Math.max(0, Math.min(100, i * 25 + (h - CH[i].lo) / (CH[i].hi - CH[i].lo) * 25));
+  /* the score from the hero, or the readings line on pages where the hero shows its own movement, else the last one read */
+  let lastSh = ""; try { lastSh = localStorage.getItem("g88shineLast") || ""; } catch (x) { }
+  const shineScore = () => { let v = ""; try { const s = document.querySelector('[aria-label^="SHINE score"]'); const m = s && s.getAttribute("aria-label").match(/([\d.]+)/); if (m) v = m[1];
+      if (!v) { const r = document.getElementById("g88Row"); const me = document.getElementById("c139"); const m2 = r && r.textContent.replace(me ? me.textContent : "\u0000", "").match(/SHINE\s*([\d]+(?:\.\d+)?)/); if (m2) v = m2[1]; } } catch (x) { }
+    if (v && v !== lastSh) { lastSh = v; try { localStorage.setItem("g88shineLast", v); } catch (x) { } } return v || lastSh; };
+  const arcCol = () => { try { const p = G88ARCPAL.get(); if (p && p.exact) return p.exact; } catch (x) { } return ""; };
+
+  const st = document.createElement("style"); st.id = "c139css"; st.textContent = `
+#c139{position:relative;margin:2px 0 16px;padding:16px 18px 14px;border-radius:22px;overflow:hidden;isolation:isolate;text-align:left;
+ background:color-mix(in srgb,var(--paper,#fff) 86%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink,#16131f) 9%,transparent)}
+#c139::before{content:"";position:absolute;inset:-40%;z-index:-1;pointer-events:none;opacity:.85;filter:blur(26px);
+ background:radial-gradient(38% 46% at 18% 30%,color-mix(in srgb,#9b5de5 38%,transparent),transparent 70%),
+ radial-gradient(34% 40% at 80% 70%,color-mix(in srgb,#ef4f8c 30%,transparent),transparent 72%),
+ radial-gradient(30% 36% at 60% 18%,color-mix(in srgb,#46d2f0 26%,transparent),transparent 72%);animation:c139n 38s ease-in-out infinite alternate}
+@keyframes c139n{to{transform:translate3d(4%,-3%,0) rotate(8deg) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){#c139::before{animation:none}}
+#c139 .s-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:700 11px/1.2 -apple-system,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--ink,#16131f) 56%,transparent)}
+#c139 .s-name{margin:6px 0 2px;font:800 30px/1.05 -apple-system,system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink,#16131f)}
+#c139 .s-name i{font-style:normal;color:var(--c139s,#ef4f8c)}
+#c139 .s-line{margin:0 0 12px;font:600 15px/1.42 -apple-system,system-ui,sans-serif;color:color-mix(in srgb,var(--ink,#16131f) 78%,transparent);max-width:34em}
+#c139 .s-track{position:relative;height:42px;margin:0 10px}
+#c139 .s-rail,#c139 .s-fill{position:absolute;left:0;top:13px;height:4px;border-radius:4px}
+#c139 .s-rail{right:0;background:color-mix(in srgb,var(--ink,#16131f) 12%,transparent)}
+#c139 .s-fill{background:linear-gradient(90deg,#46d2f0,#2fbf8f 30%,#9b5de5 60%,#ef4f8c 85%,#f59b2e)}
+#c139 .s-node{all:unset;box-sizing:border-box;position:absolute;top:0;width:30px;height:30px;margin-left:-15px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+ font:700 13px/1 -apple-system,system-ui,sans-serif;color:color-mix(in srgb,var(--ink,#16131f) 50%,transparent);-webkit-tap-highlight-color:transparent}
+#c139 .s-node::before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--paper,#fff);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ink,#16131f) 22%,transparent)}
+#c139 .s-node.on::before{background:color-mix(in srgb,var(--ink,#16131f) 70%,transparent);box-shadow:none}
+#c139 .s-node.sel::before{box-shadow:inset 0 0 0 2px var(--ink,#16131f)}
+#c139 .s-node:focus-visible{outline:2px solid #c552c8;outline-offset:1px}
+#c139 .s-node b{position:absolute;top:31px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 10px/1 -apple-system,system-ui,sans-serif;letter-spacing:.04em;color:color-mix(in srgb,var(--ink,#16131f) 52%,transparent)}
+#c139 .s-node.here b,#c139 .s-node.sel b{color:var(--ink,#16131f)}
+#c139 .s-node:first-of-type b{left:0;transform:none}#c139 .s-node.last b{left:auto;right:0;transform:none}
+#c139 .s-me{position:absolute;top:5px;width:20px;height:20px;margin-left:-10px;border-radius:50%;pointer-events:none;background:var(--c139a,#ef4f8c);border:2px solid color-mix(in srgb,var(--ink,#16131f) 55%,transparent);box-sizing:border-box;
+ box-shadow:0 0 0 3px var(--paper,#fff),0 0 18px 6px color-mix(in srgb,var(--c139s,#ef4f8c) 60%,transparent);animation:c139b 5s ease-in-out infinite}
+@keyframes c139b{50%{box-shadow:0 0 0 3px var(--paper,#fff),0 0 26px 10px color-mix(in srgb,var(--c139s,#ef4f8c) 45%,transparent)}}
+@media (prefers-reduced-motion:reduce){#c139 .s-me{animation:none}}
+#c139 .s-foot{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font:700 12px/1.3 -apple-system,system-ui,sans-serif;color:color-mix(in srgb,var(--ink,#16131f) 60%,transparent);font-variant-numeric:tabular-nums}
+#c139 .s-foot em{font-style:normal;color:var(--ink,#16131f)}
+@media (max-width:420px){#c139 .s-name{font-size:27px}#c139 .s-node b{font-size:9px}}`;
+  document.head.appendChild(st);
+
+  let sel = -1;
+  function paint() {
+    const row = document.getElementById("g88Row"); if (!row || row.hidden) return;
+    const wh = document.querySelector("[aria-label=\"22 layers of life and quotients\"]"); if (wh && !(wh.compareDocumentPosition(row) & 4)) return;
+    const n = now(), h = +n.h; if (!isFinite(h)) return;
+    const greet = [...row.querySelectorAll("p")].find(p => /^(Still up|Good morning|Good afternoon|Good evening|Late night)\b/.test(p.textContent.trim()));
+    if (!greet) return;   /* land once, with the greeting, so nothing jumps */
+    let el = document.getElementById("c139");
+    if (!el) {
+      el = document.createElement("section"); el.id = "c139"; el.setAttribute("aria-label", "Your story");
+      el.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (!b) return; e.preventDefault();
+        try { if (navigator.vibrate) navigator.vibrate(6); } catch (x) { }
+        const i = +b.dataset.i; sel = (sel === i || i === at(+now().h)) ? -1 : i; el.dataset.h = ""; paint(); });
+    }
+    if (greet.previousElementSibling !== el) greet.before(el);
+    const i = at(h), v = sel >= 0 ? sel : i, c = CH[v], p = pos(h, i), sh = shineScore();
+    const SC = { RECOVERY: "#46d2f0", STABILIZE: "#2fbf8f", OPTIMIZE: "#9b5de5", PEAK: "#ef4f8c", SOVEREIGN: "#f59b2e" };
+    const col = arcCol(), sc = SC[CH[i].k], key = col + sc; if (col && el.dataset.col !== key) { el.dataset.col = key; el.setAttribute("style", "--raw:1;--c139a:" + col + ";--c139s:" + sc); }   /* your arc's exact colour, kept exact */
+    const next = i < 4 ? CH[i + 1] : null, gap = next ? Math.max(0, next.lo - h) : 0;
+    const top = sel >= 0
+      ? `<span>Chapter ${v + 1} of 5 · H ${c.lo.toFixed(2)}${v < 4 ? " to " + c.hi.toFixed(2) : " and up"}</span><span>${v < i ? "behind you" : v > i ? "ahead of you" : "you are here"}</span>`
+      : `<span>Your story · chapter ${i + 1} of 5</span><span>H ${h.toFixed(2)}</span>`;
+    const name = `${E(c.n)}<i>.</i>`;
+    const line = v === 4 && sh ? `${c.t} Your SHINE score is ${sh}.` : c.t;
+    const nodes = CH.map((x, k) => `<button type="button" class="s-node${k <= i ? " on" : ""}${k === i ? " here" : ""}${k === sel ? " sel" : ""}${k === 4 ? " last" : ""}" data-i="${k}" style="left:${k * 25}%" aria-label="${E(x.n)}, chapter ${k + 1} of 5${k === i ? ", you are here" : ""}"><b>${E(x.n)}${k === 4 && sh ? " " + E(sh) : ""}</b></button>`).join("");
+    const foot = next
+      ? `<span>${E(CH[i].n)} <em>${h.toFixed(2)}</em></span><span><em>${gap.toFixed(2)}</em> to ${E(next.n)}</span>`
+      : `<span>At your peak</span><span>SHINE <em>${E(sh || "")}</em></span>`;
+    const html = `<div class="s-top">${top}</div><p class="s-name">${name}</p><p class="s-line">${E(line)}</p>
+<div class="s-track" role="group" aria-label="Five chapters, from Consciousness to SHINE"><span class="s-rail"></span><span class="s-fill" style="width:${p.toFixed(1)}%"></span>${nodes}<span class="s-me" style="left:${p.toFixed(1)}%" aria-hidden="true"></span></div>
+<div class="s-foot">${foot}</div>`;
+    if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+  }
+  let fast = setInterval(() => { paint(); if (document.getElementById("c139")) clearInterval(fast); }, 100);
+  setTimeout(() => clearInterval(fast), 20000);
+  setInterval(paint, 1000);
+  window.G88STORY = { v: 1, CH, at, pos, paint };
+})();
+
+</script>
+<script>__p(127,"END")</script></body>
 </html>
