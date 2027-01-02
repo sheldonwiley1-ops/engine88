@@ -10554,9 +10554,17 @@ html body #c134 .d-l{margin:16px auto 0!important;min-height:0!important}
 html body #c134 .d-n{margin-top:8px!important}
 html body #c134 .d-a{margin:20px 0 16px!important;gap:12px!important}
 html body #c134 .d-k{margin-top:16px!important}
+/* Dolores's orb on a phone steps aside while you read down the page and comes back the moment you scroll up or reach the top, so she
+   never sits on the end of a line (owner Jan 2 03:15: "Nothing can be crowded"). Thumb apps do the same with their floating buttons. */
+@media (max-width:760px){html.c140-read #c134d{opacity:0!important;transform:translateY(24px) scale(.7)!important;pointer-events:none!important}}
 @media (max-height:720px){html body #c134 canvas.d-f,html body #c134 svg.d-f{max-height:36vh!important}html body #c134 .d-a{margin:16px 0 12px!important}}`;
   document.head.appendChild(st);
   document.documentElement.classList.add("c140");
+  let lastY = scrollY, acc = 0;
+  addEventListener("scroll", () => { const y = scrollY, d = y - lastY; lastY = y; const H = document.documentElement;
+    if (y < 120) { acc = 0; H.classList.remove("c140-read"); return; }
+    acc = (d > 0) === (acc > 0) ? acc + d : d;
+    if (acc > 24) H.classList.add("c140-read"); else if (acc < -24) H.classList.remove("c140-read"); }, { passive: true });
   /* the curve reads its own size when it draws; tell it the band changed */
   setTimeout(() => { try { dispatchEvent(new Event("resize")); } catch (x) { } }, 300);
   window.G88CALM = { v: 1 };
