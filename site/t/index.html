@@ -10878,10 +10878,23 @@ html:has(#c141) #c134d{opacity:0!important;pointer-events:none!important}
     NAMES = NAMES_RAW.filter((n, i, A) => A.findIndex(q => q[1] === n[1] && q[2] === n[2]) === i).slice(0, 14).map(n => ({ n: n[0], v: eq2ec(n[1] / 10, n[2] / 10) })); }
 
 
+
+  /* true colours: the arc palette (c138) re-tints every canvas colour set in the app. The sky keeps the stars' real colours and each arc's
+     exact hex, so its canvases use the browser's own setters, taken from a blank frame, and no other canvas is touched. */
+  let NATV = null;
+  function native() { if (NATV !== null) return NATV; NATV = false; try { const f = document.createElement("iframe"); f.setAttribute("aria-hidden", "true"); f.tabIndex = -1;
+      f.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden"; (document.body || document.documentElement).appendChild(f); const W = f.contentWindow, P = W.CanvasRenderingContext2D.prototype;
+      NATV = { fs: Object.getOwnPropertyDescriptor(P, "fillStyle"), ss: Object.getOwnPropertyDescriptor(P, "strokeStyle"), sc: Object.getOwnPropertyDescriptor(P, "shadowColor"), acs: W.CanvasGradient.prototype.addColorStop }; } catch (x) { NATV = false; } return NATV; }
+  function raw(x) { const N = native(); if (!N || x.__g88raw) return () => { }; x.__g88raw = 1;
+    [["fillStyle", N.fs], ["strokeStyle", N.ss], ["shadowColor", N.sc]].forEach(([p, d]) => Object.defineProperty(x, p, { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); } }));
+    const lg = x.createLinearGradient, rg = x.createRadialGradient, fix = g => { g.addColorStop = function (o, c) { return N.acs.call(this, o, c); }; return g; };
+    x.createLinearGradient = function () { return fix(lg.apply(this, arguments)); }; x.createRadialGradient = function () { return fix(rg.apply(this, arguments)); };
+    return () => { ["fillStyle", "strokeStyle", "shadowColor", "createLinearGradient", "createRadialGradient", "__g88raw"].forEach(p => { try { delete x[p]; } catch (e) { } }); }; }
+
   /* star sprites: one soft glow per colour, from blue-white to deep orange (B-V) */
   const SPC = ["#9bb0ff", "#aabfff", "#cad7ff", "#f8f7ff", "#fff4ea", "#ffe4b5", "#ffd2a1", "#ffb56c"];
   let SPR = null;
-  function sprites() { if (SPR) return SPR; SPR = SPC.map(c => { const s = 64, cv = document.createElement("canvas"); cv.width = cv.height = s; const x = cv.getContext("2d"), g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  function sprites() { if (SPR) return SPR; SPR = SPC.map(c => { const s = 64, cv = document.createElement("canvas"); cv.width = cv.height = s; const x = cv.getContext("2d"); raw(x); const g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
       g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.12, rgba(c, .95)); g.addColorStop(.3, rgba(c, .35)); g.addColorStop(1, rgba(c, 0)); x.fillStyle = g; x.fillRect(0, 0, s, s); return cv; }); return SPR; }
 
   /* ---------- the moving sky ---------- */
@@ -10904,7 +10917,8 @@ html:has(#c141) #c134d{opacity:0!important;pointer-events:none!important}
       return [W / 2 + sx * k, H / 2 - su * k, d, k / R]; }; }
 
   /* ---------- draw one frame ---------- */
-  function frame(x, W, H, t, o) { o = o || {}; prep(); const V = o.view || (frame.V = frame.V || newView()); const dt = Math.min(.05, Math.max(0, t - (V.t0 || t))); V.t0 = t;
+  function frame(x, W, H, t, o) { const un = raw(x); try { return frame0(x, W, H, t, o); } finally { un(); } }
+  function frame0(x, W, H, t, o) { o = o || {}; prep(); const V = o.view || (frame.V = frame.V || newView()); const dt = Math.min(.05, Math.max(0, t - (V.t0 || t))); V.t0 = t;
     if (!V.drag) { if (Math.abs(V.vy) > .0005) { V.yaw += V.vy; V.vy *= .94; } else if (V.auto) V.yaw += dt * .07; }
     const jd = o.jd || (Date.now() / 864e5 + 2440587.5), P = cam(V, W, H, o.small ? .7 : .72), u = Math.min(W, H) / 400, me = clampA(+(o.me || now().arc) || 49), mc = col(me);
     const B = bodiesAt(jd), hi = o.hi || null;
