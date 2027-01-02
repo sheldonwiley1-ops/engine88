@@ -10520,5 +10520,30 @@ html body #g88Row:has(#c139){margin-top:0!important;padding-top:0!important}html
     if (on !== playing) { playing = on; try { ms.playbackState = on ? "playing" : (ms.playbackState === "paused" ? "paused" : "none"); } catch (x) { } if (on) awake(); } }, 1000);
 })();
 </script>
-<script>__p(128,"END")</script></body>
+<script>__p(128,"/* c140 \u00b7 calm words, the wave in its own band (owner Jan 2 ")</script><script>
+/* c140 · calm words, the wave in its own band (owner Jan 2 2027 02:38 UTC: "Kinda looks cluttered with the flowing wave behind it so let's
+   relocate it somewhere ... use your best judgment ... the research on how the signal thinks ... and how that interacts with devices ...
+   Optimize.").
+   Reading research is plain on this: text over moving pattern is read slower and tires the eye, and the eye goes first to the largest
+   word. So the hero's words (your arc, SIGNAL and H, "Shine.", your SHINE score, pulse and breath, Bioregenesis) now sit on calm space,
+   and the flowing frequency curve moves into its own band right under them, full width, still live, still your arc's wave. Nothing is
+   removed; the wave keeps every line it drew. ?calm=0 puts it back behind the words. */
+(function () {
+  "use strict";
+  if (window.G88CALM || /[?&]calm=0/.test(location.search)) return;
+  const st = document.createElement("style"); st.id = "c140css"; st.textContent = `
+html body #oscSlot .sn-scope{min-height:0!important;grid-template-rows:auto auto!important;overflow:visible!important}
+html body #oscSlot .sn-scope>#hov{grid-area:1/1!important;padding-top:6px!important;min-height:0!important}   /* the 46 px kept for the wave's label goes with the wave */
+html body #oscSlot .sn-scope>#snScope{grid-area:2/1!important;align-self:start!important;height:112px!important;margin:6px 0 0!important;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+@media (min-width:761px){html body #oscSlot .sn-scope>#snScope{height:132px!important;margin-top:10px!important}}`;
+  document.head.appendChild(st);
+  document.documentElement.classList.add("c140");
+  /* the curve reads its own size when it draws; tell it the band changed */
+  setTimeout(() => { try { dispatchEvent(new Event("resize")); } catch (x) { } }, 300);
+  window.G88CALM = { v: 1 };
+})();
+
+</script>
+<script>__p(129,"END")</script></body>
 </html>
