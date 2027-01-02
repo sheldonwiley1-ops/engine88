@@ -11224,8 +11224,9 @@ html:has(#c142) #c134d{opacity:0!important;pointer-events:none!important}
   /* ---------- the offerings, in Bioregenesis's own card on VIBE ---------- */
   const OFF = [["Guided sessions", "◎"], ["Sound Bank", "♪"], ["Studio", "♥"], ["More sounds", "＋"]];
   function findBtn(label, root) { return $$("button", root || document).find(b => !b.closest(".c143") && ((b.getAttribute("aria-label") || b.textContent || "").trim().replace(/\s+/g, " ") === label || (b.textContent || "").trim().replace(/^\S+\s*/, "") === label)); }
-  function offerings() { const rg = $$("[role=region], section").find(r => /^Your sound\.?$/.test((r.getAttribute("aria-label") || "").trim())); if (!rg) return;
-    const ready = $$('[role=group], div', rg).find(g => (g.getAttribute("aria-label") || "") === "Ready for you"); if (!ready) return;
+  function offerings() { const hd = $$("h2, h3").find(h => /^Your sound\.?$/.test(h.textContent.trim())); if (!hd) return;
+    const rg = hd.closest("section, [role=region]") || hd.parentElement; if (!rg) return;
+    const lab = $$("p", rg).find(p => p.textContent.trim() === "Ready for you"), ready = lab && lab.parentElement; if (!ready) return;
     const zo = $('[data-c98rd="zo45"]', rg);
     /* fold the scattered copies: the Or line and the row of tiles under the card */
     if (zo) { const p = zo.closest(".c98-len") || zo.parentElement; if (p && !p.classList.contains("c143-fold")) p.classList.add("c143-fold"); }
