@@ -10758,7 +10758,7 @@ html:has(#c141) #c134d{opacity:0!important;pointer-events:none!important}
     const fr = t => { if (!ov) return; const r = R[cur], d = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth * d, H = cv.clientHeight * d;
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
       const x = cv.getContext("2d"); x.clearRect(0, 0, W, H); try { ART[r.art](x, W, H, t / 1000, r); } catch (e) { }
-      const p = ov.querySelector(".r-p"), b = r.bio ? bioState() : PLAY ? { el: (performance.now() - PLAY.t0) / 1000, dur: PLAY.dur } : null;
+      const p = ov.querySelector(".r-p"); p.style.visibility = r.ext ? "hidden" : "visible"; const b = r.bio ? bioState() : PLAY ? { el: (performance.now() - PLAY.t0) / 1000, dur: PLAY.dur } : null;
       const el = b ? Math.min(b.el, b.dur) : 0, du = b ? b.dur : r.bio ? 960 : 16, mm = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
       p.querySelector("s").style.width = (100 * el / du) + "%"; p.querySelector(".p0").textContent = mm(el); p.querySelector(".p1").textContent = "-" + mm(du - el);
       if (Math.floor(t / 500) !== loop.k) { loop.k = Math.floor(t / 500); const c = ov.querySelector(".w-c"), want = r.ext ? "↗" : playing() ? "❚❚" : "▶"; if (c.textContent !== want) c.textContent = want; if (PLAY && el >= du) PLAY = null;
