@@ -11435,12 +11435,7 @@ html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(
     /* the words over the start: arc, tempo, mood */
     const code = n.code || M.code || "STABILIZE", mood = MOOD[code] || MOOD.STABILIZE, bpm = Math.round((L && L.bpm) || 60), h = (L && L.h) || .45;
     const dyn = h < .3 ? "p" : h < .6 ? "mp" : h < .9 ? "mf" : "f";
-    g.textBaseline = "alphabetic"; g.textAlign = "left";
-    g.font = `800 ${8}px system-ui,-apple-system,"Segoe UI",sans-serif`; const arcT = String(M.arc), aw = g.measureText(arcT).width + 7;
-    g.strokeStyle = ink(.3); g.lineWidth = .6; g.strokeRect(x0 + .5, tTop - s * 3.1, aw, 11); g.fillStyle = ink(.42); g.fillText(arcT, x0 + 4, tTop - s * 3.1 + 8.5);
-    g.font = `700 8px system-ui,-apple-system,"Segoe UI",sans-serif`; g.fillStyle = ink(.38); g.fillText(`\u2669 = ${bpm}`, x0 + aw + 7, tTop - s * 3.1 + 8.5);
-    g.font = `italic 600 8.5px Georgia,"Times New Roman",serif`; g.fillStyle = ink(.42); g.fillText(`${mood[0]} \u00b7 ${mood[1]}`, x0 + aw + 46, tTop - s * 3.1 + 8.5);
-    g.font = `italic 800 10px Georgia,"Times New Roman",serif`; g.fillStyle = ink(.4); g.fillText(dyn, xs, tBot + s * 2.2);
+    /* the arc, tempo and mood now rise with the notes instead of sitting over the hero's words (owner 09:19: "align cleaner") */
     /* the score, scrolling at your pulse: one bar per chord, the playhead where the notes sound */
     const pos = clock(L), bar = Math.max(150, W * .5), px = Math.round(W * .62);
     const xOf = c => px + (c - pos) * bar, NC = M.V.length, mod = (c, k) => ((c % k) + k) % k;
