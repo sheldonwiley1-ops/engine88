@@ -10360,7 +10360,7 @@ html.c125 .c125-open>.c125-f>span{visibility:hidden}
   const st = document.createElement("style"); st.id = "c139css"; st.textContent = `
 #c139{position:relative;margin:2px 0 16px;padding:16px 18px 14px;border-radius:22px;overflow:hidden;isolation:isolate;text-align:left;
  background:color-mix(in srgb,var(--paper,#fff) 86%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink,#16131f) 9%,transparent)}
-#c139::before{content:"";position:absolute;inset:-40%;z-index:-1;pointer-events:none;opacity:.55;filter:blur(28px);
+#c139::before{content:"";position:absolute;inset:-40%;z-index:-1;pointer-events:none;opacity:.85;filter:blur(26px);
  background:radial-gradient(38% 46% at 18% 30%,color-mix(in srgb,#9b5de5 38%,transparent),transparent 70%),
  radial-gradient(34% 40% at 80% 70%,color-mix(in srgb,#ef4f8c 30%,transparent),transparent 72%),
  radial-gradient(30% 36% at 60% 18%,color-mix(in srgb,#46d2f0 26%,transparent),transparent 72%);animation:c139n 38s ease-in-out infinite alternate}
@@ -10368,7 +10368,7 @@ html.c125 .c125-open>.c125-f>span{visibility:hidden}
 @media (prefers-reduced-motion:reduce){#c139::before{animation:none}}
 #c139 .s-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:700 11px/1.2 -apple-system,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--ink,#16131f) 56%,transparent)}
 #c139 .s-name{margin:6px 0 2px;font:800 30px/1.05 -apple-system,system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink,#16131f)}
-#c139 .s-name i{font-style:normal;color:var(--c139a,#ef4f8c)}
+#c139 .s-name i{font-style:normal;color:var(--c139s,#ef4f8c)}
 #c139 .s-line{margin:0 0 12px;font:600 15px/1.42 -apple-system,system-ui,sans-serif;color:color-mix(in srgb,var(--ink,#16131f) 78%,transparent);max-width:34em}
 #c139 .s-track{position:relative;height:42px;margin:0 10px}
 #c139 .s-rail,#c139 .s-fill{position:absolute;left:0;top:13px;height:4px;border-radius:4px}
@@ -10383,9 +10383,9 @@ html.c125 .c125-open>.c125-f>span{visibility:hidden}
 #c139 .s-node b{position:absolute;top:31px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 10px/1 -apple-system,system-ui,sans-serif;letter-spacing:.04em;color:color-mix(in srgb,var(--ink,#16131f) 52%,transparent)}
 #c139 .s-node.here b,#c139 .s-node.sel b{color:var(--ink,#16131f)}
 #c139 .s-node:first-of-type b{left:0;transform:none}#c139 .s-node.last b{left:auto;right:0;transform:none}
-#c139 .s-me{position:absolute;top:5px;width:20px;height:20px;margin-left:-10px;border-radius:50%;pointer-events:none;background:var(--c139a,#ef4f8c);border:1px solid color-mix(in srgb,var(--ink,#16131f) 28%,transparent);box-sizing:border-box;
- box-shadow:0 0 0 3px var(--paper,#fff),0 0 18px 6px color-mix(in srgb,var(--c139a,#ef4f8c) 55%,transparent);animation:c139b 5s ease-in-out infinite}
-@keyframes c139b{50%{box-shadow:0 0 0 3px var(--paper,#fff),0 0 26px 10px color-mix(in srgb,var(--c139a,#ef4f8c) 40%,transparent)}}
+#c139 .s-me{position:absolute;top:5px;width:20px;height:20px;margin-left:-10px;border-radius:50%;pointer-events:none;background:var(--c139a,#ef4f8c);border:2px solid color-mix(in srgb,var(--ink,#16131f) 55%,transparent);box-sizing:border-box;
+ box-shadow:0 0 0 3px var(--paper,#fff),0 0 18px 6px color-mix(in srgb,var(--c139s,#ef4f8c) 60%,transparent);animation:c139b 5s ease-in-out infinite}
+@keyframes c139b{50%{box-shadow:0 0 0 3px var(--paper,#fff),0 0 26px 10px color-mix(in srgb,var(--c139s,#ef4f8c) 45%,transparent)}}
 @media (prefers-reduced-motion:reduce){#c139 .s-me{animation:none}}
 #c139 .s-foot{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font:700 12px/1.3 -apple-system,system-ui,sans-serif;color:color-mix(in srgb,var(--ink,#16131f) 60%,transparent);font-variant-numeric:tabular-nums}
 #c139 .s-foot em{font-style:normal;color:var(--ink,#16131f)}
@@ -10408,7 +10408,8 @@ html.c125 .c125-open>.c125-f>span{visibility:hidden}
     }
     if (greet.previousElementSibling !== el) greet.before(el);
     const i = at(h), v = sel >= 0 ? sel : i, c = CH[v], p = pos(h, i), sh = shineScore();
-    const col = arcCol(); if (col && el.dataset.col !== col) { el.dataset.col = col; el.setAttribute("style", "--raw:1;--c139a:" + col); }   /* your arc's exact colour, kept exact */
+    const SC = { RECOVERY: "#46d2f0", STABILIZE: "#2fbf8f", OPTIMIZE: "#9b5de5", PEAK: "#ef4f8c", SOVEREIGN: "#f59b2e" };
+    const col = arcCol(), sc = SC[CH[i].k], key = col + sc; if (col && el.dataset.col !== key) { el.dataset.col = key; el.setAttribute("style", "--raw:1;--c139a:" + col + ";--c139s:" + sc); }   /* your arc's exact colour, kept exact */
     const next = i < 4 ? CH[i + 1] : null, gap = next ? Math.max(0, next.lo - h) : 0;
     const top = sel >= 0
       ? `<span>Chapter ${v + 1} of 5 · H ${c.lo.toFixed(2)}${v < 4 ? " to " + c.hi.toFixed(2) : " and up"}</span><span>${v < i ? "behind you" : v > i ? "ahead of you" : "you are here"}</span>`
