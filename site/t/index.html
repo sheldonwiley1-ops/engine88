@@ -11314,11 +11314,22 @@ html body #oscSlot .sn-scope>#snScope{position:relative;z-index:1;transform:scal
     (n >= 0 ? SORD.slice(0, n) : FORD.slice(0, -n)).forEach(l => alt[l] = n >= 0 ? 1 : -1);
     return { minor, ton, S, n, alt, pcs: S.map(x => (ton + x) % 12) };
   }
+  const NAT = [0, 2, 4, 5, 7, 9, 11];
+  const accOf = (pc, l) => { let a = ((pc - NAT[l]) % 12 + 12) % 12; if (a > 6) a -= 12; return a; };
+  function letters(K) {   /* the key's own spelling: one letter per degree, starting from the tonic's letter */
+    if (K.L) return K.L; const tl = (K.n >= 0 ? SH : FL)[K.ton][0];
+    K.L = K.pcs.map((pc, i) => { const l = (tl + i) % 7; return [l, accOf(pc, l)]; }); return K.L;
+  }
   function spell(midi, K) {
-    const pc = ((midi % 12) + 12) % 12, oct = Math.floor(midi / 12) - 1, [l, a] = (K.n >= 0 ? SH : FL)[pc];
-    const d = l + 7 * oct, inKey = K.pcs.includes(pc), ka = K.alt[l] || 0;
-    let acc = ""; if (!inKey || a !== ka) acc = a > 0 ? "♯" : a < 0 ? "♭" : "♮";
-    const deg = K.pcs.indexOf(pc);
+    const pc = ((midi % 12) + 12) % 12, Ls = letters(K); let deg = K.pcs.indexOf(pc), l, a;
+    if (deg >= 0) { [l, a] = Ls[deg]; }
+    else {   /* outside the key: minor's raised 6th and 7th, and sharp keys, raise the degree below; flat keys lower the degree above */
+      const up = K.pcs.indexOf((pc + 11) % 12), dn = K.pcs.indexOf((pc + 1) % 12);
+      const raise = (K.minor && (pc === (K.ton + 11) % 12 || pc === (K.ton + 9) % 12)) || K.n >= 0 || dn < 0;
+      if (raise && up >= 0) { l = Ls[up][0]; a = Ls[up][1] + 1; } else { l = Ls[dn][0]; a = Ls[dn][1] - 1; }
+    }
+    const nat = midi - a, oct = Math.floor(nat / 12) - 1, d = l + 7 * oct, ka = K.alt[l] || 0;
+    const acc = a === ka ? "" : a === 0 ? "\u266e" : a === 1 ? "\u266f" : a === -1 ? "\u266d" : a === 2 ? "\ud834\udd2a" : "\ud834\udd2b";
     return { d, acc, col: deg >= 0 ? SPEC[deg] : null };
   }
 
@@ -11354,7 +11365,7 @@ html body #oscSlot .sn-scope>#snScope{position:relative;z-index:1;transform:scal
     const lines = [0, 1, 2, 3, 4].map(i => tTop + i * s).concat([0, 1, 2, 3, 4].map(i => bTop + i * s));
     /* the ten lines: the full spectrum top to foot, hairline thin, fading out at both edges */
     lines.forEach((y, i) => { const c = SPEC[Math.min(6, Math.round(i * 6 / 9))];
-      const lg = g.createLinearGradient(0, 0, W, 0); lg.addColorStop(0, hex(c, 0)); lg.addColorStop(.1, hex(c, .55)); lg.addColorStop(.9, hex(c, .55)); lg.addColorStop(1, hex(c, 0));
+      const lg = g.createLinearGradient(0, 0, W, 0); lg.addColorStop(0, hex(c, 0)); lg.addColorStop(.08, hex(c, .32)); lg.addColorStop(.5, hex(c, .6)); lg.addColorStop(.9, hex(c, .75)); lg.addColorStop(1, hex(c, 0));
       g.strokeStyle = lg; g.lineWidth = 2.2; g.globalAlpha = .12; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
       g.globalAlpha = 1; g.lineWidth = .6; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); });
     /* the brace-side bar that joins the staves */
@@ -11386,7 +11397,8 @@ html body #oscSlot .sn-scope>#snScope{position:relative;z-index:1;transform:scal
     const pos = L && isFinite(L.pos) ? L.pos : 0, bar = Math.max(150, W * .5), px = Math.round(W * .62);
     const xOf = c => px + (c - pos) * bar, NC = M.V.length, mod = (c, k) => ((c % k) + k) % k;
     g.save(); g.beginPath(); g.rect(xs, 0, W - xs, H); g.clip();
-    const fadeA = x => Math.max(0, Math.min(1, (x - xs) / 40, (W - x) / 40));
+    const sm = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+    const fadeA = x => Math.max(0, Math.min(1, (x - xs) / 40, (W - x) / 40)) * (.3 + .7 * sm(W * .3, W * .56, x));   /* the words of the hero keep the left clear */
     const heads = [];
     for (let c = Math.floor(pos) - 2; c <= Math.floor(pos) + 3; c++) {
       const bx = xOf(c); if (bx > W + 10 || bx + bar < xs - 10) continue;
