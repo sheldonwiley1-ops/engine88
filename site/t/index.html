@@ -10533,7 +10533,7 @@ html body #g88Row:has(#c139){margin-top:0!important;padding-top:0!important}html
   if (window.G88CALM || /[?&]calm=0/.test(location.search)) return;
   const st = document.createElement("style"); st.id = "c140css"; st.textContent = `
 html body #oscSlot .sn-scope{min-height:0!important;grid-template-rows:auto auto!important;overflow:visible!important}
-html body #oscSlot .sn-scope>#hov{grid-area:1/1!important}
+html body #oscSlot .sn-scope>#hov{grid-area:1/1!important;padding-top:6px!important;min-height:0!important}   /* the 46 px kept for the wave's label goes with the wave */
 html body #oscSlot .sn-scope>#snScope{grid-area:2/1!important;align-self:start!important;height:112px!important;margin:6px 0 0!important;
  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 @media (min-width:761px){html body #oscSlot .sn-scope>#snScope{height:132px!important;margin-top:10px!important}}`;
