@@ -11223,7 +11223,8 @@ html:has(#c142) #c134d{opacity:0!important;pointer-events:none!important}
 
   /* ---------- the offerings, in Bioregenesis's own card on VIBE ---------- */
   const OFF = [["Guided sessions", "◎"], ["Sound Bank", "♪"], ["Studio", "♥"], ["More sounds", "＋"]];
-  function findBtn(label, root) { return $$("button", root || document).find(b => !b.closest(".c143") && ((b.getAttribute("aria-label") || b.textContent || "").trim().replace(/\s+/g, " ") === label || (b.textContent || "").trim().replace(/^\S+\s*/, "") === label)); }
+  function findBtn(label, root) { return $$("button", root || document).find(b => { if (b.closest(".c143")) return false; const t = (b.getAttribute("aria-label") || b.textContent || "").trim().replace(/\s+/g, " ");
+      return t === label || (t.endsWith(label) && t.length - label.length <= 3); }); }
   function offerings() { const hd = $$("h2, h3").find(h => /^Your sound\.?$/.test(h.textContent.trim())); if (!hd) return;
     const rg = hd.closest("section, [role=region]") || hd.parentElement; if (!rg) return;
     const lab = $$("p", rg).find(p => p.textContent.trim() === "Ready for you"), ready = lab && lab.parentElement; if (!ready) return;
