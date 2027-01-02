@@ -10442,5 +10442,16 @@ html body #g88Row:has(#c139){margin-top:0!important;padding-top:0!important}html
 })();
 
 </script>
-<script>__p(127,"END")</script></body>
+<script>__p(127,"/* c139dbg \u00b7 test only */ (function(){ if(!/[?&]dbg=1/.test(")</script><script>
+/* c139dbg · test only */
+(function(){ if(!/[?&]dbg=1/.test(location.search)) return; setTimeout(function(){ var out=[]; var st=document.getElementById("c139"); var row=document.getElementById("g88Row");
+ var els=[]; var e=st; while(e&&e!==document.body){els.push(e); e=e.parentElement;}
+ var side=document.querySelector(".rfw-side"); var e2=side; while(e2&&e2!==document.body){els.push(e2); e2=e2.parentElement;}
+ var seen=new Set(); els.forEach(function(x){ if(seen.has(x))return; seen.add(x); var r=x.getBoundingClientRect(), cs=getComputedStyle(x);
+  out.push((x.tagName+"#"+x.id+"."+String(x.className).slice(0,30))+" t"+Math.round(r.top)+" b"+Math.round(r.bottom)+" h"+Math.round(r.height)+" m"+cs.marginTop+"/"+cs.marginBottom+" p"+cs.paddingTop+"/"+cs.paddingBottom+" mh"+cs.minHeight+" d"+cs.display); });
+ var prev=row&&row.previousElementSibling; if(prev){var r=prev.getBoundingClientRect(); out.push("ROWPREV "+prev.tagName+"#"+prev.id+"."+String(prev.className).slice(0,30)+" t"+Math.round(r.top)+" b"+Math.round(r.bottom));}
+ var p=document.createElement("pre"); p.id="c139dbg"; p.setAttribute("aria-label","DBG "+out.join(" || ")); p.textContent="dbg"; document.body.appendChild(p); },6000); })();
+
+</script>
+<script>__p(128,"END")</script></body>
 </html>
