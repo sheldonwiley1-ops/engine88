@@ -11271,6 +11271,10 @@ html:has(#c142) #c134d{opacity:0!important;pointer-events:none!important}
      mood marking from your state (RECOVERY dolce · tender, STABILIZE tranquillo · chill, OPTIMIZE giocoso · witty, PEAK brillante · bold,
      SOVEREIGN maestoso · free), one mood word under each bar.
    - The wave tightens: its height is drawn 18% tighter, centred where it was.
+   - During Bioregenesis the ribbon itself lights up (owner 08:54: "why not use our already awesome ribbon and just jazz it up during
+     bioregenesis?? Lit. Connect and make special... tight and professional. And more subtle. Especially with the Christmas looking
+     lights"): brighter, a touch more colour, a fine glow; the staff comes up with it and names the step you are in over the playhead.
+     Notes stay pale and take their colour only while they sound. The ribbon's corner label no longer shows through the session's ring.
    Fixed math, no AI; still when the device asks for reduced motion; draws nothing off screen or in the background. */
 (function () {
   "use strict";
@@ -11287,7 +11291,7 @@ html:has(#c142) #c134d{opacity:0!important;pointer-events:none!important}
 html body #oscSlot .sn-scope{position:relative}
 html body #oscSlot .sn-scope>#c144{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;max-width:none}
 html body #oscSlot .sn-scope>#snScope{position:relative;z-index:1;transform:scaleY(.82);transform-origin:50% 48%;transition:filter .9s ease}
-html body.g88-bioh #oscSlot .g88-ctitle{visibility:hidden}
+html body.g88-bioh #oscSlot .sn-scope>#snScope{-webkit-mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000);mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000);-webkit-mask-size:100% 100%,150px 64px;mask-size:100% 100%,150px 64px;-webkit-mask-position:0 0,0 0;mask-position:0 0,0 0;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-composite:xor;mask-composite:exclude}
 html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(1.18) drop-shadow(0 0 3px rgba(255,255,255,.28))}`;
   document.head.appendChild(st);
   const RM = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (x) { return false; } };
