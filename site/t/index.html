@@ -11287,6 +11287,7 @@ html:has(#c142) #c134d{opacity:0!important;pointer-events:none!important}
 html body #oscSlot .sn-scope{position:relative}
 html body #oscSlot .sn-scope>#c144{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;max-width:none}
 html body #oscSlot .sn-scope>#snScope{position:relative;z-index:1;transform:scaleY(.82);transform-origin:50% 48%;transition:filter .9s ease}
+html body.g88-bioh #oscSlot .g88-ctitle{visibility:hidden}
 html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(1.18) drop-shadow(0 0 3px rgba(255,255,255,.28))}`;
   document.head.appendChild(st);
   const RM = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (x) { return false; } };
@@ -11346,9 +11347,12 @@ html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(
   function size() {
     const r = cv.getBoundingClientRect(), d = Math.min(3, window.devicePixelRatio || 1);
     if (r.width < 10 || r.height < 10) return false;
-    if (Math.abs(r.width - W) > .5 || Math.abs(r.height - H) > .5 || d !== DPR) { W = r.width; H = r.height; DPR = d; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
+    if (Math.abs(r.width - W) > .5 || Math.abs(r.height - H) > .5 || d !== DPR) { myN = 0; W = r.width; H = r.height; DPR = d; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
     return true;
   }
+  let MY = 0, myN = 0;
+  function midY() { if (myN-- > 0 && MY) return MY; myN = 20; try { const sc = document.getElementById("snScope"), a = sc.getBoundingClientRect(), b = cv.getBoundingClientRect();
+      MY = a.height > 20 ? a.top - b.top + a.height * .48 : H * .5; } catch (x) { MY = H * .5; } return MY; }
   function readTheme() { try { const m = getComputedStyle(document.body).color.match(/\d+(\.\d+)?/g); if (m) DARK = (+m[0] + +m[1] + +m[2]) / 3 > 128; } catch (x) { } }
   const ink = a => DARK ? `rgba(255,255,255,${a})` : `rgba(22,19,31,${a})`;
   function hex(c, a) { const n = parseInt(c.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
@@ -11361,7 +11365,7 @@ html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(
     LIT += ((bio ? 1.45 : 1) - LIT) * (rm ? 1 : .04);
     g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
     const s = 7, gap = 4 * s;                                   /* staff space and the space between the staves */
-    const tall = 8 * s + gap, top = Math.round(H * .5 - tall / 2) + .5;
+    const tall = 8 * s + gap, top = Math.round(midY() - tall / 2) + .5;   /* centred on the ribbon, wherever the hero puts it */
     const tTop = top, tBot = top + 4 * s, bTop = tBot + gap, bBot = bTop + 4 * s;
     const yT = d => tBot - (d - 30) * s / 2, yB = d => bBot - (d - 18) * s / 2;   /* treble bottom line E4 (d 30), bass bottom line G2 (d 18) */
     const lines = [0, 1, 2, 3, 4].map(i => tTop + i * s).concat([0, 1, 2, 3, 4].map(i => bTop + i * s));
