@@ -11258,23 +11258,22 @@ html:has(#c142) #c134d{opacity:0!important;pointer-events:none!important}
    can tighten up." 08:47, a reel of a scrolling grand staff with pin-light sparks: "Kinda inspo!")
    Keeps: the hero unchanged in what it says and does (Dec 17, Dec 24 "We're not remaking the hero"); per-arc colours stay the look
    (Jan 1); phone first, nothing crowded (Jan 2 03:15); "They do not own patterns": drawn from his own numbers, not copied from the reel.
-   What it is, always, behind the hero's wave, on every page:
-   - A grand staff in pin-light hairlines at standard engraving spacing: staff space 7 px (a printed staff space is about 1.75 mm, which
-     is 7 CSS px on a phone), staff line 0.6 px (engraving's 0.13 mm), the two staves four spaces apart. The ten lines run the full
-     seven-colour spectrum, red at the top to violet at the foot, fading out at both edges.
-   - The music on it is your chord line itself (G88CHORD, c105): your key signature from your arc and state, the upper voices as a broken
-     chord in eighths, the walking bass in quarters, bar lines, a chord symbol over each bar, all scrolling at your pulse.
-   - Every note head takes the colour of its scale degree: 1 red, 2 orange, 3 yellow, 4 green, 5 blue, 6 indigo, 7 violet; a note outside
-     the key is white. When a note reaches the playhead it refracts: a white ray comes in and leaves as the seven colours, with a pin-light
-     spark at the head.
-   - The tiny words are the engines' own reading: your arc in a rehearsal box, the tempo at your pulse, a dynamic from your harmony, and a
-     mood marking from your state (RECOVERY dolce · tender, STABILIZE tranquillo · chill, OPTIMIZE giocoso · witty, PEAK brillante · bold,
-     SOVEREIGN maestoso · free), one mood word under each bar.
+   09:01: "the sheet of music moves to the rhythm of the song... to the heartbeat... the notes actually makes sense. You don't really
+   need to illustrate that. I wanted to see them [float] upwards, matrix style light, and airy and disappear into nothingness."
+   What it is, always, behind the hero's ribbon, on every page:
+   - Your chord line itself (G88CHORD, c105) rising: on every eighth note at your pulse, the note sounding in the upper voices rises
+     from the ribbon, placed across the hero by its pitch so the melody's shape shows, on a 13 px grid like falling code running upward;
+     on every beat the walking bass rises as a point of light. Each climbs on a hairline trail, pales and is gone in about four seconds.
+   - The glyphs are the music and the engines' reading: the chord symbol, the note names spelled in your key, note signs, your arc,
+     your pulse in bpm, the note's Hz at 432 tuning, the key's sharps or flats, and a mood word from your state (RECOVERY dolce, tender;
+     STABILIZE tranquillo, chill; OPTIMIZE giocoso, witty; PEAK brillante, bold; SOVEREIGN maestoso, free).
+   - The full seven-colour spectrum by scale degree (1 red, 2 orange, 3 yellow, 4 green, 5 blue, 6 indigo, 7 violet): a note glows in
+     its colour only as it sounds, then pales as it rises. Outside the key, white.
    - The wave tightens: its height is drawn 18% tighter, centred where it was.
    - During Bioregenesis the ribbon itself lights up (owner 08:54: "why not use our already awesome ribbon and just jazz it up during
      bioregenesis?? Lit. Connect and make special... tight and professional. And more subtle. Especially with the Christmas looking
-     lights"): brighter, a touch more colour, a fine glow; the staff comes up with it and names the step you are in over the playhead.
-     Notes stay pale and take their colour only while they sound. The ribbon's corner label no longer shows through the session's ring.
+     lights"): brighter, a touch more colour, a fine glow; the rising notes come up with it, and each new step's name rises once.
+     The ribbon's corner label no longer shows through the session's ring.
    Fixed math, no AI; still when the device asks for reduced motion; draws nothing off screen or in the background. */
 (function () {
   "use strict";
@@ -11361,6 +11360,13 @@ html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(
   const ink = a => DARK ? `rgba(255,255,255,${a})` : `rgba(22,19,31,${a})`;
   function hex(c, a) { const n = parseInt(c.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
 
+  /* ── the rising notes: each note of your chord line, on its beat, floats up from the ribbon as a pin of light and fades to nothing ── */
+  let parts = [], lastE = null, lastStep = "";
+  const hash = n => { let x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  const NN = ["C", "C\u266f", "D", "E\u266d", "E", "F", "F\u266f", "G", "A\u266d", "A", "B\u266d", "B"];
+  function nameIn(midi, K) { const sp = spell(midi, K), L = "CDEFGAB"[((sp.d % 7) + 7) % 7], pc = ((midi % 12) + 12) % 12, nat = [0, 2, 4, 5, 7, 9, 11][((sp.d % 7) + 7) % 7];
+    let a = ((pc - nat) % 12 + 12) % 12; if (a > 6) a -= 12; return L + (a === 1 ? "\u266f" : a === -1 ? "\u266d" : a === 2 ? "\ud834\udd2a" : a === -2 ? "\ud834\udd2b" : ""); }
+  function emit(o) { if (parts.length > 70) parts.shift(); parts.push(o); }
   function draw(ts) {
     raf = 0; if (!cv || !cv.isConnected || document.hidden || !VIS) return;
     if (!size()) { raf = requestAnimationFrame(draw); return; }
@@ -11368,106 +11374,56 @@ html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(
     const rm = RM(), t = (ts || performance.now()) / 1000, bio = document.body.classList.contains("g88-bioh");
     LIT += ((bio ? 1.45 : 1) - LIT) * (rm ? 1 : .04);
     g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
-    const s = 7, gap = 4 * s;                                   /* staff space and the space between the staves */
-    const tall = 8 * s + gap, top = Math.round(midY() - tall / 2) + .5;   /* centred on the ribbon, wherever the hero puts it */
-    const tTop = top, tBot = top + 4 * s, bTop = tBot + gap, bBot = bTop + 4 * s;
-    const yT = d => tBot - (d - 30) * s / 2, yB = d => bBot - (d - 18) * s / 2;   /* treble bottom line E4 (d 30), bass bottom line G2 (d 18) */
-    const lines = [0, 1, 2, 3, 4].map(i => tTop + i * s).concat([0, 1, 2, 3, 4].map(i => bTop + i * s));
-    /* the ten lines: the full spectrum top to foot, hairline thin, fading out at both edges */
-    lines.forEach((y, i) => { const c = SPEC[Math.min(6, Math.round(i * 6 / 9))];
-      const lg = g.createLinearGradient(0, 0, W, 0); lg.addColorStop(0, hex(c, 0)); lg.addColorStop(.08, hex(c, .16 * LIT)); lg.addColorStop(.5, hex(c, .34 * LIT)); lg.addColorStop(.9, hex(c, .46 * LIT)); lg.addColorStop(1, hex(c, 0));
-      g.strokeStyle = lg; g.lineWidth = 2; g.globalAlpha = .08; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
-      g.globalAlpha = 1; g.lineWidth = .6; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); });
-    /* the brace-side bar that joins the staves */
-    const x0 = Math.max(10, W * .035);
-    g.strokeStyle = ink(.35); g.lineWidth = .6; g.beginPath(); g.moveTo(x0, tTop); g.lineTo(x0, bBot); g.stroke();
-    /* clefs */
-    g.fillStyle = ink(.3); g.textAlign = "left"; g.textBaseline = "alphabetic";
-    g.font = `${Math.round(s * 5.4)}px "Bravura","Noto Music","Apple Symbols","Segoe UI Symbol",serif`; g.fillText("\u{1D11E}", x0 + 3, tBot + s * 1.1);
-    g.font = `${Math.round(s * 3.6)}px "Bravura","Noto Music","Apple Symbols","Segoe UI Symbol",serif`; g.fillText("\u{1D122}", x0 + 3, bTop + s * 2.6);
+    if (rm) return;   /* still when the device asks: nothing rises */
     const C = chord(), M = C && C.m, L = C && C.l, n = now();
-    if (!M || !M.V || !M.C) { if (!rm) raf = requestAnimationFrame(draw); return; }
-    const K = keyOf(M);
-    /* key signature */
-    const SPOS = { 3: 38, 0: 35, 4: 39, 1: 36, 5: 33, 2: 37, 6: 34 }, FPOS = { 6: 34, 2: 37, 5: 33, 1: 36, 4: 32, 0: 35, 3: 31 };
-    const ks = K.n >= 0 ? SORD.slice(0, K.n) : FORD.slice(0, -K.n), kx = x0 + s * 4.6;
-    g.font = `600 ${Math.round(s * 1.6)}px system-ui,-apple-system,"Segoe UI",sans-serif`; g.fillStyle = ink(.32); g.textBaseline = "middle"; g.textAlign = "center";
-    ks.forEach((l, i) => { const d = (K.n >= 0 ? SPOS : FPOS)[l], x = kx + i * s * .95, gl = K.n >= 0 ? "♯" : "♭"; g.fillText(gl, x, yT(d)); g.fillText(gl, x, yB(d - 14)); });
-    const xs = kx + Math.max(1, ks.length) * s * .95 + s * .8;   /* where the music starts */
-    /* the words over the start: arc, tempo, mood */
-    const code = n.code || M.code || "STABILIZE", mood = MOOD[code] || MOOD.STABILIZE, bpm = Math.round((L && L.bpm) || 60), h = (L && L.h) || .45;
-    const dyn = h < .3 ? "p" : h < .6 ? "mp" : h < .9 ? "mf" : "f";
-    g.textBaseline = "alphabetic"; g.textAlign = "left";
-    g.font = `800 ${8}px system-ui,-apple-system,"Segoe UI",sans-serif`; const arcT = String(M.arc), aw = g.measureText(arcT).width + 7;
-    g.strokeStyle = ink(.3); g.lineWidth = .6; g.strokeRect(x0 + .5, tTop - s * 3.1, aw, 11); g.fillStyle = ink(.42); g.fillText(arcT, x0 + 4, tTop - s * 3.1 + 8.5);
-    g.font = `700 8px system-ui,-apple-system,"Segoe UI",sans-serif`; g.fillStyle = ink(.38); g.fillText(`\u2669 = ${bpm}`, x0 + aw + 7, tTop - s * 3.1 + 8.5);
-    g.font = `italic 600 8.5px Georgia,"Times New Roman",serif`; g.fillStyle = ink(.42); g.fillText(`${mood[0]} \u00b7 ${mood[1]}`, x0 + aw + 46, tTop - s * 3.1 + 8.5);
-    g.font = `italic 800 10px Georgia,"Times New Roman",serif`; g.fillStyle = ink(.4); g.fillText(dyn, xs, tBot + s * 2.2);
-    if (bio) { const stp = step(); if (stp) { g.font = `800 7.5px system-ui,-apple-system,"Segoe UI",sans-serif`; const w2 = g.measureText(stp).width + 8, bx2 = Math.round(W * .62 - w2 / 2) + .5, by2 = tTop - s * 3.1;
-      g.strokeStyle = ink(.4); g.lineWidth = .6; g.strokeRect(bx2, by2, w2, 11); g.fillStyle = ink(.6); g.textAlign = "center"; g.fillText(stp, bx2 + w2 / 2, by2 + 8.3); g.textAlign = "left"; } }
-    /* the score, scrolling at your pulse: one bar per chord, the playhead where the notes sound */
-    const pos = L && isFinite(L.pos) ? L.pos : 0, bar = Math.max(150, W * .5), px = Math.round(W * .62);
-    const xOf = c => px + (c - pos) * bar, NC = M.V.length, mod = (c, k) => ((c % k) + k) % k;
-    g.save(); g.beginPath(); g.rect(xs, 0, W - xs, H); g.clip();
-    const sm = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
-    const fadeA = x => Math.max(0, Math.min(1, (x - xs) / 40, (W - x) / 40)) * (.3 + .7 * sm(W * .3, W * .56, x));   /* the words of the hero keep the left clear */
-    const heads = [];
-    for (let c = Math.floor(pos) - 2; c <= Math.floor(pos) + 3; c++) {
-      const bx = xOf(c); if (bx > W + 10 || bx + bar < xs - 10) continue;
-      const V = M.V[mod(c, NC)], Vn = M.V[mod(c + 1, NC)], Cc = M.C[mod(c, M.C.length)];
-      /* bar line and chord symbol */
-      g.globalAlpha = fadeA(bx); g.strokeStyle = ink(.22); g.lineWidth = .6; g.beginPath(); g.moveTo(bx, tTop); g.lineTo(bx, tBot); g.moveTo(bx, bTop); g.lineTo(bx, bBot); g.stroke();
-      g.font = `700 8.5px system-ui,-apple-system,"Segoe UI",sans-serif`; g.fillStyle = ink(.46); g.textAlign = "left"; g.fillText(Cc.name, bx + 6, tTop - s * 1.2);
-      g.font = `italic 600 8px Georgia,"Times New Roman",serif`; g.fillStyle = ink(.32); g.fillText(mood[mod(c, mood.length)], bx + 6, tBot + gap / 2 + 3);
-      /* upper voices, a broken chord in eighths; the walking bass in quarters */
-      const arp = [1, 2, 3, 2, 1, 2, 3, 2];
-      arp.forEach((v, k) => heads.push({ c: c + k / 8, x: bx + bar * (k + .5) / 8, midi: V[v], tr: true, beam: k }));
-      const R = V[0], third = R + ((Cc.pcs[1] - Cc.pcs[0] + 12) % 12), f5 = R + ((Cc.pcs[2] - Cc.pcs[0] + 12) % 12), N = Vn[0], app = N > R ? N - 1 : N + 1;
-      [R, third, f5, app].forEach((m, k) => heads.push({ c: c + k / 4, x: bx + bar * (k + .5) / 4, midi: m, tr: false, beam: -1 }));
+    const y0 = midY(), xL = W * .34, xR = W * .97;
+    if (M && M.V && M.C && L && isFinite(L.beats)) {
+      const K = keyOf(M), e = Math.floor(L.beats * 2), NC = M.V.length, mod = (c, k) => ((c % k) + k) % k;
+      const code = n.code || M.code || "STABILIZE", mood = MOOD[code] || MOOD.STABILIZE, bpm = Math.round(L.bpm || 60);
+      if (lastE === null || e < lastE || e - lastE > 8) lastE = e - 1;
+      for (let q = lastE + 1; q <= e; q++) {
+        const ci = mod(Math.floor(L.pos + 1e-3), NC), V = M.V[ci], Cc = M.C[mod(ci, M.C.length)], k = mod(q, 8);
+        const midi = V[[1, 2, 3, 2, 1, 2, 3, 2][k]], pc = ((midi % 12) + 12) % 12, deg = K.pcs.indexOf(pc);
+        const col = deg >= 0 ? SPEC[deg] : "#ffffff", hz = 432 * Math.pow(2, (midi - 69) / 12);
+        const word = [Cc.name, "\u266a", nameIn(midi, K), "\u266b", [String(M.arc), bpm + " bpm", hz.toFixed(2), "432"][mod(q >> 3, 4)], "\u2669", nameIn(midi, K), mod(q >> 3, 2) ? mood[mod(q >> 4, mood.length)] : (K.n >= 0 ? "\u266f" : "\u266d")][k];
+        const xm = xL + (xR - xL) * Math.max(0, Math.min(1, (midi - 52) / 32)), x = Math.round((xm + (hash(q) - .5) * 18) / 13) * 13;   /* the melody's contour, on a matrix grid */
+        emit({ x, y: y0 + (hash(q + 7) - .5) * 10, w: word, col, born: t, life: 3.4 + hash(q + 3) * 1.4, v: 20 + hash(q + 5) * 12, sz: /[a-z]{3}/.test(word) ? 8 : word.length > 3 ? 8 : 10.5, it: /[a-z]{3}/.test(word) });
+        if (!(q & 1)) { const bm = V[0], bx = Math.round((xL + (xR - xL) * Math.max(0, Math.min(1, (bm - 36) / 48))) / 13) * 13, bd = K.pcs.indexOf(((bm % 12) + 12) % 12);
+          emit({ x: bx, y: y0 + 12, w: "\u00b7", col: bd >= 0 ? SPEC[bd] : "#ffffff", born: t, life: 2.6, v: 14, sz: 12, dot: 1 }); }
+      }
+      lastE = e;
     }
-    g.globalAlpha = 1;
-    /* beams for the eighths, in pairs */
-    const rx = s * .56, ry = s * .4;
-    heads.forEach(hd => { const sp = spell(hd.midi, K); hd.sp = sp; hd.y = hd.tr ? yT(sp.d) : yB(sp.d); });
-    for (let i = 0; i < heads.length - 1; i++) { const a = heads[i], b = heads[i + 1]; if (!a.tr || !b.tr || a.beam % 2 || b.beam !== a.beam + 1) continue;
-      const up = (a.y + b.y) / 2 > tTop + 2 * s, len = s * 3.2, ya = up ? Math.min(a.y, b.y) - len : Math.max(a.y, b.y) + len, xa = a.x + (up ? rx - .4 : -rx + .4), xb = b.x + (up ? rx - .4 : -rx + .4);
-      g.globalAlpha = Math.min(fadeA(a.x), fadeA(b.x)); g.strokeStyle = ink(.3 * LIT); g.lineWidth = .7;
-      g.beginPath(); g.moveTo(xa, a.y); g.lineTo(xa, ya); g.moveTo(xb, b.y); g.lineTo(xb, ya); g.stroke();
-      g.lineWidth = 1.6; g.beginPath(); g.moveTo(xa, ya); g.lineTo(xb, ya); g.stroke(); }
-    /* the heads: ledger lines, accidentals, the head in its degree's colour */
-    heads.forEach(hd => { const { x, y, sp } = hd; const a = fadeA(x); if (a <= 0) return;
-      g.globalAlpha = a;
-      const sT = hd.tr ? tTop : bTop, sB = hd.tr ? tBot : bBot;
-      g.strokeStyle = ink(.28); g.lineWidth = .6;
-      for (let ly = sB + s; ly <= y + .5; ly += s) { g.beginPath(); g.moveTo(x - rx - 3, ly); g.lineTo(x + rx + 3, ly); g.stroke(); }
-      for (let ly = sT - s; ly >= y - .5; ly -= s) { g.beginPath(); g.moveTo(x - rx - 3, ly); g.lineTo(x + rx + 3, ly); g.stroke(); }
-      if (sp.acc) { g.font = `600 ${Math.round(s * 1.4)}px system-ui,-apple-system,"Segoe UI",sans-serif`; g.fillStyle = ink(.36); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(sp.acc, x - rx - 5, y); }
-      if (!hd.tr) { g.strokeStyle = ink(.3 * LIT); g.lineWidth = .7; const up = y > bTop + 2 * s; g.beginPath(); g.moveTo(x + (up ? rx - .4 : -rx + .4), y); g.lineTo(x + (up ? rx - .4 : -rx + .4), y + (up ? -1 : 1) * s * 3.2); g.stroke(); }
-      const col = sp.col || (DARK ? "#ffffff" : "#16131f"), d = x - px, near = d > 0 ? Math.max(0, 1 - d / 10) : Math.max(0, 1 + d / 46);   /* light catches a note as it sounds, then lets it go */
-      g.fillStyle = ink(.34 * LIT); g.beginPath(); g.ellipse(x, y, rx, ry, -.35, 0, 7); g.fill();
-      if (near > .02) { g.globalAlpha = a * near; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 6 * near; g.beginPath(); g.ellipse(x, y, rx + near * .6, ry + near * .5, -.35, 0, 7); g.fill(); g.shadowBlur = 0; } });
-    g.globalAlpha = 1;
-    /* refraction: each note that reaches the playhead comes in white and leaves as the spectrum */
-    if (!rm && lastPos !== null && pos > lastPos && pos - lastPos < .5) heads.forEach(hd => { if (hd.c > lastPos && hd.c <= pos) glints.push({ y: hd.y, col: hd.sp.col || "#ffffff", born: t }); });
-    lastPos = pos;
-    glints = glints.filter(G => t - G.born < .9);
-    glints.forEach(G => { const k = (t - G.born) / .9, a = (1 - k) * (1 - k);
-      g.globalAlpha = a * .5 * LIT; g.strokeStyle = DARK ? "#ffffff" : "#16131f"; g.lineWidth = .5; g.beginPath(); g.moveTo(px - 22, G.y + 4); g.lineTo(px, G.y); g.stroke();
-      SPEC.forEach((c, i) => { const ang = (i - 3) * .05, len = 12 + 22 * k; g.strokeStyle = c; g.lineWidth = .5; g.globalAlpha = a * .55 * LIT;
-        g.beginPath(); g.moveTo(px, G.y); g.lineTo(px + Math.cos(ang) * len, G.y + Math.sin(ang) * len + 2); g.stroke(); });
-      /* the pin-light spark */
-      const r = 2 + 5 * (1 - k); g.globalAlpha = a * .7 * LIT; g.strokeStyle = G.col; g.lineWidth = .5;
-      g.beginPath(); g.moveTo(px - r, G.y); g.lineTo(px + r, G.y); g.moveTo(px, G.y - r); g.lineTo(px, G.y + r); g.stroke();
-      g.fillStyle = "#ffffff"; g.beginPath(); g.arc(px, G.y, .8 + .8 * (1 - k), 0, 7); g.fill(); });
-    g.globalAlpha = 1; g.restore();
-    if (!rm) raf = requestAnimationFrame(draw);
+    if (bio) { const stp = step(); if (stp && stp !== lastStep) emit({ x: Math.round(W * .62 / 13) * 13, y: y0, w: stp, col: "#ffffff", born: t, life: 5, v: 16, sz: 8.5, cap: 1 }); lastStep = stp; } else lastStep = "";
+    const sm = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+    const side = x => .35 + .65 * sm(W * .3, W * .56, x);   /* the words of the hero keep the left clear */
+    parts = parts.filter(P => t - P.born < P.life);
+    g.textAlign = "center"; g.textBaseline = "middle";
+    parts.forEach(P => {
+      const age = t - P.born, k = age / P.life, rise = P.v * age * (1 + .12 * Math.sin(age * 1.3)), y = P.y - rise;
+      if (y < -12) return;
+      const a = Math.min(1, age / .18) * Math.pow(1 - k, 1.6) * side(P.x) * Math.min(1, (y + 10) / 40), A = Math.min(1, a * LIT);
+      if (A <= .01) return;
+      /* the pin-light trail under it */
+      const tl = 10 + 16 * (1 - k), lg = g.createLinearGradient(0, y + 4, 0, y + 4 + tl); lg.addColorStop(0, hex(P.col, .45 * A)); lg.addColorStop(1, hex(P.col, 0));
+      g.strokeStyle = lg; g.lineWidth = .5; g.beginPath(); g.moveTo(P.x, y + 4); g.lineTo(P.x, y + 4 + tl); g.stroke();
+      /* the glyph: it sounds in its degree's colour, then pales as it rises */
+      const fresh = Math.max(0, 1 - age / .6);
+      g.globalAlpha = A * (.55 + .35 * fresh);
+      g.font = P.dot ? `700 ${P.sz}px system-ui,sans-serif` : P.it ? `italic 600 ${P.sz}px Georgia,"Times New Roman",serif` : P.cap ? `800 ${P.sz}px system-ui,-apple-system,"Segoe UI",sans-serif` : `600 ${P.sz * (1 - .15 * k)}px system-ui,-apple-system,"Segoe UI","Apple Symbols",sans-serif`;
+      g.fillStyle = fresh > .02 ? P.col : (DARK ? "#ffffff" : "#16131f");
+      if (fresh > .02) { g.shadowColor = P.col; g.shadowBlur = 5 * fresh; }
+      g.fillText(P.w, P.x, y); g.shadowBlur = 0;
+      if (fresh > .02 && !P.it) { g.globalAlpha = A * fresh * .8; g.fillStyle = "#ffffff"; g.beginPath(); g.arc(P.x, y + 5, .9, 0, 7); g.fill(); }
+      g.globalAlpha = 1;
+    });
+    raf = requestAnimationFrame(draw);
   }
   /* during Bioregenesis the staff names the step you are in, over the playhead (G88BIO: ladder steps at 0, 3, 8 and 12 minutes) */
   function step() { try { const S = window.G88BIO && G88BIO.state(); if (!S) return ""; if (S.phase === "pre") return "BASELINE"; if (S.phase === "post") return "READING";
     if (S.phase !== "journey") return ""; const e = S.t0 ? (performance.now() - S.t0) / 1000 * Math.max(1, +window.G88BIO_SPEED || 1) : 0; return e < 180 ? "ENTRAINMENT" : e < 480 ? "FIFTH UP" : e < 720 ? "OCTAVE UP" : "ANCHOR 432"; } catch (x) { return ""; } }
   function kick() { if (!raf && cv && VIS && !document.hidden) raf = requestAnimationFrame(draw); }
   function tick() { try { if (mount()) kick(); } catch (x) { } }
-  document.addEventListener("visibilitychange", () => { lastPos = null; tick(); });
+  document.addEventListener("visibilitychange", () => { lastE = null; parts = []; tick(); });
   addEventListener("resize", () => { W = 0; tick(); });
   addEventListener("hashchange", () => setTimeout(tick, 80));
   setInterval(tick, 900); tick();
