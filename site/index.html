@@ -10571,5 +10571,254 @@ html body #c134 .d-k{margin-top:16px!important}
 })();
 
 </script>
-<script>__p(129,"END")</script></body>
+<script>__p(129,"/* c141 \u00b7 Readings (owner Jan 2 2027 05:38 UTC: I kind of f")</script><script>
+/* c141 · Readings (owner Jan 2 2027 05:38 UTC: "I kind of feel like it needs to feel more like an iPods need to create a bridge between 3D
+   digital and 5D soultech. Think Apple iTunes with bio ReGenesis in a way fucking cooler astrology engine (visuals on point)/dialed in
+   readings. R each other READINGS! That's what there is. We read them. ALL OF THEM!!!").
+   Every reading the app makes is a track in one library you hold in your hand: your signal, your SHINE, Bioregenesis, your chord line, the
+   sky now and each planet in it, the Earth where you are, each other (your circle), and your 22 layers. Each track has artwork drawn from its
+   own numbers, a line in plain words, and a sound from GATE88 math (a track's arc note is 432 · 2^((arc − 49) / 12)). A wheel under your thumb
+   turns through them; the centre plays. Nothing is invented: a planet's arc is the arc its ecliptic longitude falls in right now; a person's
+   arc, state and H are their sample profile's; your layer scores are the wheel's. Pattern only, no one's marks: this is MOONSHINE's own player.
+   Open it from "Your readings" on the story card, or with #readings. ?readings=0 turns it off. */
+(function () {
+  "use strict";
+  if (window.G88READINGS || /[?&]readings=0/.test(location.search)) return;
+  const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const E = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const hz = a => 432 * Math.pow(2, (a - 49) / 12);
+  const NT = ["A", "A#", "B", "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#"];
+  const noteOf = a => NT[((a - 49) % 12 + 12) % 12] + (Math.floor((a - 49 + 9) / 12) + 4);
+  const clampA = a => Math.max(1, Math.min(88, Math.round(a)));
+  const col = a => { try { return G88ARCPAL.ARC[clampA(a) - 1][0]; } catch (x) { return "#8f8aa3"; } };
+  const now = () => { try { return G88NOW.get() || {}; } catch (x) { return {}; } };
+  const GLY = { Sun: "☉", Moon: "☽", Mercury: "☿", Venus: "♀", Mars: "♂", Jupiter: "♃", Saturn: "♄", Uranus: "♅", Neptune: "♆", Pluto: "♇" };
+  const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+  const NAT = () => (typeof G88NATAL !== "undefined" ? G88NATAL : null);
+
+  /* ---------- the readings ---------- */
+  let SEC = null; /* the 88 arc sectors along the ecliptic, from the same key rule TWINKL uses */
+  function sectors() { if (SEC) return SEC; const N = NAT(); if (!N) return null; const out = []; let prev = null;
+    for (let l = 0; l < 360; l += .5) { let k = null; try { k = +N.keyOf(l).key; } catch (x) { } if (k !== prev) { out.push({ l, k }); prev = k; } }
+    return (SEC = out); }
+  function skyNow() { const N = NAT(); if (!N) return []; const jd = Date.now() / 864e5 + 2440587.5;
+    return N.BODIES.filter(b => GLY[b]).map(b => { let lam = NaN, k = null; try { lam = N.geo(b, jd); } catch (x) { } try { k = +N.keyOf(lam).key; } catch (x) { }
+      return { b, lam, k, sign: isFinite(lam) ? SIGNS[Math.floor(((lam % 360) + 360) % 360 / 30)] : "" }; }).filter(x => isFinite(x.lam) && x.k); }
+  function shineScore() { const e = $('[aria-label^="SHINE score"]'); const m = e && /([\d.]+)/.exec(e.getAttribute("aria-label")); if (m) return m[1];
+    try { return localStorage.getItem("g88shineLast") || ""; } catch (x) { return ""; } }
+  function story() { const c = $("#c139"); if (!c) return ""; const t = c.querySelector("p"); return t ? t.textContent.replace(/\.$/, "") : ""; }
+  function layers() { const seen = {}, out = [];
+    $$('button[aria-label*=" of 22"]').forEach(b => { const m = /^(.+), layer (\d+) of 22(?:, score ([\d.]+))?/.exec(b.getAttribute("aria-label") || ""); if (!m || seen[m[2]]) return; seen[m[2]] = 1; out.push({ n: m[1], i: +m[2], s: m[3] ? +m[3] : null }); });
+    return out.sort((p, q) => p.i - q.i); }
+  function circle() { let M = []; try { M = G88TRIBE.members() || []; } catch (x) { } return M.slice(0, 12).map(m => { let p = null; try { p = G88PEOPLE.person(m.a); } catch (x) { } return Object.assign({}, m, { p }); }); }
+
+  function build() {
+    const N = now(), a = clampA(+N.arc || 49), h = +N.h, code = String(N.code || "").toUpperCase(), R = [];
+    const hs = isFinite(h) ? "H " + h.toFixed(2) : "";
+    const sh = shineScore(), ch = story();
+    R.push({ g: "You", id: "signal", t: "Your signal", s: [code, hs].filter(Boolean).join(" · ") || "Reading your signal", n: `arc ${a} · ${noteOf(a)} · ${hz(a).toFixed(2)} Hz`, a, art: "you", play: () => tones([a, a + 7], 16) });
+    R.push({ g: "You", id: "shine", t: "SHINE", s: ch ? `Chapter: ${ch}` : "Your shine", n: sh ? `SHINE ${sh} · from your 22 layers` : "from your 22 layers", a, art: "shine", sh: +sh || 0, play: () => tones([a, a + 7, a + 12], 16) });
+    R.push({ g: "You", id: "bio", t: "Bioregenesis", s: "A 60-second reading, then 15 minutes up the harmonic ladder", n: `your arc ${a} → ${Math.min(88, a + 7)} → ${Math.min(88, a + 12)} → 49 · 432 Hz`, a, art: "ladder", bio: true, play: bioStart });
+    R.push({ g: "You", id: "chord", t: "Your chord line", s: "Your chords, moving at your pulse", n: (() => { try { const L = G88CHORD.live(); return L && L.bpm ? Math.round(L.bpm) + " bpm" : ""; } catch (x) { return ""; } })(), a, art: "you", play: () => { try { G88CHORD.toggle(); } catch (x) { } }, ext: true });
+    const sk = skyNow();
+    if (sk.length) {
+      R.push({ g: "Sky", id: "sky", t: "The sky now", s: `${sk.length} bodies, each in its own arc`, n: sk.map(x => GLY[x.b] + " " + x.k).join("  "), a, art: "sky", sky: sk, play: () => tones(sk.map(x => x.k), 14, .55) });
+      sk.forEach(x => R.push({ g: "Sky", id: "sky-" + x.b, t: `${GLY[x.b]}  ${x.b}`, s: `in ${x.sign} · arc ${x.k} · ${noteOf(x.k)}`, n: `${x.lam.toFixed(1)}° along the ecliptic · ${hz(x.k).toFixed(2)} Hz`, a: x.k, art: "sky", sky: sk, hi: x.b, play: () => tones([x.k, a], 14, 1.2) }));
+    }
+    let S = null; try { S = G88HERE.snapshot(); } catch (x) { }
+    R.push({ g: "Earth", id: "earth", t: "Here and now", s: S ? [S.air ? "air " + S.air : "", S.kp != null ? "Kp " + S.kp : "", S.tF != null ? Math.round(S.tF) + "°F" : ""].filter(Boolean).join(" · ") || "The field where you are" : "The field where you are",
+      n: "Schumann 7.83 Hz, heard five octaves up at 250.56 Hz", a, art: "earth", play: () => tonesHz([250.56, 375.84], 16) });
+    circle().forEach(m => { const p = m.p || {}, st = String(m.s || "").toUpperCase();
+      R.push({ g: "Each other", id: "p" + m.a, t: (p.n || "Arc " + m.a) + (p.c ? " · " + p.c : ""), s: [st, isFinite(+m.h) ? "H " + (+m.h).toFixed(2) : ""].filter(Boolean).join(" · ") || "arc " + m.a, n: (p.l || "") , a: m.a, you: a, art: "two", sample: true, play: () => tones([a, m.a], 14, .8) }); });
+    layers().forEach(L => R.push({ g: "Your 22 layers", id: "L" + L.i, t: L.n, s: L.s != null ? `score ${L.s}` : "not logged yet", n: `layer ${L.i} of 22`, a, art: "layers", li: L.i, ls: L.s, play: () => openLayer(L.i), ext: true }));
+    return R;
+  }
+
+  /* ---------- sound: GATE88 notes through one gentle chain (same ceiling as Bioregenesis) ---------- */
+  let AC = null, CH = null, VO = [], PLAY = null;
+  function ac() { try { AC = (window.G88VX && G88VX.ac && G88VX.ac()) || AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (x) { AC = AC || null; }
+    if (AC && AC.state === "suspended") AC.resume(); return AC; }
+  function chain(c) { if (CH && CH.context === c) return CH; const k = c.createDynamicsCompressor(); k.threshold.value = -34; k.knee.value = 10; k.ratio.value = 6; k.attack.value = .01; k.release.value = .3;
+    const m = c.createGain(); m.gain.value = 3.2; const L = c.createDynamicsCompressor(); L.threshold.value = -6.5; L.knee.value = 0; L.ratio.value = 20; L.attack.value = .002; L.release.value = .15;
+    k.connect(m).connect(L).connect(c.destination); return (CH = k); }
+  const fold = f => { while (f < 110) f *= 2; while (f > 880) f /= 2; return f; };
+  function hush(fast) { const c = AC; const v = VO; VO = []; if (!c) return; v.forEach(n => { try { n.g.gain.cancelScheduledValues(c.currentTime); n.g.gain.setTargetAtTime(0, c.currentTime, fast ? .05 : .4); n.o.forEach(o => o.stop(c.currentTime + (fast ? .3 : 2))); } catch (x) { } }); }
+  function voice(c, f, at, dur, lv) { const g = c.createGain(), o = [];
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(lv, at + 1.2); g.gain.setValueAtTime(lv, at + dur - 2); g.gain.linearRampToValueAtTime(0, at + dur);
+    [[1, .7], [2, .45], [3, .2], [1.0015, .3]].forEach(([k, v]) => { const x = c.createOscillator(), xg = c.createGain(); x.type = "sine"; x.frequency.value = f * k; xg.gain.value = v; x.connect(xg).connect(g); x.start(at); x.stop(at + dur + .1); o.push(x); });
+    g.connect(chain(c)); VO.push({ g, o }); }
+  function tonesHz(F, dur, step) { const c = ac(); if (!c) return; hush(true); claim(); const t = c.currentTime + .08, lv = .22 / Math.sqrt(F.length);
+    F.forEach((f, i) => voice(c, fold(f), t + i * (step || 0), dur - i * (step || 0), lv)); PLAY = { t0: performance.now(), dur }; }
+  function tones(arcs, dur, step) { tonesHz(arcs.map(x => hz(clampA(x))), dur, step); }
+  function claim() { try { G88SOUND.claim("readings", "readings", () => { hush(true); PLAY = null; paint(); }, () => !!PLAY); } catch (x) { } }
+  function tick() { const c = AC; if (!c || c.state !== "running") return; const o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.value = fold(hz(clampA(+now().arc || 49))) * 4;
+    g.gain.setValueAtTime(.05, c.currentTime); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + .05); o.connect(g).connect(chain(c)); o.start(); o.stop(c.currentTime + .06); }
+  function bioStart() { hush(true); PLAY = null; const b = $('[aria-label^="Start Bioregenesis"]'); if (b) b.click(); else { try { G88BIO.start(); } catch (x) { } } }
+  function bioState() { try { const B = G88BIO.state(); if (!B || B.phase === "idle" || B.phase === "done" || !B.t0) return null; return { el: (performance.now() - B.t0) / 1000, dur: 960, phase: B.phase }; } catch (x) { return null; } }
+  function openLayer(i) { close(); const b = $$('button[aria-label*="layer ' + i + ' of 22"]')[0]; if (b) { b.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => b.click(), 350); } }
+
+  /* ---------- the player ---------- */
+  const st = document.createElement("style"); st.id = "c141css"; st.textContent = `
+#c141{position:fixed;inset:0;z-index:2147483150;display:flex;flex-direction:column;align-items:center;height:100vh;height:100dvh;box-sizing:border-box;
+ padding:max(16px,env(safe-area-inset-top)) 16px max(24px,calc(env(safe-area-inset-bottom) + 16px));color:#fff;opacity:0;transition:opacity .45s ease;
+ background:radial-gradient(120% 80% at 50% 28%,color-mix(in srgb,var(--c141a,#5b6ee8) 26%,#0b0916) 0%,#0b0916 62%,#05040b 100%);font-family:-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#c141.in{opacity:1}
+#c141 .r-h{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:480px;height:40px;flex:0 0 auto}
+#c141 .r-h b{font:800 12px/1 -apple-system,system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+#c141 .r-h button{all:unset;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;font-size:20px;color:rgba(255,255,255,.7)}
+#c141 .r-now{flex:1 1 auto;min-height:0;width:100%;max-width:480px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+html:has(#c141) #c134d{opacity:0!important;pointer-events:none!important}
+#c141 .r-art{position:relative;width:min(72vw,320px,38dvh);aspect-ratio:1;margin-top:8px;border-radius:24px;overflow:hidden;flex:0 0 auto;
+ background:radial-gradient(80% 80% at 50% 40%,color-mix(in srgb,var(--c141a) 30%,#120f22),#09070f);box-shadow:0 24px 64px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08) inset}
+#c141 .r-art canvas{position:absolute;inset:0;width:100%;height:100%}
+#c141 .r-g{margin-top:16px;font:700 11px/1 -apple-system,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--c141a);filter:brightness(1.35)}
+#c141 .r-t{margin-top:8px;font:800 24px/1.15 -apple-system,system-ui,sans-serif;text-align:center;max-width:22em}
+#c141 .r-s{margin-top:8px;font:500 15px/1.4 -apple-system,system-ui,sans-serif;color:rgba(255,255,255,.82);text-align:center;max-width:26em;min-height:1.4em}
+#c141 .r-n{margin-top:8px;font:700 11px/1.4 -apple-system,system-ui,sans-serif;letter-spacing:.1em;color:rgba(255,255,255,.45);text-align:center;font-variant-numeric:tabular-nums;max-width:30em}
+#c141 .r-smp{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font:700 10px/1.4 -apple-system,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(255,255,255,.25) inset;vertical-align:middle}
+#c141 .r-p{width:100%;max-width:360px;margin-top:16px;display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font:600 11px/1 -apple-system,system-ui,sans-serif;color:rgba(255,255,255,.5);font-variant-numeric:tabular-nums}
+#c141 .r-p i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}#c141 .r-p i s{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c141a),#fff)}
+#c141 .r-w{position:relative;width:200px;height:200px;margin:24px auto 0;flex:0 0 auto;border-radius:50%;touch-action:none;
+ background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.1),rgba(255,255,255,.04) 70%);box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 12px 40px rgba(0,0,0,.45)}
+#c141 .r-w button{all:unset;cursor:pointer;position:absolute;display:grid;place-items:center;color:rgba(255,255,255,.78);font:800 11px/1 -apple-system,system-ui,sans-serif;letter-spacing:.16em}
+#c141 .r-w .w-m{top:8px;left:50%;transform:translateX(-50%);width:72px;height:40px}
+#c141 .r-w .w-b{left:8px;top:50%;transform:translateY(-50%);width:40px;height:56px;font-size:16px;letter-spacing:0}
+#c141 .r-w .w-f{right:8px;top:50%;transform:translateY(-50%);width:40px;height:56px;font-size:16px;letter-spacing:0}
+#c141 .r-w .w-p{bottom:8px;left:50%;transform:translateX(-50%);width:72px;height:40px;font-size:15px;letter-spacing:.1em}
+#c141 .r-w .w-c{left:50%;top:50%;transform:translate(-50%,-50%);width:88px;height:88px;border-radius:50%;
+ background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c141a) 55%,#1a1530),#0c0a16);box-shadow:0 0 0 1px rgba(255,255,255,.18) inset,0 0 24px color-mix(in srgb,var(--c141a) 40%,transparent);font-size:22px;letter-spacing:0;color:#fff}
+#c141 .r-list{flex:1 1 auto;min-height:0;width:100%;max-width:480px;overflow:auto;-webkit-overflow-scrolling:touch;margin-top:8px;padding-bottom:16px}
+#c141 .r-list h4{margin:24px 8px 8px;font:800 11px/1 -apple-system,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+#c141 .r-list h4:first-child{margin-top:8px}
+#c141 .r-list button{all:unset;cursor:pointer;box-sizing:border-box;display:grid;grid-template-columns:40px 1fr auto;gap:16px;align-items:center;width:100%;min-height:56px;padding:8px;border-radius:16px}
+#c141 .r-list button.on{background:rgba(255,255,255,.07)}
+#c141 .r-list .d{width:40px;height:40px;border-radius:12px;background:radial-gradient(circle at 40% 35%,var(--d),color-mix(in srgb,var(--d) 30%,#0b0916));box-shadow:0 0 0 1px rgba(255,255,255,.1) inset;display:grid;place-items:center;font-size:18px;color:#fff}
+#c141 .r-list .x b{display:block;font:700 15px/1.25 -apple-system,system-ui,sans-serif}#c141 .r-list .x span{display:block;margin-top:4px;font:500 12px/1.3 -apple-system,system-ui,sans-serif;color:rgba(255,255,255,.55)}
+#c141 .r-list .k{font:700 10px/1 -apple-system,system-ui,sans-serif;letter-spacing:.12em;color:rgba(255,255,255,.45);text-transform:uppercase}
+#c141[data-v=list] .r-now{display:none}#c141:not([data-v=list]) .r-list{display:none}
+#c141[data-v=list] .r-w{margin-top:8px;width:160px;height:160px}#c141[data-v=list] .r-w .w-c{width:64px;height:64px;font-size:18px}
+@media (max-height:720px){#c141 .r-w{width:168px;height:168px;margin-top:16px}#c141 .r-w .w-c{width:72px;height:72px}#c141 .r-t{font-size:21px}}
+.c141-open{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:12px 16px;border-radius:16px;
+ background:color-mix(in srgb,var(--ink,#16131f) 6%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink,#16131f) 12%,transparent) inset;font:700 14px/1.2 -apple-system,system-ui,sans-serif;color:inherit}
+.c141-open i{flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff;background:var(--c141o,#5b6ee8)}
+.c141-open span{flex:1}.c141-open em{font-style:normal;font:600 12px/1 -apple-system,system-ui,sans-serif;opacity:.6}`;
+  document.head.appendChild(st);
+
+  let ov = null, R = [], cur = 0, view = "now", raf = 0;
+  function open(v) {
+    R = build(); if (!R.length) return; const a0 = clampA(+now().arc || 49); if (cur >= R.length) cur = 0;
+    if (!ov) {
+      ov = document.createElement("div"); ov.id = "c141"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Your readings");
+      ov.innerHTML = `<div class="r-h"><button type="button" class="r-l" aria-label="Show all readings">☰</button><b>Readings</b><button type="button" class="r-x" aria-label="Close readings">✕</button></div>
+<div class="r-now"><div class="r-art"><canvas aria-hidden="true"></canvas></div><div class="r-g"></div><div class="r-t"></div><div class="r-s"></div><div class="r-n"></div>
+<div class="r-p"><span class="p0">0:00</span><i><s></s></i><span class="p1"></span></div></div>
+<div class="r-list" role="list"></div>
+<div class="r-w" aria-label="Turn to move through your readings"><button type="button" class="w-m" aria-label="All readings">LIST</button><button type="button" class="w-b" aria-label="Previous reading">⏮</button>
+<button type="button" class="w-f" aria-label="Next reading">⏭</button><button type="button" class="w-p" aria-label="Play or pause">▶ ❚❚</button><button type="button" class="w-c" aria-label="Play this reading">▶</button></div>`;
+      document.body.appendChild(ov); setTimeout(() => { try { ov.querySelector(".w-c").focus({ preventScroll: true }); } catch (x) { } }, 60);
+      ov.querySelector(".r-x").onclick = close; ov.querySelector(".r-l").onclick = ov.querySelector(".w-m").onclick = () => setView(view === "list" ? "now" : "list");
+      ov.querySelector(".w-b").onclick = () => step(-1, true); ov.querySelector(".w-f").onclick = () => step(1, true);
+      ov.querySelector(".w-c").onclick = () => play(); ov.querySelector(".w-p").onclick = () => (playing() ? stop() : play());
+      ov.addEventListener("keydown", e => { if (e.key === "Escape") close(); else if (e.key === "ArrowDown" || e.key === "ArrowRight") step(1, true); else if (e.key === "ArrowUp" || e.key === "ArrowLeft") step(-1, true); });
+      wheel(ov.querySelector(".r-w"));
+    }
+    ov.style.setProperty("--c141a", col(a0)); setView(v || view); paint(); list();
+    requestAnimationFrame(() => ov.classList.add("in")); loop();
+  }
+  function close() { if (!ov) return; ov.classList.remove("in"); cancelAnimationFrame(raf); raf = 0; const o = ov; ov = null; setTimeout(() => o.remove(), 450); if (location.hash === "#readings") history.replaceState(null, "", location.pathname + location.search); }
+  function setView(v) { view = v; if (ov) { ov.dataset.v = v; if (v === "list") list(); } }
+  function playing() { const r = R[cur]; return r && r.bio ? !!bioState() : !!(PLAY && (performance.now() - PLAY.t0) / 1000 < PLAY.dur); }
+  function play() { const r = R[cur]; if (!r) return; ac(); r.play(); if (r.id === "chord") close(); paint(); }
+  function stop() { const r = R[cur]; if (r && r.bio) { try { G88BIO.stop(); } catch (x) { } } hush(); PLAY = null; paint(); }
+  function step(d, auto) { const was = playing() && !(R[cur] && (R[cur].bio || R[cur].ext)); cur = (cur + d + R.length) % R.length; tick(); paint(); if (view === "list") mark(); if (auto && was && !R[cur].bio && !R[cur].ext) play(); }
+  function paint() { if (!ov) return; const r = R[cur]; if (!r) return;
+    ov.style.setProperty("--c141a", col(r.a));
+    ov.querySelector(".r-g").textContent = r.g + " · " + (cur + 1) + " of " + R.length;
+    ov.querySelector(".r-t").innerHTML = E(r.t) + (r.sample ? '<span class="r-smp">Sample</span>' : "");
+    ov.querySelector(".r-s").textContent = r.s || ""; ov.querySelector(".r-n").textContent = r.n || "";
+    ov.querySelector(".w-c").textContent = r.ext ? "↗" : playing() ? "❚❚" : "▶";
+    ov.querySelector(".w-c").setAttribute("aria-label", r.ext ? "Open " + r.t : playing() ? "Pause" : "Play " + r.t); }
+  function list() { if (!ov) return; const L = ov.querySelector(".r-list"); let g = "", h = "";
+    R.forEach((r, i) => { if (r.g !== g) { g = r.g; h += `<h4>${E(g)}</h4>`; }
+      const sym = r.art === "sky" && r.hi ? GLY[r.hi] : r.art === "sky" ? "✦" : r.art === "earth" ? "⊕" : r.art === "two" ? "◑" : r.art === "layers" ? r.li : r.art === "ladder" ? "▲" : "●";
+      h += `<button type="button" role="listitem" data-i="${i}" class="${i === cur ? "on" : ""}"><span class="d" style="--d:${col(r.a)}">${E(sym)}</span><span class="x"><b>${E(r.t)}</b><span>${E(r.s)}</span></span><span class="k">${r.sample ? "Sample" : r.ext ? "Open" : ""}</span></button>`; });
+    L.innerHTML = h; L.querySelectorAll("button").forEach(b => b.onclick = () => { cur = +b.dataset.i; setView("now"); paint(); play(); }); mark(); }
+  function mark() { if (!ov) return; ov.querySelectorAll(".r-list button").forEach(b => b.classList.toggle("on", +b.dataset.i === cur)); const on = ov.querySelector(".r-list button.on"); if (on && view === "list") on.scrollIntoView({ block: "nearest" }); }
+
+  /* the wheel: turn your thumb around the ring, one reading per 30° */
+  function wheel(w) { let last = null, acc = 0;
+    const ang = e => { const r = w.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; };
+    w.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; last = ang(e); acc = 0; try { w.setPointerCapture(e.pointerId); } catch (x) { } ac(); });
+    w.addEventListener("pointermove", e => { if (last == null) return; const a = ang(e); let d = a - last; if (d > 180) d -= 360; if (d < -180) d += 360; last = a; acc += d;
+      while (acc >= 30) { acc -= 30; step(1); } while (acc <= -30) { acc += 30; step(-1); } });
+    const end = () => { last = null; }; w.addEventListener("pointerup", end); w.addEventListener("pointercancel", end); }
+
+  /* ---------- artwork: each reading drawn from its own numbers ---------- */
+  function loop() { cancelAnimationFrame(raf); const cv = ov && ov.querySelector(".r-art canvas"); if (!cv) return;
+    const fr = t => { if (!ov) return; const r = R[cur], d = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth * d, H = cv.clientHeight * d;
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      const x = cv.getContext("2d"); x.clearRect(0, 0, W, H); try { ART[r.art](x, W, H, t / 1000, r); } catch (e) { }
+      const p = ov.querySelector(".r-p"), b = r.bio ? bioState() : PLAY ? { el: (performance.now() - PLAY.t0) / 1000, dur: PLAY.dur } : null;
+      const el = b ? Math.min(b.el, b.dur) : 0, du = b ? b.dur : r.bio ? 960 : 16, mm = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+      p.querySelector("s").style.width = (100 * el / du) + "%"; p.querySelector(".p0").textContent = mm(el); p.querySelector(".p1").textContent = "-" + mm(du - el);
+      if (Math.floor(t / 500) !== loop.k) { loop.k = Math.floor(t / 500); const c = ov.querySelector(".w-c"), want = r.ext ? "↗" : playing() ? "❚❚" : "▶"; if (c.textContent !== want) c.textContent = want; if (PLAY && el >= du) PLAY = null; }
+      raf = requestAnimationFrame(fr); };
+    raf = requestAnimationFrame(fr); }
+  const rgba = (hex, a) => { const n = parseInt(String(hex).slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
+  function silk(x, W, H, t, c1, c2, f, amp) { const n = 36; x.lineWidth = Math.max(1, W / 420);
+    for (let i = 0; i < n; i++) { const k = i / (n - 1); x.strokeStyle = rgba(k < .5 ? c1 : c2, .12 + .5 * Math.sin(Math.PI * k) * .6); x.beginPath();
+      for (let s = 0; s <= 64; s++) { const u = s / 64, env = Math.sin(Math.PI * u); const y = H * .5 + Math.sin(u * Math.PI * f + t * .6 + k * 2.2) * H * amp * env * (.35 + .65 * k) + (k - .5) * H * .08 * env;
+        s ? x.lineTo(u * W, y) : x.moveTo(u * W, y); } x.stroke(); } }
+  const ART = {
+    you(x, W, H, t, r) { silk(x, W, H, t, col(r.a), col(r.a + 7), 2 + (r.a % 5) * .5, .28); },
+    shine(x, W, H, t, r) { silk(x, W, H, t * .6, col(r.a), col(r.a + 12), 2.5, .22); const cx = W / 2, cy = H / 2, R0 = W * .3; x.lineWidth = W / 60; x.lineCap = "round";
+      x.strokeStyle = "rgba(255,255,255,.12)"; x.beginPath(); x.arc(cx, cy, R0, 0, Math.PI * 2); x.stroke();
+      x.strokeStyle = col(r.a); x.beginPath(); x.arc(cx, cy, R0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, (r.sh || 0) / 100)); x.stroke();
+      x.fillStyle = "#fff"; x.font = `800 ${W / 7}px -apple-system,system-ui,sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(r.sh ? String(r.sh) : "—", cx, cy); },
+    ladder(x, W, H, t, r) { const B = bioState(), steps = [r.a, Math.min(88, r.a + 7), Math.min(88, r.a + 12), 49], on = B ? (B.el < 60 ? -1 : B.el < 240 ? 0 : B.el < 540 ? 1 : B.el < 780 ? 2 : 3) : -2;
+      silk(x, W, H, t * .4, col(r.a), col(49), 2, .12);
+      steps.forEach((a, i) => { const w = W * .16, gx = W * .12 + i * W * .2, h = H * (.18 + i * .14), y = H * .78 - h, lit = on === i || on === -2;
+        x.fillStyle = rgba(col(a), lit ? .9 : .35); x.beginPath(); x.roundRect ? x.roundRect(gx, y, w, h, W / 40) : x.rect(gx, y, w, h); x.fill();
+        if (on === i) { x.shadowColor = col(a); x.shadowBlur = W / 12 * (1 + .3 * Math.sin(t * 3)); x.fill(); x.shadowBlur = 0; }
+        x.fillStyle = "rgba(255,255,255,.85)"; x.font = `700 ${W / 26}px -apple-system,system-ui,sans-serif`; x.textAlign = "center"; x.fillText(String(a), gx + w / 2, H * .86); });
+      if (on === -1) { x.fillStyle = "rgba(255,255,255,.8)"; x.font = `700 ${W / 22}px -apple-system,system-ui,sans-serif`; x.textAlign = "center"; x.fillText("reading you · " + Math.ceil(60 - B.el) + "s", W / 2, H * .14); } },
+    sky(x, W, H, t, r) { const cx = W / 2, cy = H / 2, R0 = W * .42, R1 = W * .34, S = sectors(), me = clampA(+now().arc || 49);
+      const A = l => Math.PI - l * Math.PI / 180; /* Aries on the left, counter-clockwise, as a chart is read */
+      x.lineWidth = 1; x.strokeStyle = "rgba(255,255,255,.18)"; x.beginPath(); x.arc(cx, cy, R0, 0, Math.PI * 2); x.arc(cx, cy, R1, 0, Math.PI * 2); x.stroke();
+      if (S) S.forEach((s, i) => { const n = S[(i + 1) % S.length], l1 = i + 1 < S.length ? n.l : 360; const a0 = A(s.l), a1 = A(l1);
+        x.strokeStyle = s.k === me ? col(me) : "rgba(255,255,255,.14)"; x.lineWidth = s.k === me ? W / 30 : 1;
+        if (s.k === me) { x.beginPath(); x.arc(cx, cy, (R0 + R1) / 2, Math.min(a0, a1), Math.max(a0, a1)); x.stroke(); }
+        else { x.beginPath(); x.moveTo(cx + Math.cos(a0) * R1, cy + Math.sin(a0) * R1); x.lineTo(cx + Math.cos(a0) * R0, cy + Math.sin(a0) * R0); x.stroke(); } });
+      for (let s = 0; s < 12; s++) { const a = A(s * 30); x.strokeStyle = "rgba(255,255,255,.35)"; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx + Math.cos(a) * R1 * .6, cy + Math.sin(a) * R1 * .6); x.lineTo(cx + Math.cos(a) * R0, cy + Math.sin(a) * R0); x.stroke(); }
+      (r.sky || []).forEach((b, i) => { const a = A(b.lam), rr = R1 * (.5 + .1 * (i % 4)), px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr, hi = r.hi === b.b;
+        x.fillStyle = col(b.k); x.shadowColor = col(b.k); x.shadowBlur = hi ? W / 10 * (1 + .25 * Math.sin(t * 2.4)) : W / 40;
+        x.beginPath(); x.arc(px, py, hi ? W / 26 : W / 48, 0, Math.PI * 2); x.fill(); x.shadowBlur = 0;
+        x.fillStyle = hi || !r.hi ? "#fff" : "rgba(255,255,255,.5)"; x.font = `700 ${hi ? W / 14 : W / 22}px -apple-system,system-ui,sans-serif`; x.textAlign = "center"; x.textBaseline = "middle";
+        x.fillText(GLY[b.b], cx + Math.cos(a) * (rr - W * .08), cy + Math.sin(a) * (rr - W * .08)); }); },
+    earth(x, W, H, t, r) { const cx = W / 2, cy = H / 2, ph = t * 7.83 / 8; /* the Schumann pulse, slowed three octaves for the eye */
+      for (let i = 0; i < 7; i++) { const k = ((i / 7 + ph) % 1); x.strokeStyle = rgba(col(r.a), (1 - k) * .7); x.lineWidth = W / 90; x.beginPath(); x.arc(cx, cy, W * (.08 + .4 * k), 0, Math.PI * 2); x.stroke(); }
+      x.fillStyle = col(r.a); x.beginPath(); x.arc(cx, cy, W * .07, 0, Math.PI * 2); x.fill(); },
+    two(x, W, H, t, r) { const cx = W / 2, cy = H / 2, d = W * .14, rr = W * .24, f1 = hz(r.you), f2 = hz(r.a), beat = Math.abs(f1 - f2) % 3 + .3; x.globalCompositeOperation = "screen";
+      [[r.you, -1], [r.a, 1]].forEach(([a, s]) => { const g = x.createRadialGradient(cx + s * d, cy, 0, cx + s * d, cy, rr * (1 + .04 * Math.sin(t * beat * Math.PI))); g.addColorStop(0, rgba(col(a), .85)); g.addColorStop(1, rgba(col(a), 0)); x.fillStyle = g; x.beginPath(); x.arc(cx + s * d, cy, rr * 1.1, 0, Math.PI * 2); x.fill(); });
+      x.globalCompositeOperation = "source-over"; x.fillStyle = "rgba(255,255,255,.85)"; x.font = `700 ${W / 20}px -apple-system,system-ui,sans-serif`; x.textAlign = "center";
+      x.fillText("you " + r.you, cx - d, cy + rr + W * .08); x.fillText(String(r.a), cx + d, cy + rr + W * .08); },
+    layers(x, W, H, t, r) { const cx = W / 2, cy = H / 2, R0 = W * .4, R1 = W * .24; for (let i = 0; i < 22; i++) { const a0 = -Math.PI / 2 + i * Math.PI * 2 / 22 + .02, a1 = a0 + Math.PI * 2 / 22 - .04, on = i + 1 === r.li;
+        x.fillStyle = on ? col(r.a) : i % 2 ? "rgba(91,110,232,.35)" : "rgba(245,155,46,.3)"; x.beginPath(); x.arc(cx, cy, on ? R0 * 1.04 : R0, a0, a1); x.arc(cx, cy, R1, a1, a0, true); x.closePath(); x.fill(); }
+      x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = `800 ${W / 8}px -apple-system,system-ui,sans-serif`; x.fillText(String(r.li), cx, cy - W * .03);
+      x.font = `700 ${W / 24}px -apple-system,system-ui,sans-serif`; x.fillStyle = "rgba(255,255,255,.6)"; x.fillText(r.ls != null ? "score " + r.ls : "of 22", cx, cy + W * .07); }
+  };
+
+  /* ---------- ways in ---------- */
+  function door() { const c = $("#c139"); if (!c || c.querySelector(".c141-open")) return; let n = 0; try { n = build().length; } catch (x) { }
+    const b = document.createElement("button"); b.type = "button"; b.className = "c141-open"; b.style.setProperty("--c141o", col(+now().arc || 49));
+    b.innerHTML = `<i>▶</i><span>Your readings</span><em>${n ? n + " readings" : ""}</em>`; b.setAttribute("aria-label", "Open your readings: your signal, Bioregenesis, the sky now, the Earth, each other and your 22 layers");
+    b.addEventListener("click", e => { e.stopPropagation(); open("now"); }); c.appendChild(b); }
+  setInterval(door, 1200); setTimeout(door, 400);
+  const fromHash = () => { if (location.hash === "#readings") open(); };
+  addEventListener("hashchange", fromHash); setTimeout(fromHash, 900); if (/[?&]readings=1/.test(location.search)) setTimeout(() => open(), 1500);
+  window.G88READINGS = { v: 1, open, close, list: () => build().map(r => ({ g: r.g, t: r.t, s: r.s, n: r.n })) };
+})();
+
+</script>
+<script>__p(130,"END")</script></body>
 </html>
