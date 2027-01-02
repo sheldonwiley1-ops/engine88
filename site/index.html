@@ -4742,6 +4742,7 @@ html body main #c99Studio:has(#c99Board[hidden]):not(:has(.c99-go.on))${X}:not(#
 #c98Snd .c98-len button b{font-size:12px!important;font-weight:800;margin-right:5px;background:linear-gradient(90deg,#9b5de5,#ef4f8c 55%,#f59b2e);-webkit-background-clip:text;background-clip:text;color:transparent}
 #c98Snd .c98-len button+button::before{content:"·";margin:0 10px 0 0;opacity:.45;font-weight:800}
 #c98Snd .c98-len button:focus-visible{outline:2px solid #c552c8;outline-offset:2px}
+#c98Snd .c98-top{margin:4px 0 2px;font-size:14px;line-height:1.45;color:var(--mut);display:flex;gap:8px;align-items:baseline}#c98Snd .c98-top i{font-style:normal;font-size:10px}#c98Snd .c98-top b{color:var(--ink);font-weight:700}
 #c98Snd .c98-advt{margin:10px 0 0}
 #c98Snd .c98-advt button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
 #c98Snd .c98-advt button i{width:30px;height:18px;border-radius:99px;background:color-mix(in srgb,var(--ink) 14%,transparent);position:relative;transition:background .25s}
@@ -4870,7 +4871,7 @@ html body main #c99Studio:has(#c99Board[hidden]):not(:has(.c99-go.on))${X}:not(#
     if (n.status === "LIVE" && n.code && n.code + "|" + (n.at || "") !== lastSt) { if (lastSt) landed = Date.now(); lastSt = n.code + "|" + (n.at || ""); }
     const R = readyFor(n), fresh = Date.now() - landed < 60000;
     const ready = R ? `<div class="c98-rd" role="group" aria-label="Ready for you"><p class="c98-rk">${fresh ? "Your reading just came in" : "Ready for you"}</p><b>${E(R.title)}</b>
-      <button type="button" class="c98-big" data-c98rd="${R.k}"><i aria-hidden="true">▶</i>${E(R.btn)}</button>${lens(R, sg)}</div>` : "";   /* Dec 27 18:39 "ABC/123": one ready sound, one button; Bioregenesis stays in the hero */
+      <button type="button" class="c98-big" data-c98rd="${R.k}"${R.k === "bio" ? " hidden" : ""}><i aria-hidden="true">▶</i>${E(R.btn)}</button>${R.k === "bio" ? `<p class="c98-top"><i aria-hidden="true">▲</i>Start it with <b>▶ Bioregenesis</b> at the top, beside your pulse and breath.</p>` : ""}${lens(R, sg)}</div>` : ""   /* owner Jan 2 01:34 UTC: "there are multiple 'Start Bioregenisis" buttons on the same page(s). Please clean up whilst maintaing CLEAN/ACTIONABLE wiring." The hero's is the one start; this hidden button stays only as the wiring other parts call, and it starts that same one */;   /* Dec 27 18:39 "ABC/123": one ready sound, one button; Bioregenesis stays in the hero */
     const html = `<p class="c98-k">${(h => h < 5 ? "Still up" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : h < 22 ? "Good evening" : "Late night")(new Date().getHours())} · your sound</p><h2 id="c98SndH">Your sound.</h2>${ready}
       <div class="c98-g">${TILES.map(([k, ic, t, s], i) => `<button type="button" class="c98-t${i > 2 ? " c98-x" : ""}" data-c98="${k}"><i aria-hidden="true">${ic}</i><b>${E(t)}</b></button>`).join("")}<button type="button" class="c98-t c98-more" aria-expanded="false"><i aria-hidden="true">＋</i><b>More sounds</b></button></div>`;   /* Dec 27 18:39 "ABC/123": three doors, the rest on More */
     if (html !== sndSig) { sndSig = html; c.innerHTML = html; }
@@ -9161,8 +9162,8 @@ html.c126 .c125-f>u.c126-st small{font-size:8px;font-weight:800;letter-spacing:.
   };
   /* what each state reaches for first, then what turns over with the hour */
   const BY = {
-    RECOVERY:  ["bio", "zoom", "guide", "here", "chan", "two"],   /* owner Jan 2 2027: Bioregenesis is the one journey; the state journeys sit under Advanced */
-    STABILIZE: ["bio", "here", "kath", "guide", "bodies", "two"],
+    RECOVERY:  ["zoom", "guide", "here", "chan", "two", "bank"],   /* owner Jan 2 2027: Bioregenesis is the one journey, started once per screen from the hero */
+    STABILIZE: ["here", "kath", "guide", "bodies", "two", "bank"],
     OPTIMIZE:  ["studio", "h3d", "quo", "bank", "globe", "comp"],
     PEAK:      ["studio", "chan", "h3d", "two", "kath", "bank"],
     SOVEREIGN: ["comp", "kath", "h3d", "chan", "studio", "quo"]
@@ -9369,7 +9370,7 @@ html body #g88Row #c130 button.cr-c{display:inline;width:auto;margin:0;padding:0
     if (end) { main = end.main; sub = "Moonlit by the magic."; }
     const ask = !feel && !end ? `<div class="cr-f" role="group" aria-label="How are you arriving?"><span>How are you arriving?</span>${FEELS.map(([v, w]) => `<button type="button" data-act="feel" data-v="${v}">${w}</button>`).join("")}</div>` : "";
     const said = feel && !end ? `<p class="cr-s">You said ${E(FEELS.find(f => f[0] === feel)[1].toLowerCase())} · <button type="button" class="cr-c" data-act="change">change</button></p>` : "";
-    const html = `<p>${E(main)}</p>${sub ? `<p class="cr-s">${E(sub)}</p>` : ""}${ask}<button type="button" class="cr-go" data-act="go"><i aria-hidden="true">▶</i>${E(label)}</button>${said}`;
+    const html = `<p>${E(main)}</p>${sub ? `<p class="cr-s">${E(sub)}</p>` : ""}${ask}${/bioregenesis/i.test(label) ? "" : `<button type="button" class="cr-go" data-act="go"><i aria-hidden="true">▶</i>${E(label)}</button>`}${said}`;   /* owner Jan 2: one Start Bioregenesis per screen, the hero's; this line only names it */
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
     void host;
   }
