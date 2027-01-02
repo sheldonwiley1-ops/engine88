@@ -10666,7 +10666,8 @@ html body #c134 .d-k{margin-top:16px!important}
 #c141 .r-h{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:480px;height:40px;flex:0 0 auto}
 #c141 .r-h b{font:800 12px/1 -apple-system,system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.62)}
 #c141 .r-h button{all:unset;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;font-size:20px;color:rgba(255,255,255,.7)}
-#c141 .r-now{flex:1 1 auto;min-height:0;width:100%;max-width:480px;display:flex;flex-direction:column;align-items:center}
+#c141 .r-now{flex:1 1 auto;min-height:0;width:100%;max-width:480px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+html:has(#c141) #c134d{opacity:0!important;pointer-events:none!important}
 #c141 .r-art{position:relative;width:min(72vw,320px,38dvh);aspect-ratio:1;margin-top:8px;border-radius:24px;overflow:hidden;flex:0 0 auto;
  background:radial-gradient(80% 80% at 50% 40%,color-mix(in srgb,var(--c141a) 30%,#120f22),#09070f);box-shadow:0 24px 64px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08) inset}
 #c141 .r-art canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -10714,7 +10715,7 @@ html body #c134 .d-k{margin-top:16px!important}
 <div class="r-list" role="list"></div>
 <div class="r-w" aria-label="Turn to move through your readings"><button type="button" class="w-m" aria-label="All readings">LIST</button><button type="button" class="w-b" aria-label="Previous reading">⏮</button>
 <button type="button" class="w-f" aria-label="Next reading">⏭</button><button type="button" class="w-p" aria-label="Play or pause">▶ ❚❚</button><button type="button" class="w-c" aria-label="Play this reading">▶</button></div>`;
-      document.documentElement.appendChild(ov);
+      document.body.appendChild(ov); setTimeout(() => { try { ov.querySelector(".w-c").focus({ preventScroll: true }); } catch (x) { } }, 60);
       ov.querySelector(".r-x").onclick = close; ov.querySelector(".r-l").onclick = ov.querySelector(".w-m").onclick = () => setView(view === "list" ? "now" : "list");
       ov.querySelector(".w-b").onclick = () => step(-1, true); ov.querySelector(".w-f").onclick = () => step(1, true);
       ov.querySelector(".w-c").onclick = () => play(); ov.querySelector(".w-p").onclick = () => (playing() ? stop() : play());
