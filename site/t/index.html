@@ -11270,6 +11270,9 @@ html:has(#c142) #c134d{opacity:0!important;pointer-events:none!important}
      Hz at 432, the key's sharps or flats, a mood word), pale and airy, into nothing (owner 09:01: "I wanted to see them [float] upwards,
      matrix style light, and airy and disappear into nothingness"; 09:07: "Subtle sheet is still cool. Pretty subtle but rad."). The bass
      rises as points of light.
+   - Layers (owner 09:11: "The music sheet is layered last. Also more subtle and mix in with the ascension of characters"): the sheet
+     is the back layer, laid in at half strength; over it the ascension: every eighth at your pulse, the chord's voices rise as droplets
+     of light across the hero by pitch, and the notes that sound lift off the sheet as characters.
    - The tiny words are the engines' own reading: your arc in a rehearsal box, the tempo at your pulse, a dynamic from your harmony, and a
      mood marking from your state (RECOVERY dolce · tender, STABILIZE tranquillo · chill, OPTIMIZE giocoso · witty, PEAK brillante · bold,
      SOVEREIGN maestoso · free), one mood word under each bar.
@@ -11369,7 +11372,7 @@ html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(
   const hash = n => { let x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
   function nameIn(midi, K) { const sp = spell(midi, K), l = ((sp.d % 7) + 7) % 7, pc = ((midi % 12) + 12) % 12; let a = ((pc - NAT[l]) % 12 + 12) % 12; if (a > 6) a -= 12;
     return "CDEFGAB"[l] + (a === 1 ? "\u266f" : a === -1 ? "\u266d" : a === 2 ? "\ud834\udd2a" : a === -2 ? "\ud834\udd2b" : ""); }
-  function emit(o) { if (parts.length > 90) parts.shift(); parts.push(o); }
+  function emit(o) { if (parts.length > 140) parts.shift(); parts.push(o); }
   function rise(t) {
     const sm = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
     const side = x => .35 + .65 * sm(W * .3, W * .56, x);
@@ -11396,7 +11399,7 @@ html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(
   function clock(L) { if (!L || !isFinite(L.beats)) return 0; const b4 = L.beats / 4;
     if (isFinite(L.pos)) { const want = L.pos - b4; if (OFF === null) OFF = want; else if (L.pos !== lastLP) OFF += Math.abs(want - OFF) > .5 ? want - OFF : (want - OFF) * .1; lastLP = L.pos; }
     return b4 + (OFF || 0); }
-  function draw(ts) {
+  function drawSheet(ts) {
     raf = 0; if (!cv || !cv.isConnected || document.hidden || !VIS) return;
     if (!size()) { raf = requestAnimationFrame(draw); return; }
     draw.n = (draw.n || 0) + 1; if (draw.n % 60 === 1) readTheme();
@@ -11486,20 +11489,43 @@ html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(
       if (!hd.tr) { emit({ x: px + (hash(q) - .5) * 6, y: hd.y, w: "", col, born: t, life: 2.4, v: 16, drop: 1 }); return; }
       const Cc = M.C[((bar % M.C.length) + M.C.length) % M.C.length];
       const word = [Cc.name, "\u266a", nameIn(midi, K), "\u266b", [String(M.arc), bpm + " bpm", hz.toFixed(2), "432"][((bar % 4) + 4) % 4], "\u2669", nameIn(midi, K), bar & 1 ? mood[((bar >> 1) % mood.length + mood.length) % mood.length] : (K.n >= 0 ? "\u266f" : "\u266d")][k8];
-      emit({ x: Math.round((px + 6 + hash(q + 1) * 52) / 13) * 13, y: hd.y - 4, w: word, col, born: t, life: 3.4 + hash(q + 3) * 1.2, v: 20 + hash(q + 5) * 12, sz: /[a-z]{3}/.test(word) || word.length > 3 ? 8 : 10.5, it: /[a-z]{3}/.test(word) });
+      emit({ x: Math.round((px - 26 + hash(q + 1) * 150) / 13) * 13, y: hd.y - 4, w: word, col, born: t, life: 3.4 + hash(q + 3) * 1.2, v: 20 + hash(q + 5) * 12, sz: /[a-z]{3}/.test(word) || word.length > 3 ? 8 : 10.5, it: /[a-z]{3}/.test(word) });
       emit({ x: px, y: hd.y, w: "", col, born: t, life: .5, v: 0, spark: 1 }); });
     lastPos = pos;
     g.globalAlpha = 1; g.restore();
     if (bio) { const stp = step(); if (stp && stp !== lastStep) emit({ x: Math.round(px / 13) * 13, y: tTop - s * 2, w: stp, col: "#ffffff", born: t, life: 5, v: 14, sz: 8.5, cap: 1 }); lastStep = stp; } else lastStep = "";
-    rise(t);
     if (!rm) raf = requestAnimationFrame(draw);
+  }
+  /* the sheet is the back layer: drawn on its own canvas and laid in faint, under the rising characters */
+  let off = null, g2 = null, lastE = null;
+  function draw(ts) {
+    if (!cv || !cv.isConnected || document.hidden || !VIS) { raf = 0; return; }
+    if (!size()) { raf = requestAnimationFrame(draw); return; }
+    if (!off) { off = document.createElement("canvas"); g2 = off.getContext("2d"); raw(g2); }
+    if (off.width !== cv.width || off.height !== cv.height) { off.width = cv.width; off.height = cv.height; }
+    const G0 = g; g = g2; try { drawSheet(ts); } finally { g = G0; }
+    const t = (ts || performance.now()) / 1000;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+    g.globalAlpha = .5; g.drawImage(off, 0, 0); g.globalAlpha = 1;
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    /* the ascension: on every eighth at your pulse the voices of the chord rise as droplets of light across the hero, placed by pitch */
+    const C = chord(), M = C && C.m, L = C && C.l;
+    if (!RM() && M && M.V && L && isFinite(L.beats)) {
+      const K = keyOf(M), e = Math.floor(L.beats * 2), NC = M.V.length, pos = clock(L), ci = ((Math.floor(pos + 1e-3) % NC) + NC) % NC, V = M.V[ci];
+      let lo = 1e9, hi = -1e9; M.V.forEach(v => [1, 2, 3].forEach(j => { lo = Math.min(lo, v[j]); hi = Math.max(hi, v[j]); })); const span = Math.max(6, hi - lo), xL = W * .3, xR = W * .98, y0 = midY();
+      if (lastE === null || e < lastE || e - lastE > 8) lastE = e - 1;
+      for (let q = lastE + 1; q <= e; q++) [1, 2, 3].forEach(j => { const pc = ((V[j] % 12) + 12) % 12, d = K.pcs.indexOf(pc), x = xL + (xR - xL) * Math.max(0, Math.min(1, (V[j] - lo) / span));
+        emit({ x: Math.round((x + (hash(q * 3 + j) - .5) * 40) / 13) * 13, y: y0 + (hash(q + j) - .5) * 34, w: "", col: d >= 0 ? SPEC[d] : "#ffffff", born: t, life: 2.4 + hash(q + j * 5) * 1.6, v: 18 + hash(q * 7 + j) * 16, drop: 1 }); });
+      lastE = e;
+    }
+    rise(t);
   }
   /* during Bioregenesis the staff names the step you are in, over the playhead (G88BIO: ladder steps at 0, 3, 8 and 12 minutes) */
   function step() { try { const S = window.G88BIO && G88BIO.state(); if (!S) return ""; if (S.phase === "pre") return "BASELINE"; if (S.phase === "post") return "READING";
     if (S.phase !== "journey") return ""; const e = S.t0 ? (performance.now() - S.t0) / 1000 * Math.max(1, +window.G88BIO_SPEED || 1) : 0; return e < 180 ? "ENTRAINMENT" : e < 480 ? "FIFTH UP" : e < 720 ? "OCTAVE UP" : "ANCHOR 432"; } catch (x) { return ""; } }
   function kick() { if (!raf && cv && VIS && !document.hidden) raf = requestAnimationFrame(draw); }
   function tick() { try { if (mount()) kick(); } catch (x) { } }
-  document.addEventListener("visibilitychange", () => { lastPos = null; parts = []; tick(); });
+  document.addEventListener("visibilitychange", () => { lastPos = null; lastE = null; parts = []; tick(); });
   addEventListener("resize", () => { W = 0; tick(); });
   addEventListener("hashchange", () => setTimeout(tick, 80));
   setInterval(tick, 900); tick();
