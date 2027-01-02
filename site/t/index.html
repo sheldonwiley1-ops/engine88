@@ -11352,7 +11352,7 @@ html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(
   }
   let MY = 0, myN = 0;
   function midY() { if (myN-- > 0 && MY) return MY; myN = 20; try { const sc = document.getElementById("snScope"), a = sc.getBoundingClientRect(), b = cv.getBoundingClientRect();
-      MY = a.height > 20 ? a.top - b.top + a.height * .48 : H * .5; } catch (x) { MY = H * .5; } return MY; }
+      MY = a.height > 20 ? a.top - b.top + a.height * .64 : H * .5; } catch (x) { MY = H * .5; } return MY; }
   function readTheme() { try { const m = getComputedStyle(document.body).color.match(/\d+(\.\d+)?/g); if (m) DARK = (+m[0] + +m[1] + +m[2]) / 3 > 128; } catch (x) { } }
   const ink = a => DARK ? `rgba(255,255,255,${a})` : `rgba(22,19,31,${a})`;
   function hex(c, a) { const n = parseInt(c.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
