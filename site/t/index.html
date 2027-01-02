@@ -11107,11 +11107,12 @@ html:has(#c142) #c134d{opacity:0!important;pointer-events:none!important}
     if (!chart && !pg) return;
     if (!document.getElementById("c142css2")) { const st = document.createElement("style"); st.id = "c142css2"; st.textContent = `
 .c142-win{all:unset;display:block;box-sizing:border-box;position:relative;width:100%;aspect-ratio:1/1;max-height:min(92vw,440px);margin:0 auto 16px;border-radius:24px;overflow:hidden;background:#010104;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.06) inset}
+.c142-win.pg-new{display:block!important;margin:0 auto 16px;padding:0}
 .c142-win canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .c142-win span{position:absolute;left:16px;right:16px;bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:16px;font:700 13px/1.3 ${FONT};color:#fff;pointer-events:none}
 .c142-win span b{font:800 11px/1 ${FONT};letter-spacing:.18em;text-transform:uppercase;opacity:.8}
 .c142-win span em{font-style:normal;padding:8px 16px;border-radius:20px;background:rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}`; document.head.appendChild(st); }
-    const w = document.createElement("div"); w.className = "c142-win"; w.setAttribute("role", "button"); w.tabIndex = 0; w.setAttribute("aria-label", "The sky now in 3D: every body on its arc. Open full screen");
+    const w = document.createElement("div"); w.className = "c142-win pg-new"; /* pg-new: the class quiet pages let through (c38) */ w.setAttribute("role", "button"); w.tabIndex = 0; w.setAttribute("aria-label", "The sky now in 3D: every body on its arc. Open full screen");
     w.innerHTML = `<canvas aria-hidden="true"></canvas><span><b>The sky now · 3D</b><em>Full screen ⤢</em></span>`; if (chart && chart.parentNode) chart.parentNode.insertBefore(w, chart); else pg.insertBefore(w, pg.firstChild);
     const cv = w.querySelector("canvas"); gestures(cv, WIN, () => open({}));
     w.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open({}); } });
