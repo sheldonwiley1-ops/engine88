@@ -11366,7 +11366,7 @@ html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(
   const NN = ["C", "C\u266f", "D", "E\u266d", "E", "F", "F\u266f", "G", "A\u266d", "A", "B\u266d", "B"];
   function nameIn(midi, K) { const sp = spell(midi, K), L = "CDEFGAB"[((sp.d % 7) + 7) % 7], pc = ((midi % 12) + 12) % 12, nat = [0, 2, 4, 5, 7, 9, 11][((sp.d % 7) + 7) % 7];
     let a = ((pc - nat) % 12 + 12) % 12; if (a > 6) a -= 12; return L + (a === 1 ? "\u266f" : a === -1 ? "\u266d" : a === 2 ? "\ud834\udd2a" : a === -2 ? "\ud834\udd2b" : ""); }
-  function emit(o) { if (parts.length > 70) parts.shift(); parts.push(o); }
+  function emit(o) { if (parts.length > 110) parts.shift(); parts.push(o); }
   function draw(ts) {
     raf = 0; if (!cv || !cv.isConnected || document.hidden || !VIS) return;
     if (!size()) { raf = requestAnimationFrame(draw); return; }
@@ -11386,8 +11386,12 @@ html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(
         const midi = V[[1, 2, 3, 2, 1, 2, 3, 2][k]], pc = ((midi % 12) + 12) % 12, deg = K.pcs.indexOf(pc);
         const col = deg >= 0 ? SPEC[deg] : "#ffffff", hz = 432 * Math.pow(2, (midi - 69) / 12);
         const word = [Cc.name, "\u266a", nameIn(midi, K), "\u266b", [String(M.arc), bpm + " bpm", hz.toFixed(2), "432"][mod(q >> 3, 4)], "\u2669", nameIn(midi, K), mod(q >> 3, 2) ? mood[mod(q >> 4, mood.length)] : (K.n >= 0 ? "\u266f" : "\u266d")][k];
-        const xm = xL + (xR - xL) * Math.max(0, Math.min(1, (midi - 52) / 32)), x = Math.round((xm + (hash(q) - .5) * 18) / 13) * 13;   /* the melody's contour, on a matrix grid */
+        let lo = 1e9, hi = -1e9; M.V.forEach(v => [1, 2, 3].forEach(j => { lo = Math.min(lo, v[j]); hi = Math.max(hi, v[j]); })); const span = Math.max(6, hi - lo);
+        const xOf = m => xL + (xR - xL) * Math.max(0, Math.min(1, (m - lo) / span));
+        const xm = xOf(midi), x = Math.round((xm + (hash(q) - .5) * 18) / 13) * 13;   /* the melody's contour, on a matrix grid */
         emit({ x, y: y0 + (hash(q + 7) - .5) * 10, w: word, col, born: t, life: 3.4 + hash(q + 3) * 1.4, v: 20 + hash(q + 5) * 12, sz: /[a-z]{3}/.test(word) ? 8 : word.length > 3 ? 8 : 10.5, it: /[a-z]{3}/.test(word) });
+        [1, 2, 3].forEach(j => { if (V[j] === midi) return; const pj = ((V[j] % 12) + 12) % 12, dj = K.pcs.indexOf(pj);   /* the other voices of the chord, as droplets of light */
+          emit({ x: Math.round((xOf(V[j]) + (hash(q * 3 + j) - .5) * 14) / 13) * 13, y: y0 + (hash(q + j) - .5) * 14, w: "", col: dj >= 0 ? SPEC[dj] : "#ffffff", born: t, life: 2.2 + hash(q + j * 5) * 1.2, v: 18 + hash(q * 7 + j) * 14, sz: 0, drop: 1 }); });
         if (!(q & 1)) { const bm = V[0], bx = Math.round((xL + (xR - xL) * Math.max(0, Math.min(1, (bm - 36) / 48))) / 13) * 13, bd = K.pcs.indexOf(((bm % 12) + 12) % 12);
           emit({ x: bx, y: y0 + 12, w: "\u00b7", col: bd >= 0 ? SPEC[bd] : "#ffffff", born: t, life: 2.6, v: 14, sz: 12, dot: 1 }); }
       }
@@ -11406,9 +11410,10 @@ html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(
       /* the pin-light trail under it */
       const tl = 10 + 16 * (1 - k), lg = g.createLinearGradient(0, y + 4, 0, y + 4 + tl); lg.addColorStop(0, hex(P.col, .45 * A)); lg.addColorStop(1, hex(P.col, 0));
       g.strokeStyle = lg; g.lineWidth = .5; g.beginPath(); g.moveTo(P.x, y + 4); g.lineTo(P.x, y + 4 + tl); g.stroke();
+      if (P.drop) { g.globalAlpha = A * .8; g.fillStyle = P.col; g.beginPath(); g.arc(P.x, y + 3, .9, 0, 7); g.fill(); g.globalAlpha = 1; return; }
       /* the glyph: it sounds in its degree's colour, then pales as it rises */
       const fresh = Math.max(0, 1 - age / .6);
-      g.globalAlpha = A * (.55 + .35 * fresh);
+      g.globalAlpha = A * (.62 + .33 * fresh);
       g.font = P.dot ? `700 ${P.sz}px system-ui,sans-serif` : P.it ? `italic 600 ${P.sz}px Georgia,"Times New Roman",serif` : P.cap ? `800 ${P.sz}px system-ui,-apple-system,"Segoe UI",sans-serif` : `600 ${P.sz * (1 - .15 * k)}px system-ui,-apple-system,"Segoe UI","Apple Symbols",sans-serif`;
       g.fillStyle = fresh > .02 ? P.col : (DARK ? "#ffffff" : "#16131f");
       if (fresh > .02) { g.shadowColor = P.col; g.shadowBlur = 5 * fresh; }
