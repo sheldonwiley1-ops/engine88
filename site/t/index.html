@@ -10855,6 +10855,7 @@ html:has(#c141) #c134d{opacity:0!important;pointer-events:none!important}
   const rgb = h => { const n = parseInt(String(h).slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
   const rgba = (h, a) => { const c = rgb(h); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; };
   const dark = (h, k) => { const c = rgb(h).map(v => Math.round(v * (1 - k))); return `rgb(${c[0]},${c[1]},${c[2]})`; };
+  const ink = h => { const c = rgb(h); return (c[0] * .299 + c[1] * .587 + c[2] * .114) > 160 ? "#111" : "#fff"; };
   const lite = (h, k) => { const c = rgb(h).map(v => Math.round(v + (255 - v) * k)); return `rgb(${c[0]},${c[1]},${c[2]})`; };
   const GLY = { Sun: "☉", Moon: "☽", Mercury: "☿", Venus: "♀", Mars: "♂", Jupiter: "♃", Saturn: "♄", Uranus: "♅", Neptune: "♆", Pluto: "♇" };
   const LANE = { Moon: .2, Mercury: .3, Venus: .38, Sun: .48, Mars: .56, Jupiter: .65, Saturn: .73, Uranus: .8, Neptune: .86, Pluto: .92 };
@@ -11017,7 +11018,7 @@ html:has(#c141) #c134d{opacity:0!important;pointer-events:none!important}
   /* ---------- full screen ---------- */
   let ov = null, raf = 0, V = null, HI = null, DAYS = 0;
   const css = `
-#c142{position:fixed;inset:0;z-index:2147483000;background:#010104;color:#fff;font:15px/1.4 ${FONT};opacity:0;transition:opacity .4s;touch-action:none;overscroll-behavior:contain}
+#c142{position:fixed;inset:0;z-index:2147483647;isolation:isolate;background:#010104;color:#fff;font:15px/1.4 ${FONT};opacity:0;transition:opacity .4s;touch-action:none;overscroll-behavior:contain}
 #c142.in{opacity:1}
 #c142 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #c142 .k-h{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 0;display:grid;grid-template-columns:40px 1fr 40px;align-items:center;pointer-events:none}
@@ -11034,7 +11035,7 @@ html:has(#c141) #c134d{opacity:0!important;pointer-events:none!important}
 #c142 .k-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
 #c142 .k-chips::-webkit-scrollbar{display:none}
 #c142 .k-chips button{all:unset;cursor:pointer;flex:0 0 auto;height:40px;padding:0 16px;border-radius:20px;display:flex;align-items:center;gap:8px;font:700 13px/1 ${FONT};background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.06)}
-#c142 .k-chips button[aria-pressed=true]{background:var(--k);border-color:transparent}
+#c142 .k-chips button[aria-pressed=true]{background:var(--k);color:var(--kt,#fff);border-color:transparent}
 #c142 .k-t{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
 #c142 .k-t input{width:100%;accent-color:var(--me,#aaa)}
 #c142 .k-t label{display:grid;gap:8px;font:700 12px/1 ${FONT};color:rgba(255,255,255,.6);letter-spacing:.04em}
@@ -11066,12 +11067,12 @@ html:has(#c142) #c134d{opacity:0!important;pointer-events:none!important}
     const d = new Date((jdNow() - 2440587.5) * 864e5); ov.querySelector(".k-h em").textContent = (DAYS ? d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) + " · " : "") + "you · arc " + me;
     ov.querySelector(".k-h b").firstChild.textContent = DAYS ? (DAYS > 0 ? "The sky ahead" : "The sky before") : "The sky now";
     const sel = ov.querySelector(".k-sel"); sel.style.setProperty("--k", b ? col(b.k) : col(me));
-    sel.querySelector("i").textContent = b ? GLY[b.b] + "\uFE0E" : "✦";
+    sel.querySelector("i").textContent = b ? GLY[b.b] + "\uFE0E" : "✦"; sel.querySelector("i").style.color = ink(b ? col(b.k) : col(me));
     sel.querySelector("b").textContent = b ? b.b + (b.retro ? " ℞" : "") : B.length + " bodies, each on its arc";
     sel.querySelector("span").textContent = b ? `in ${b.sign} · arc ${b.k} · ${noteOf(b.k)} · ${hz(b.k).toFixed(2)} Hz` : `Your arc ${me} · ${noteOf(me)} · tap a body to hear it`;
     sel.querySelector(".k-p").setAttribute("aria-label", b ? "Play " + b.b + " with your arc" : "Play the whole sky");
     const C = ov.querySelector(".k-chips"), key = B.map(q => q.b + q.k).join() + "|" + HI;
-    if (C.dataset.key !== key) { C.dataset.key = key; C.innerHTML = B.map(q => `<button type="button" data-b="${q.b}" aria-pressed="${q.b === HI}" style="--k:${col(q.k)}">${GLY[q.b]}\uFE0E ${q.b} <span style="opacity:.6">${q.k}</span></button>`).join("");
+    if (C.dataset.key !== key) { C.dataset.key = key; C.innerHTML = B.map(q => `<button type="button" data-b="${q.b}" aria-pressed="${q.b === HI}" style="--k:${col(q.k)};--kt:${ink(col(q.k))}">${GLY[q.b]}\uFE0E ${q.b} <span style="opacity:.6">${q.k}</span></button>`).join("");
       C.querySelectorAll("button").forEach(x => x.onclick = () => pick(x.dataset.b, true)); } }
   function loop() { cancelAnimationFrame(raf); const cv = ov && ov.querySelector("canvas"); if (!cv) return; let k = 0;
     const fr = t => { if (!ov) return; const d = Math.min(3, devicePixelRatio || 1), W = Math.round(cv.clientWidth * d), H = Math.round(cv.clientHeight * d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
