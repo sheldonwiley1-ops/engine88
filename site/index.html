@@ -9798,7 +9798,9 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
     return ids; }
   function howIds() { const ids = ["how", stateId()], h = heartId(), d = delta(memGet()); if (h) ids.push(h); if (d) ids.push(d); return ids; }
   let quiet = false; try { quiet = localStorage.getItem("g88dqv") === "0"; } catch (x) { }
-  function say(t) {
+  /* owner Jan 2 00:51: "Please give me the same voice!!! ... Never the that other junk bot voice ever again" / 00:53 "Make sure it is never
+     an option": the device voice is never used; if a recording cannot load, her words still show. */
+  function say(t) { return;
     if (quiet || !("speechSynthesis" in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = .9; u.pitch = 1.05; u.volume = .9;
       const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)), sc = v => (/premium|enhanced|natural|neural/i.test(v.name) ? 0 : 100) + (/Ava|Samantha|Allison|Serena|Karen|Moira|Jenny|Aria|Female/i.test(v.name) ? 0 : 40), pick = vs.sort((a, b) => sc(a) - sc(b))[0]; if (pick) u.voice = pick; u.rate = .88; u.pitch = 1; speechSynthesis.speak(u); } catch (x) { }
   }
@@ -11122,6 +11124,131 @@ html:has(#c142) #c134d{opacity:0!important;pointer-events:none!important}
 })();
 
 </script>
+<script>__p(131,"/* c143 \u00b7 Bioregenesis, the full package (owner Jan 2 2027 0")</script><script>
+/* c143 · Bioregenesis, the full package (owner Jan 2 2027 08:29 UTC, via his main channel: "Bioregenisis needs to have Delores' guidance
+   and voice (exactly how it is in the opening visual). Optional offerings are the items that are tucked away items at the bottom of VIBE.
+   Guided zoom out is a HUGE hypnotherapy option most do not have access to. See where I'm going? Full package experience (cleanly, please.)")
+   Rulings it keeps: Jan 2 00:58/01:20 one journey, Bioregenesis, with a few simple options and an Advanced toggle; Jan 2 00:51 "Please give
+   me the same voice!!!... Never the that other junk bot voice ever again" (no device voice, ever); Jan 2 03:15 phone first, on the grid.
+   1. Dolores guides every phase of Bioregenesis in her own recorded voice (the same af_heart recordings, speed 0.9, that she speaks over the
+      opening visual; 14 new lines rendered the same way into voice/dolores/). She speaks at each change the session itself makes: the
+      opening reading, each of the four ladder steps, once mid-session, the closing reading, and the result as measured (up, steady or
+      gentle, from the session's own shift; nothing promised). Her words appear as she says them, in one quiet line above the bottom bar.
+      If a recording can't load, the words still show; no device voice is ever used. One switch turns her voice off; the words stay.
+   2. The offerings: VIBE's Bioregenesis card carries them in one place, headed by Guided Zoom Out (45 min of guided hypnotherapy), then
+      Guided sessions, Sound Bank, Studio and More sounds. Each presses the control it always pressed; the scattered copies fold away so
+      nothing shows twice. Advanced stays one tap away. Deterministic, no AI. */
+(function () {
+  "use strict";
+  if (window.G88BIOPKG || /[?&]biopkg=0/.test(location.search)) return;
+  const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const LINES = { bio_start: "Let's begin. Settle in, and let me read you for a minute.", bio_pre: "Just breathe. I'm listening to your heart.",
+    bio_s1: "Here's your own note. Let it find you.", bio_s2: "We're rising a fifth now. Let it lift you, gently.", bio_s3: "The octave. Open up, and let it fill you.",
+    bio_s4: "Coming home, to four thirty-two. The anchor. Rest here.", bio_mid: "You're doing beautifully. Stay with the sound.", bio_post: "One more minute. Let me read you again.",
+    bio_up: "You came up. Feel that.", bio_same: "You held steady. That counts.", bio_down: "A gentle one today. That's okay. You showed up.",
+    bio_end: "Thank you for giving yourself this time. I'll be right here.", bio_deeper: "Whenever you want to go deeper, your guided Zoom Out is waiting.",
+    bio_stop: "Okay. We'll pick it up whenever you're ready." };
+  /* the device voice is never an option anywhere in MOONSHINE (owner Jan 2 00:51-00:53): the Phone voice choice folds away and the
+     browser's built-in speech is switched off, so only the recorded voices ever speak */
+  try { if (window.speechSynthesis) { speechSynthesis.cancel(); speechSynthesis.speak = function () { }; } } catch (x) { }
+  let voiceOn = true; try { voiceOn = localStorage.getItem("g88bioDv") !== "0"; } catch (x) { }
+
+  /* ---------- her voice: the recorded lines, nothing synthesised on the device ---------- */
+  const V = { ac: null, buf: new Map(), q: [], busy: false, src: null, ch: null };
+  function ac() { try { V.ac = V.ac || (window.G88VX && G88VX.ac && G88VX.ac()) || new (window.AudioContext || window.webkitAudioContext)(); if (V.ac.state === "suspended") V.ac.resume(); } catch (x) { } return V.ac; }
+  function chain(c) { if (V.ch && V.ch.context === c) return V.ch; /* her voice sits clearly over the ladder: gentle lift, same -1 dBFS ceiling as the Studio */
+    const k = c.createDynamicsCompressor(); k.threshold.value = -24; k.ratio.value = 3; k.knee.value = 8; k.attack.value = .005; k.release.value = .2;
+    const g = c.createGain(); g.gain.value = 1.7; const L = c.createDynamicsCompressor(); L.threshold.value = -2; L.ratio.value = 20; L.knee.value = 0; L.attack.value = .002; L.release.value = .1;
+    k.connect(g).connect(L).connect(c.destination); return (V.ch = k); }
+  function buf(id) { if (!V.buf.has(id)) V.buf.set(id, fetch("voice/dolores/" + id + ".mp3").then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(b => new Promise((ok, no) => { const c = ac(); if (!c) return no(); const d = c.decodeAudioData(b, ok, no); if (d && d.then) d.then(ok, no); })).catch(() => null)); return V.buf.get(id); }
+  function say(ids) { V.q.push(...ids); if (!V.busy) run(); }
+  async function run() { V.busy = true;
+    while (V.q.length) { const id = V.q.shift(), t = LINES[id] || ""; capt(t);
+      const b = voiceOn ? await buf(id) : null;
+      if (b) { await new Promise(res => { try { const c = ac(), s = c.createBufferSource(), g = c.createGain(); g.gain.value = 1; s.buffer = b; s.connect(g).connect(chain(c)); s.onended = res; V.src = s; s.start(); } catch (x) { res(); } }); V.src = null; }
+      else await new Promise(r => setTimeout(r, 900 + 330 * t.split(" ").length));
+      await new Promise(r => setTimeout(r, 500)); }
+    V.busy = false; setTimeout(() => { if (!V.busy) capt(""); }, 2600); }
+  function hush() { V.q = []; try { if (V.src) V.src.stop(); } catch (x) { } V.src = null; }
+
+  /* ---------- her words, as she says them ---------- */
+  const css = `
+#c143c{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 112px);transform:translate(-50%,8px);z-index:2147483500;max-width:min(88vw,420px);box-sizing:border-box;
+ padding:12px 16px;border-radius:24px;background:rgba(14,12,28,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.08);
+ display:flex;gap:12px;align-items:center;color:#fff;font:600 15px/1.4 -apple-system,system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .45s,transform .45s}
+#c143c.on{opacity:1;transform:translate(-50%,0)}
+#c143c i{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 50% 40%,var(--c143,#c9a7ff),rgba(120,80,200,.2) 70%);box-shadow:0 0 16px var(--c143,#c9a7ff);animation:c143p 3.2s ease-in-out infinite}
+@keyframes c143p{50%{transform:scale(.82);opacity:.75}}
+.c143{display:grid;gap:16px;margin:16px 0 0;padding:16px 0 0;border-top:1px solid rgba(127,127,127,.18)}
+.c143 .c143-g{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
+.c143 .c143-g p{margin:0;font:600 14px/1.4 -apple-system,system-ui,sans-serif;opacity:.85}
+.c143 button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.c143 .c143-t{min-width:64px;height:32px;padding:0 12px;border-radius:16px;display:grid;place-items:center;font:800 12px/1 -apple-system,system-ui,sans-serif;letter-spacing:.08em;background:rgba(127,127,127,.16)}
+.c143 .c143-t[aria-pressed=true]{background:var(--c143,#9b5de5);color:#fff}
+.c143 h4{margin:0;font:800 11px/1 -apple-system,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;opacity:.6}
+.c143 .c143-zo{display:grid;grid-template-columns:48px 1fr auto;gap:16px;align-items:center;min-height:72px;padding:12px 16px;border-radius:20px;
+ background:linear-gradient(135deg,rgba(155,93,229,.22),rgba(79,197,238,.14));border:1px solid rgba(155,93,229,.35)}
+.c143 .c143-zo i{font-style:normal;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:rgba(155,93,229,.35)}
+.c143 .c143-zo b{display:block;font:800 16px/1.25 -apple-system,system-ui,sans-serif}
+.c143 .c143-zo span{display:block;font:600 13px/1.4 -apple-system,system-ui,sans-serif;opacity:.7}
+.c143 .c143-zo em{font-style:normal;font:800 12px/1 -apple-system,system-ui,sans-serif;letter-spacing:.06em;padding:8px 12px;border-radius:16px;background:rgba(255,255,255,.12)}
+.c143 .c143-o{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.c143 .c143-o button{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:center;min-height:48px;padding:8px 12px;border-radius:16px;background:rgba(127,127,127,.1);font:700 14px/1.2 -apple-system,system-ui,sans-serif}
+.c143 .c143-o button i{font-style:normal;text-align:center;opacity:.8}
+.c143-fold,[data-gsnv="phone"]{display:none!important}
+`;
+  const st = document.createElement("style"); st.id = "c143css"; st.textContent = css; document.head.appendChild(st);
+  let cap = null;
+  function capt(t) { if (!cap) { cap = document.createElement("div"); cap.id = "c143c"; cap.setAttribute("role", "status"); cap.setAttribute("aria-live", "polite"); cap.innerHTML = "<i aria-hidden=\"true\"></i><span></span>"; document.body.appendChild(cap); }
+    try { const a = +((window.G88NOW && G88NOW.get() || {}).arc) || 49; cap.style.setProperty("--c143", G88ARCPAL.ARC[Math.max(1, Math.min(88, a)) - 1][0]); } catch (x) { }
+    if (!t) { cap.classList.remove("on"); return; } const sp = cap.querySelector("span"); cap.classList.remove("on"); setTimeout(() => { sp.textContent = t; cap.classList.add("on"); }, 200); }
+
+  /* ---------- she follows the session itself ---------- */
+  const S = { ph: "idle", step: -1, mid: false, t0: 0 };
+  const LAD = [[0, 180], [180, 480], [480, 720], [720, 900]];
+  function tick() { let B = null; try { B = G88BIO.state(); } catch (x) { return; } if (!B) return;
+    const ph = B.phase, sp = Math.max(1, +window.G88BIO_SPEED || 1), s = B.t0 ? (performance.now() - B.t0) / 1000 * sp : 0;
+    if (ph !== S.ph) { const was = S.ph; S.ph = ph;
+      if (ph === "pre") { S.step = -1; S.mid = false; hush(); say(["bio_start", "bio_pre"]); }
+      else if (ph === "journey") { S.step = 0; say(["bio_s1"]); }
+      else if (ph === "post") { say(["bio_post"]); }
+      else if (ph === "done") { const d = B.post && B.pre ? B.post.h - B.pre.h : null; say([d == null ? "bio_end" : d > .005 ? "bio_up" : d < -.005 ? "bio_down" : "bio_same", "bio_end", "bio_deeper"]); }
+      else if (ph === "idle" && (was === "pre" || was === "journey" || was === "post")) { hush(); say(["bio_stop"]); }
+      return; }
+    if (ph === "journey") { let i = 0; for (let k = 0; k < LAD.length; k++) if (s >= LAD[k][0]) i = k;
+      if (i !== S.step) { S.step = i; say(["bio_s" + (i + 1)]); }
+      if (!S.mid && s >= 600) { S.mid = true; say(["bio_mid"]); } } }
+  setInterval(tick, 400);
+
+  /* ---------- the offerings, in Bioregenesis's own card on VIBE ---------- */
+  const OFF = [["Guided sessions", "◎"], ["Sound Bank", "♪"], ["Studio", "♥"], ["More sounds", "＋"]];
+  function findBtn(label, root) { return $$("button", root || document).find(b => { if (b.closest(".c143")) return false; const t = (b.getAttribute("aria-label") || b.textContent || "").trim().replace(/\s+/g, " ");
+      return t === label || (t.endsWith(label) && t.length - label.length <= 3); }); }
+  function offerings() { const hd = $$("h2, h3").find(h => /^Your sound\.?$/.test(h.textContent.trim())); if (!hd) return;
+    const rg = hd.closest("section, [role=region]") || hd.parentElement; if (!rg) return;
+    const lab = $$("p", rg).find(p => p.textContent.trim() === "Ready for you"), ready = lab && lab.parentElement; if (!ready) return;
+    const zo = $('[data-c98rd="zo45"]', rg);
+    /* fold the scattered copies: the Or line and the row of tiles under the card */
+    if (zo) { const p = zo.closest(".c98-len") || zo.parentElement; if (p && !p.classList.contains("c143-fold")) p.classList.add("c143-fold"); }
+    const tile = findBtn("Studio", rg), row = tile && tile.parentElement; if (row && !row.classList.contains("c143-fold") && OFF.every(([l]) => findBtn(l, row))) row.classList.add("c143-fold");
+    if (ready.querySelector(".c143")) { const t = ready.querySelector(".c143-t"); if (t && t.getAttribute("aria-pressed") !== String(voiceOn)) t.setAttribute("aria-pressed", String(voiceOn)); return; }
+    const w = document.createElement("div"); w.className = "c143";
+    try { const a = +((window.G88NOW && G88NOW.get() || {}).arc) || 49; w.style.setProperty("--c143", G88ARCPAL.ARC[Math.max(1, Math.min(88, a)) - 1][0]); } catch (x) { }
+    w.innerHTML = `<div class="c143-g"><p>Dolores guides you through it, in her voice.</p><button type="button" class="c143-t" aria-pressed="${voiceOn}" aria-label="Dolores's voice in Bioregenesis">${voiceOn ? "VOICE ON" : "VOICE OFF"}</button></div>
+<h4>Offerings</h4>
+<button type="button" class="c143-zo" aria-label="Guided Zoom Out: 45 minutes of guided hypnotherapy"><i aria-hidden="true">◌</i><span><b>Guided Zoom Out</b><span>45 min · guided hypnotherapy, in a voice you choose</span></span><em>45 MIN</em></button>
+<div class="c143-o">${OFF.map(([l, ic]) => `<button type="button" data-c143="${l}"><i aria-hidden="true">${ic}</i>${l}</button>`).join("")}</div>`;
+    const adv = ready.querySelector(".c98-advt"); if (adv) ready.insertBefore(w, adv); else ready.appendChild(w);
+    w.querySelector(".c143-t").onclick = e => { voiceOn = !voiceOn; try { localStorage.setItem("g88bioDv", voiceOn ? "1" : "0"); } catch (x) { } e.currentTarget.setAttribute("aria-pressed", String(voiceOn)); e.currentTarget.textContent = voiceOn ? "VOICE ON" : "VOICE OFF"; if (!voiceOn) { try { if (V.src) V.src.stop(); } catch (x) { } } };
+    w.querySelector(".c143-zo").onclick = () => { const b = $('[data-c98rd="zo45"]'); if (b) b.click(); else location.search.indexOf("zoomout") < 0 && (location.href = location.pathname + "?zoomout"); };
+    w.querySelectorAll("[data-c143]").forEach(b => b.onclick = () => { const o = findBtn(b.dataset.c143, rg); if (o) o.click(); }); }
+  setInterval(offerings, 1200); setTimeout(offerings, 500);
+
+  window.G88BIOPKG = { v: 1, say, hush, lines: LINES };
+})();
+
+</script>
 <style id="d349">/* D-349 (owner Jan 1 23:22, phone screenshot: "Shift the arc line up and over nestling nicely next to 'frequency curve'. I've also circled
    void spacing."): the arc ring, SIGNAL and H rise into the empty top of the hero and sit beside the FREQUENCY CURVE label; the space under
    the reading line tightens. */
@@ -11131,5 +11258,5 @@ html body #oscSlot #hov .hov-top>#hovRing{margin-left:92px!important}
 html body #oscSlot #hov #hovSub{margin-bottom:4px!important}
 html body main>#oscSlot{margin-top:0!important}
 @media (min-width:761px){html body #oscSlot #hov .hov-top>#hovRing{margin-left:118px!important}html body #oscSlot #hov .hov-top{column-gap:22px!important}}
-</style><script>__p(131,"END")</script></body>
+</style><script>__p(132,"END")</script></body>
 </html>
