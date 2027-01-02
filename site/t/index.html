@@ -11286,7 +11286,8 @@ html:has(#c142) #c134d{opacity:0!important;pointer-events:none!important}
   const st = document.createElement("style"); st.id = "c144css"; st.textContent = `
 html body #oscSlot .sn-scope{position:relative}
 html body #oscSlot .sn-scope>#c144{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;max-width:none}
-html body #oscSlot .sn-scope>#snScope{position:relative;z-index:1;transform:scaleY(.82);transform-origin:50% 48%}`;
+html body #oscSlot .sn-scope>#snScope{position:relative;z-index:1;transform:scaleY(.82);transform-origin:50% 48%;transition:filter .9s ease}
+html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(1.18) drop-shadow(0 0 3px rgba(255,255,255,.28))}`;
   document.head.appendChild(st);
   const RM = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (x) { return false; } };
   const now = () => { try { return (window.G88NOW && G88NOW.get()) || {}; } catch (x) { return {}; } };
@@ -11334,7 +11335,7 @@ html body #oscSlot .sn-scope>#snScope{position:relative;z-index:1;transform:scal
   }
 
   /* ── the canvas ── */
-  let cv = null, g = null, W = 0, H = 0, DPR = 1, raf = 0, VIS = true, lastPos = null, glints = [], DARK = true, io = null;
+  let LIT = 1, cv = null, g = null, W = 0, H = 0, DPR = 1, raf = 0, VIS = true, lastPos = null, glints = [], DARK = true, io = null;
   function mount() {
     const sc = document.querySelector("#oscSlot .sn-scope"); if (!sc) return false;
     if (!cv) { cv = document.createElement("canvas"); cv.id = "c144"; cv.setAttribute("aria-hidden", "true"); g = cv.getContext("2d"); raw(g);
@@ -11356,7 +11357,8 @@ html body #oscSlot .sn-scope>#snScope{position:relative;z-index:1;transform:scal
     raf = 0; if (!cv || !cv.isConnected || document.hidden || !VIS) return;
     if (!size()) { raf = requestAnimationFrame(draw); return; }
     draw.n = (draw.n || 0) + 1; if (draw.n % 60 === 1) readTheme();
-    const rm = RM(), t = (ts || performance.now()) / 1000;
+    const rm = RM(), t = (ts || performance.now()) / 1000, bio = document.body.classList.contains("g88-bioh");
+    LIT += ((bio ? 1.45 : 1) - LIT) * (rm ? 1 : .04);
     g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
     const s = 7, gap = 4 * s;                                   /* staff space and the space between the staves */
     const tall = 8 * s + gap, top = Math.round(H * .5 - tall / 2) + .5;
@@ -11365,14 +11367,14 @@ html body #oscSlot .sn-scope>#snScope{position:relative;z-index:1;transform:scal
     const lines = [0, 1, 2, 3, 4].map(i => tTop + i * s).concat([0, 1, 2, 3, 4].map(i => bTop + i * s));
     /* the ten lines: the full spectrum top to foot, hairline thin, fading out at both edges */
     lines.forEach((y, i) => { const c = SPEC[Math.min(6, Math.round(i * 6 / 9))];
-      const lg = g.createLinearGradient(0, 0, W, 0); lg.addColorStop(0, hex(c, 0)); lg.addColorStop(.08, hex(c, .32)); lg.addColorStop(.5, hex(c, .6)); lg.addColorStop(.9, hex(c, .75)); lg.addColorStop(1, hex(c, 0));
-      g.strokeStyle = lg; g.lineWidth = 2.2; g.globalAlpha = .12; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+      const lg = g.createLinearGradient(0, 0, W, 0); lg.addColorStop(0, hex(c, 0)); lg.addColorStop(.08, hex(c, .16 * LIT)); lg.addColorStop(.5, hex(c, .34 * LIT)); lg.addColorStop(.9, hex(c, .46 * LIT)); lg.addColorStop(1, hex(c, 0));
+      g.strokeStyle = lg; g.lineWidth = 2; g.globalAlpha = .08; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
       g.globalAlpha = 1; g.lineWidth = .6; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); });
     /* the brace-side bar that joins the staves */
     const x0 = Math.max(10, W * .035);
     g.strokeStyle = ink(.35); g.lineWidth = .6; g.beginPath(); g.moveTo(x0, tTop); g.lineTo(x0, bBot); g.stroke();
     /* clefs */
-    g.fillStyle = ink(.5); g.textAlign = "left"; g.textBaseline = "alphabetic";
+    g.fillStyle = ink(.3); g.textAlign = "left"; g.textBaseline = "alphabetic";
     g.font = `${Math.round(s * 5.4)}px "Bravura","Noto Music","Apple Symbols","Segoe UI Symbol",serif`; g.fillText("\u{1D11E}", x0 + 3, tBot + s * 1.1);
     g.font = `${Math.round(s * 3.6)}px "Bravura","Noto Music","Apple Symbols","Segoe UI Symbol",serif`; g.fillText("\u{1D122}", x0 + 3, bTop + s * 2.6);
     const C = chord(), M = C && C.m, L = C && C.l, n = now();
@@ -11381,7 +11383,7 @@ html body #oscSlot .sn-scope>#snScope{position:relative;z-index:1;transform:scal
     /* key signature */
     const SPOS = { 3: 38, 0: 35, 4: 39, 1: 36, 5: 33, 2: 37, 6: 34 }, FPOS = { 6: 34, 2: 37, 5: 33, 1: 36, 4: 32, 0: 35, 3: 31 };
     const ks = K.n >= 0 ? SORD.slice(0, K.n) : FORD.slice(0, -K.n), kx = x0 + s * 4.6;
-    g.font = `600 ${Math.round(s * 1.6)}px system-ui,-apple-system,"Segoe UI",sans-serif`; g.fillStyle = ink(.5); g.textBaseline = "middle"; g.textAlign = "center";
+    g.font = `600 ${Math.round(s * 1.6)}px system-ui,-apple-system,"Segoe UI",sans-serif`; g.fillStyle = ink(.32); g.textBaseline = "middle"; g.textAlign = "center";
     ks.forEach((l, i) => { const d = (K.n >= 0 ? SPOS : FPOS)[l], x = kx + i * s * .95, gl = K.n >= 0 ? "♯" : "♭"; g.fillText(gl, x, yT(d)); g.fillText(gl, x, yB(d - 14)); });
     const xs = kx + Math.max(1, ks.length) * s * .95 + s * .8;   /* where the music starts */
     /* the words over the start: arc, tempo, mood */
@@ -11389,10 +11391,12 @@ html body #oscSlot .sn-scope>#snScope{position:relative;z-index:1;transform:scal
     const dyn = h < .3 ? "p" : h < .6 ? "mp" : h < .9 ? "mf" : "f";
     g.textBaseline = "alphabetic"; g.textAlign = "left";
     g.font = `800 ${8}px system-ui,-apple-system,"Segoe UI",sans-serif`; const arcT = String(M.arc), aw = g.measureText(arcT).width + 7;
-    g.strokeStyle = ink(.45); g.lineWidth = .6; g.strokeRect(x0 + .5, tTop - s * 3.1, aw, 11); g.fillStyle = ink(.6); g.fillText(arcT, x0 + 4, tTop - s * 3.1 + 8.5);
-    g.font = `700 8px system-ui,-apple-system,"Segoe UI",sans-serif`; g.fillStyle = ink(.55); g.fillText(`\u2669 = ${bpm}`, x0 + aw + 7, tTop - s * 3.1 + 8.5);
-    g.font = `italic 600 8.5px Georgia,"Times New Roman",serif`; g.fillStyle = ink(.6); g.fillText(`${mood[0]} \u00b7 ${mood[1]}`, x0 + aw + 46, tTop - s * 3.1 + 8.5);
-    g.font = `italic 800 10px Georgia,"Times New Roman",serif`; g.fillStyle = ink(.55); g.fillText(dyn, xs, tBot + s * 2.2);
+    g.strokeStyle = ink(.3); g.lineWidth = .6; g.strokeRect(x0 + .5, tTop - s * 3.1, aw, 11); g.fillStyle = ink(.42); g.fillText(arcT, x0 + 4, tTop - s * 3.1 + 8.5);
+    g.font = `700 8px system-ui,-apple-system,"Segoe UI",sans-serif`; g.fillStyle = ink(.38); g.fillText(`\u2669 = ${bpm}`, x0 + aw + 7, tTop - s * 3.1 + 8.5);
+    g.font = `italic 600 8.5px Georgia,"Times New Roman",serif`; g.fillStyle = ink(.42); g.fillText(`${mood[0]} \u00b7 ${mood[1]}`, x0 + aw + 46, tTop - s * 3.1 + 8.5);
+    g.font = `italic 800 10px Georgia,"Times New Roman",serif`; g.fillStyle = ink(.4); g.fillText(dyn, xs, tBot + s * 2.2);
+    if (bio) { const stp = step(); if (stp) { g.font = `800 7.5px system-ui,-apple-system,"Segoe UI",sans-serif`; const w2 = g.measureText(stp).width + 8, bx2 = Math.round(W * .62 - w2 / 2) + .5, by2 = tTop - s * 3.1;
+      g.strokeStyle = ink(.4); g.lineWidth = .6; g.strokeRect(bx2, by2, w2, 11); g.fillStyle = ink(.6); g.textAlign = "center"; g.fillText(stp, bx2 + w2 / 2, by2 + 8.3); g.textAlign = "left"; } }
     /* the score, scrolling at your pulse: one bar per chord, the playhead where the notes sound */
     const pos = L && isFinite(L.pos) ? L.pos : 0, bar = Math.max(150, W * .5), px = Math.round(W * .62);
     const xOf = c => px + (c - pos) * bar, NC = M.V.length, mod = (c, k) => ((c % k) + k) % k;
@@ -11404,9 +11408,9 @@ html body #oscSlot .sn-scope>#snScope{position:relative;z-index:1;transform:scal
       const bx = xOf(c); if (bx > W + 10 || bx + bar < xs - 10) continue;
       const V = M.V[mod(c, NC)], Vn = M.V[mod(c + 1, NC)], Cc = M.C[mod(c, M.C.length)];
       /* bar line and chord symbol */
-      g.globalAlpha = fadeA(bx); g.strokeStyle = ink(.35); g.lineWidth = .6; g.beginPath(); g.moveTo(bx, tTop); g.lineTo(bx, tBot); g.moveTo(bx, bTop); g.lineTo(bx, bBot); g.stroke();
-      g.font = `700 9px system-ui,-apple-system,"Segoe UI",sans-serif`; g.fillStyle = ink(.7); g.textAlign = "left"; g.fillText(Cc.name, bx + 6, tTop - s * 1.2);
-      g.font = `italic 600 8px Georgia,"Times New Roman",serif`; g.fillStyle = ink(.45); g.fillText(mood[mod(c, mood.length)], bx + 6, tBot + gap / 2 + 3);
+      g.globalAlpha = fadeA(bx); g.strokeStyle = ink(.22); g.lineWidth = .6; g.beginPath(); g.moveTo(bx, tTop); g.lineTo(bx, tBot); g.moveTo(bx, bTop); g.lineTo(bx, bBot); g.stroke();
+      g.font = `700 8.5px system-ui,-apple-system,"Segoe UI",sans-serif`; g.fillStyle = ink(.46); g.textAlign = "left"; g.fillText(Cc.name, bx + 6, tTop - s * 1.2);
+      g.font = `italic 600 8px Georgia,"Times New Roman",serif`; g.fillStyle = ink(.32); g.fillText(mood[mod(c, mood.length)], bx + 6, tBot + gap / 2 + 3);
       /* upper voices, a broken chord in eighths; the walking bass in quarters */
       const arp = [1, 2, 3, 2, 1, 2, 3, 2];
       arp.forEach((v, k) => heads.push({ c: c + k / 8, x: bx + bar * (k + .5) / 8, midi: V[v], tr: true, beam: k }));
@@ -11415,41 +11419,44 @@ html body #oscSlot .sn-scope>#snScope{position:relative;z-index:1;transform:scal
     }
     g.globalAlpha = 1;
     /* beams for the eighths, in pairs */
-    const rx = s * .62, ry = s * .45;
+    const rx = s * .56, ry = s * .4;
     heads.forEach(hd => { const sp = spell(hd.midi, K); hd.sp = sp; hd.y = hd.tr ? yT(sp.d) : yB(sp.d); });
     for (let i = 0; i < heads.length - 1; i++) { const a = heads[i], b = heads[i + 1]; if (!a.tr || !b.tr || a.beam % 2 || b.beam !== a.beam + 1) continue;
       const up = (a.y + b.y) / 2 > tTop + 2 * s, len = s * 3.2, ya = up ? Math.min(a.y, b.y) - len : Math.max(a.y, b.y) + len, xa = a.x + (up ? rx - .4 : -rx + .4), xb = b.x + (up ? rx - .4 : -rx + .4);
-      g.globalAlpha = Math.min(fadeA(a.x), fadeA(b.x)) * .7; g.strokeStyle = ink(.8); g.lineWidth = .7;
+      g.globalAlpha = Math.min(fadeA(a.x), fadeA(b.x)); g.strokeStyle = ink(.3 * LIT); g.lineWidth = .7;
       g.beginPath(); g.moveTo(xa, a.y); g.lineTo(xa, ya); g.moveTo(xb, b.y); g.lineTo(xb, ya); g.stroke();
       g.lineWidth = 1.6; g.beginPath(); g.moveTo(xa, ya); g.lineTo(xb, ya); g.stroke(); }
     /* the heads: ledger lines, accidentals, the head in its degree's colour */
     heads.forEach(hd => { const { x, y, sp } = hd; const a = fadeA(x); if (a <= 0) return;
       g.globalAlpha = a;
       const sT = hd.tr ? tTop : bTop, sB = hd.tr ? tBot : bBot;
-      g.strokeStyle = ink(.45); g.lineWidth = .6;
+      g.strokeStyle = ink(.28); g.lineWidth = .6;
       for (let ly = sB + s; ly <= y + .5; ly += s) { g.beginPath(); g.moveTo(x - rx - 3, ly); g.lineTo(x + rx + 3, ly); g.stroke(); }
       for (let ly = sT - s; ly >= y - .5; ly -= s) { g.beginPath(); g.moveTo(x - rx - 3, ly); g.lineTo(x + rx + 3, ly); g.stroke(); }
-      if (sp.acc) { g.font = `600 ${Math.round(s * 1.4)}px system-ui,-apple-system,"Segoe UI",sans-serif`; g.fillStyle = ink(.55); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(sp.acc, x - rx - 5, y); }
-      if (!hd.tr) { g.strokeStyle = ink(.7); g.lineWidth = .7; const up = y > bTop + 2 * s; g.beginPath(); g.moveTo(x + (up ? rx - .4 : -rx + .4), y); g.lineTo(x + (up ? rx - .4 : -rx + .4), y + (up ? -1 : 1) * s * 3.2); g.stroke(); }
-      const col = sp.col || (DARK ? "#ffffff" : "#16131f"), near = Math.max(0, 1 - Math.abs(x - px) / 24);
-      g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 4 + 10 * near;
-      g.beginPath(); g.ellipse(x, y, rx + near * 1.2, ry + near * .9, -.35, 0, 7); g.fill(); g.shadowBlur = 0; });
+      if (sp.acc) { g.font = `600 ${Math.round(s * 1.4)}px system-ui,-apple-system,"Segoe UI",sans-serif`; g.fillStyle = ink(.36); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(sp.acc, x - rx - 5, y); }
+      if (!hd.tr) { g.strokeStyle = ink(.3 * LIT); g.lineWidth = .7; const up = y > bTop + 2 * s; g.beginPath(); g.moveTo(x + (up ? rx - .4 : -rx + .4), y); g.lineTo(x + (up ? rx - .4 : -rx + .4), y + (up ? -1 : 1) * s * 3.2); g.stroke(); }
+      const col = sp.col || (DARK ? "#ffffff" : "#16131f"), d = x - px, near = d > 0 ? Math.max(0, 1 - d / 10) : Math.max(0, 1 + d / 46);   /* light catches a note as it sounds, then lets it go */
+      g.fillStyle = ink(.34 * LIT); g.beginPath(); g.ellipse(x, y, rx, ry, -.35, 0, 7); g.fill();
+      if (near > .02) { g.globalAlpha = a * near; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 6 * near; g.beginPath(); g.ellipse(x, y, rx + near * .6, ry + near * .5, -.35, 0, 7); g.fill(); g.shadowBlur = 0; } });
     g.globalAlpha = 1;
     /* refraction: each note that reaches the playhead comes in white and leaves as the spectrum */
     if (!rm && lastPos !== null && pos > lastPos && pos - lastPos < .5) heads.forEach(hd => { if (hd.c > lastPos && hd.c <= pos) glints.push({ y: hd.y, col: hd.sp.col || "#ffffff", born: t }); });
     lastPos = pos;
     glints = glints.filter(G => t - G.born < .9);
     glints.forEach(G => { const k = (t - G.born) / .9, a = (1 - k) * (1 - k);
-      g.globalAlpha = a * .9; g.strokeStyle = DARK ? "#ffffff" : "#16131f"; g.lineWidth = .8; g.beginPath(); g.moveTo(px - 26, G.y + 5); g.lineTo(px, G.y); g.stroke();
-      SPEC.forEach((c, i) => { const ang = (i - 3) * .07, len = 18 + 30 * k; g.strokeStyle = c; g.lineWidth = .7; g.globalAlpha = a * .85;
+      g.globalAlpha = a * .5 * LIT; g.strokeStyle = DARK ? "#ffffff" : "#16131f"; g.lineWidth = .5; g.beginPath(); g.moveTo(px - 22, G.y + 4); g.lineTo(px, G.y); g.stroke();
+      SPEC.forEach((c, i) => { const ang = (i - 3) * .05, len = 12 + 22 * k; g.strokeStyle = c; g.lineWidth = .5; g.globalAlpha = a * .55 * LIT;
         g.beginPath(); g.moveTo(px, G.y); g.lineTo(px + Math.cos(ang) * len, G.y + Math.sin(ang) * len + 2); g.stroke(); });
       /* the pin-light spark */
-      const r = 3 + 7 * (1 - k); g.globalAlpha = a; g.strokeStyle = G.col; g.lineWidth = .6;
+      const r = 2 + 5 * (1 - k); g.globalAlpha = a * .7 * LIT; g.strokeStyle = G.col; g.lineWidth = .5;
       g.beginPath(); g.moveTo(px - r, G.y); g.lineTo(px + r, G.y); g.moveTo(px, G.y - r); g.lineTo(px, G.y + r); g.stroke();
-      g.fillStyle = "#ffffff"; g.beginPath(); g.arc(px, G.y, 1 + 1.2 * (1 - k), 0, 7); g.fill(); });
+      g.fillStyle = "#ffffff"; g.beginPath(); g.arc(px, G.y, .8 + .8 * (1 - k), 0, 7); g.fill(); });
     g.globalAlpha = 1; g.restore();
     if (!rm) raf = requestAnimationFrame(draw);
   }
+  /* during Bioregenesis the staff names the step you are in, over the playhead (G88BIO: ladder steps at 0, 3, 8 and 12 minutes) */
+  function step() { try { const S = window.G88BIO && G88BIO.state(); if (!S) return ""; if (S.phase === "pre") return "BASELINE"; if (S.phase === "post") return "READING";
+    if (S.phase !== "journey") return ""; const e = S.t0 ? (performance.now() - S.t0) / 1000 * Math.max(1, +window.G88BIO_SPEED || 1) : 0; return e < 180 ? "ENTRAINMENT" : e < 480 ? "FIFTH UP" : e < 720 ? "OCTAVE UP" : "ANCHOR 432"; } catch (x) { return ""; } }
   function kick() { if (!raf && cv && VIS && !document.hidden) raf = requestAnimationFrame(draw); }
   function tick() { try { if (mount()) kick(); } catch (x) { } }
   document.addEventListener("visibilitychange", () => { lastPos = null; tick(); });
