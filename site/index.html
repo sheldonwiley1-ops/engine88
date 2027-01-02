@@ -7096,10 +7096,21 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
   let VIT = { bpm: 60, br: 12, h: .45, shine: 50, live: false, dys: 0 };
 
   /* ── the clock: beats at your pulse, breath at your breath ── */
-  let beats = 0, breathT = 0, lastClk = 0;
-  function clk() { const t = performance.now(); if (lastClk) { const dt = Math.min(.25, (t - lastClk) / 1000); beats += dt * VIT.bpm / 60; breathT += dt * VIT.br / 60; } lastClk = t; }
+  /* D-350 (owner Jan 2 02:50: "Same with the music sheet. Cut visibility in half! Slow sheet way down 🙏 if my heart beat is 58 for
+     example I'd want it rest for bedtime and slow it to my normal 45-52 thus descending down but [not] cutting abruptly and considering
+     sound without lul. Unless they want lul haha be that's good for sleep."):
+     · the sheet moves at half your heartbeat: one note every two beats, a chord every eight. Your heart still pulses the lines beat for beat.
+     · the tempo never jumps: it glides toward your pulse at no more than 3 bpm a minute.
+     · at bedtime (9 pm to 5 am) a pulse above 52 is walked down, gently, to 48 (the middle of your resting 45-52), and held there.
+     · the sound is legato: every note rings into the next, no gaps. "Lull" (under the line) lets it breathe with rests instead. */
+  let beats = 0, breathT = 0, lastClk = 0, hbT = 0, TMP = 0; const HALF = .25, REST = [45, 52];   /* D-351: a quarter of your heartbeat: one note every four beats, a chord every sixteen */
+  const bedtime = () => { const h = new Date().getHours(); return h >= 21 || h < 5; };
+  const aimT = () => { const b = VIT.bpm; return bedtime() && b > REST[1] ? (REST[0] + REST[1]) / 2 : b; };
+  let LULL = false; try { LULL = localStorage.getItem("g88lull") === "1"; } catch (x) { }
+  function clk() { const t = performance.now(); if (lastClk) { const dt = Math.min(.25, (t - lastClk) / 1000); if (!TMP) TMP = VIT.bpm; const d = aimT() - TMP, mx = dt * .05; TMP += Math.max(-mx, Math.min(mx, d));
+      beats += dt * TMP * HALF / 60; hbT += dt * TMP / 60; breathT += dt * VIT.br / 60; } lastClk = t; }
   const breath = () => Math.sin(breathT * 2 * Math.PI - Math.PI / 2);          /* −1 empty … +1 full, starting on the in-breath */
-  const beatPulse = () => { const f = beats - Math.floor(beats); return Math.max(Math.exp(-f * 9), .55 * Math.exp(-Math.max(0, f - .18) * 12) * (f > .18 ? 1 : 0)); };   /* lub, then dub */
+  const beatPulse = () => { const f = hbT - Math.floor(hbT); return Math.max(Math.exp(-f * 9), .55 * Math.exp(-Math.max(0, f - .18) * 12) * (f > .18 ? 1 : 0)); };   /* lub, then dub */
 
   /* ── the bassline: root, a chord tone, the fifth, then a step into the next root; simpler when harmony is low ── */
   function bassBar(c) {
@@ -7116,12 +7127,14 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
   let EL = null, cv = null, ctx = null, W = 0, H = 0, DPR = 1, model = null, at = 0, aim = 0, anchor = 0, b0 = 0, sparks = [], raf = 0, lastKey = "", lastAim = -1;
   function build() {
     const el = document.createElement("div"); el.id = "g88Chord"; el.tabIndex = 0; el.setAttribute("role", "button");
-    el.innerHTML = `<div class="gc-top"><span class="gc-k">your chord line</span><span class="gc-name"></span><span class="gc-notes"></span><span class="gc-live"></span></div><canvas aria-hidden="true"></canvas><div class="gc-pg"></div><div class="gc-btns"><button type="button" class="gc-pa" aria-pressed="false"><i></i><span>Play your journey</span></button><button type="button" class="gc-play" aria-pressed="false"><i></i><span>Play along</span></button></div>`;
+    el.innerHTML = `<div class="gc-top"><span class="gc-k">your chord line</span><span class="gc-name"></span><span class="gc-notes"></span><span class="gc-live"></span></div><canvas aria-hidden="true"></canvas><div class="gc-pg"></div><div class="gc-btns"><button type="button" class="gc-pa" aria-pressed="false"><i></i><span>Play your journey</span></button><button type="button" class="gc-play" aria-pressed="false"><i></i><span>Play along</span></button><button type="button" class="gc-lull" aria-pressed="false">Lull</button></div>`;
     const pg = el.querySelector(".gc-pg");
     PAGES.forEach(p => { const b = document.createElement("button"); b.type = "button"; b.dataset.p = p; b.textContent = LABEL[p];
       b.addEventListener("click", e => { e.stopPropagation(); go(p); }); pg.appendChild(b); });
     el.querySelector(".gc-pa").addEventListener("click", e => { e.stopPropagation(); one(); });
     el.querySelector(".gc-play").addEventListener("click", e => { e.stopPropagation(); toggle(); });
+    const lb = el.querySelector(".gc-lull"), lset = () => { lb.setAttribute("aria-pressed", String(LULL)); lb.title = LULL ? "Rests between notes (tap for no gaps)" : "No gaps between notes (tap for rests, good for sleep)"; }; lset();
+    lb.addEventListener("click", e => { e.stopPropagation(); LULL = !LULL; try { localStorage.setItem("g88lull", LULL ? "1" : "0"); } catch (x) { } lset(); });
     el.addEventListener("click", () => { if (JR) return; hit(); });
     el.addEventListener("keydown", e => { if (e.target === el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if (!JR) hit(); } });
     return el;
@@ -7303,14 +7316,14 @@ html body #d-shine>.c71-next${X}:not(#g88z1):not(#g88z2){margin-top:14px!importa
     g.gain.value = .0001; g.gain.exponentialRampToValueAtTime(peak, t0 + .008); g.gain.exponentialRampToValueAtTime(.0001, t0 + .22); o.connect(g); g.connect(OUT._in); o.start(t0); o.stop(t0 + .25); }
   function schedule() {
     if (!PLAY || !AC || !OUT) return; if (document.hidden) { stop(); return; }
-    clk(); const spb = 60 / VIT.bpm; if (LFO) LFO.frequency.value = VIT.br / 60;
+    clk(); const spb = 60 / ((TMP || VIT.bpm) * HALF), lg = LULL ? .42 : 1.08; if (LFO) LFO.frequency.value = VIT.br / 60;
     if (nextBeat < beats - 1) nextBeat = Math.ceil(beats);
     while ((nextBeat - beats) * spb < .25) {
       const t0 = AC.currentTime + Math.max(0, (nextBeat - beats) * spb) + .02, k = nextBeat - b0, c = anchor + Math.floor(k / 4), b = mod(k, 4);
       if (k >= 0) {
-        const bar = bassBar(c); tone(hzOf(bar[b]), "triangle", t0, spb * .92, .5, .012); tone(hzOf(bar[b]) / 2, "sine", t0, spb * .9, .35, .02);
-        thump(t0, .38); thump(t0 + Math.min(.2, spb * .28), .2);                       /* your heartbeat: lub, dub */
-        if (b === 0) { const V = model.V[mod(c, model.V.length)]; [1, 2, 3].forEach((v, j) => tone(hzOf(V[v]), "triangle", t0 + j * .03, spb * 4 * .95, .11, Math.min(.6, spb))); }
+        const bar = bassBar(c); tone(hzOf(bar[b]), "triangle", t0, spb * lg, .5, .06); tone(hzOf(bar[b]) / 2, "sine", t0, spb * lg, .35, .08);
+        const hb = spb / 2; [0, hb].forEach(o => { thump(t0 + o, .3); thump(t0 + o + Math.min(.2, hb * .28), .16); });   /* your heartbeat: lub, dub, twice a sheet note */
+        if (b === 0 && (!LULL || mod(c, 2) === 0)) { const V = model.V[mod(c, model.V.length)]; [1, 2, 3].forEach((v, j) => tone(hzOf(V[v]), "triangle", t0 + j * .05, spb * 4 * (LULL ? .6 : 1.06), .11, Math.min(1.2, spb))); }
       }
       nextBeat++;
     }
@@ -9760,7 +9773,7 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
     const a = +now().arc || 49; let f = 432 * Math.pow(2, (a - 49) / 12); while (f > 220) f /= 2; while (f < 110) f *= 2;
     const g = A.createGain(), lp = A.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900; g.gain.value = 0; lp.connect(g); g.connect(A.destination);
     const os = [[f - 0.8, .55], [f + 0.8, .55], [f * 1.5, .22], [f * 2, .12]].map(([fr, v]) => { const o = A.createOscillator(), og = A.createGain(); o.type = "sine"; o.frequency.value = fr; og.gain.value = v; o.connect(og); og.connect(lp); o.start(); return o; });
-    g.gain.setTargetAtTime(.032, A.currentTime, .5); DV.bed = { g, os }; }
+    g.gain.setTargetAtTime(.032, A.currentTime, 1.0); DV.bed = { g, os }; }
   function bedOff(slow) { const A = DV.ac, B = DV.bed; if (!A || !B) return; DV.bed = null; try { B.g.gain.cancelScheduledValues(A.currentTime); B.g.gain.setTargetAtTime(0, A.currentTime, slow ? 1.1 : .3); B.os.forEach(o => o.stop(A.currentTime + (slow ? 5 : 1.5))); } catch (x) { } }
   function hush() { DV.tok++; try { if (DV.src) DV.src.stop(); } catch (x) { } DV.src = null; try { speechSynthesis.cancel(); } catch (x) { } }
   /* say these phrases in order; each line appears as she says it; done() when she's finished */
@@ -9769,14 +9782,16 @@ html body #g88Row #c131 small{flex:0 0 auto;font:800 8px/1 -apple-system,system-
     const I = await dIdx(); if (my !== DV.tok) return; const L = I ? I.lines : DLINES, D = I ? I.dur : {};
     const txt = ids.map(id => L[id] || DLINES[id] || ""); if (!I) { capt(txt.join(" ")); say(txt.join(" ")); done && setTimeout(done, 400 * txt.join(" ").split(" ").length); return; }
     if (quiet) { for (let k = 0; k < ids.length; k++) { if (my !== DV.tok) return; capt(txt[k]); await wait(((D[ids[k]] || 2) + .45) * 1000); } done && my === DV.tok && done(); return; }
-    bedOn(); const bufs = ids.map(dBuf);
+    /* D-350 (owner Jan 2 02:50: "Shes good. Slightly abrupt. Slow in flow."): she settles in before she speaks, eases each line in and
+       out, speaks a touch slower and lower, and leaves a breath between lines. */
+    const fresh = !DV.bed; bedOn(); const bufs = ids.map(dBuf); if (fresh) { await wait(700); if (my !== DV.tok) return; }
     for (let k = 0; k < ids.length; k++) { const b = await bufs[k]; if (my !== DV.tok) return; capt(txt[k]);
       if (!b) { say(txt[k]); await wait(380 * txt[k].split(" ").length); continue; }
-      await new Promise(res => { const A = dAC(), src = A.createBufferSource(), g = A.createGain(); g.gain.value = .95; src.buffer = b; src.connect(g); g.connect(A.destination); src.onended = res; DV.src = src; src.start(); });
-      if (my !== DV.tok) return; await wait(k < ids.length - 1 ? 380 : 120); }
+      await new Promise(res => { const A = dAC(), src = A.createBufferSource(), g = A.createGain(), t0 = A.currentTime + .02, R = .95, d = b.duration / R; src.playbackRate.value = R; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.95, t0 + .09); g.gain.setValueAtTime(.95, t0 + Math.max(.1, d - .14)); g.gain.linearRampToValueAtTime(0, t0 + d); src.buffer = b; src.connect(g); g.connect(A.destination); src.onended = res; DV.src = src; src.start(t0); });
+      if (my !== DV.tok) return; await wait(k < ids.length - 1 ? 820 : 450); }
     DV.src = null; if (my === DV.tok) { bedOff(true); done && done(); } }
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  function capt(t) { if (!ov) return; const l = ov.querySelector(".d-l"); l.style.opacity = 0; setTimeout(() => { l.textContent = t; l.style.opacity = 1; }, 220); }
+  function capt(t) { if (!ov) return; const l = ov.querySelector(".d-l"); l.style.transition = "opacity .45s ease"; l.style.opacity = 0; setTimeout(() => { l.textContent = t; l.style.opacity = 1; }, 420); }
   function nums() { if (!ov) return; const n = now(), v = vit(), el = ov.querySelector(".d-n"); if (!el) return;
     el.textContent = [n.code ? String(n.code).toUpperCase() : "", isFinite(+n.h) ? "H " + (+n.h).toFixed(2) : "", n.arc ? "arc " + n.arc : "", v.bpm ? Math.round(v.bpm) + " bpm" : "", v.br ? "breath " + Math.round(v.br) : ""].filter(Boolean).join(" · "); }
   function vit() { let bpm = 0, br = 0; try { const L = window.G88CHORD && G88CHORD.live && G88CHORD.live(); if (L && L.bpm) bpm = L.bpm; } catch (x) { }
@@ -10906,7 +10921,7 @@ html:has(#c141) #c134d{opacity:0!important;pointer-events:none!important}
   function bodiesAt(jd) { const m = Math.round(jd * 1440); if (BCACHE.jd !== m) { BCACHE.jd = m; BCACHE.v = bodies(jd); } return BCACHE.v; }
 
   /* ---------- the camera ---------- */
-  function newView(o) { return Object.assign({ yaw: -1.2, el: .42, dist: 3.1, vy: 0, auto: true, drag: 0, t0: 0 }, o || {}); }
+  function newView(o) { return Object.assign({ yaw: -1.2, el: .42, dist: 3.1, vy: 0, auto: false, drag: 0, t0: 0 }, o || {}); }   /* D-351 (owner Jan 2 02:59: "Spin me ?? ... Fuck that!"): the sky holds still until you turn it */
   function cam(V, W, H, zoomK) { const cy = Math.cos(V.yaw), sy = Math.sin(V.yaw), ce = Math.cos(V.el), se = Math.sin(V.el), R = Math.min(W, H) * .5 * (zoomK || .74), F = V.dist;
     return p => { const x1 = p[0] * cy - p[1] * sy, y1 = p[0] * sy + p[1] * cy, z1 = p[2];
       const sx = x1, su = y1 * se + z1 * ce, d = -y1 * ce + z1 * se, k = F / (V.dist - d) * R;
@@ -11270,6 +11285,8 @@ html:has(#c142) #c134d{opacity:0!important;pointer-events:none!important}
      Hz at 432, the key's sharps or flats, a mood word), pale and airy, into nothing (owner 09:01: "I wanted to see them [float] upwards,
      matrix style light, and airy and disappear into nothingness"; 09:07: "Subtle sheet is still cool. Pretty subtle but rad."). The bass
      rises as points of light.
+   - Slow and barely there (owner Jan 2 02:59/03:00 in his build chat, D-351: "Slow that shit down" / "Make that sheet barely
+     ... NOTICEABLE"): the sheet is laid in at 22%, it moves with c105's quarter-heartbeat clock, and the characters rise slower.
    - Layers (owner 09:11: "The music sheet is layered last. Also more subtle and mix in with the ascension of characters"): the sheet
      is the back layer, laid in at half strength; over it the ascension: every eighth at your pulse, the chord's voices rise as droplets
      of light across the hero by pitch, and the notes that sound lift off the sheet as characters.
@@ -11484,7 +11501,7 @@ html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(
       if (!hd.tr) { emit({ x: px + (hash(q) - .5) * 6, y: hd.y, w: "", col, born: t, life: 2.4, v: 16, drop: 1 }); return; }
       const Cc = M.C[((bar % M.C.length) + M.C.length) % M.C.length];
       const word = [Cc.name, "\u266a", nameIn(midi, K), "\u266b", [String(M.arc), bpm + " bpm", hz.toFixed(2), "432"][((bar % 4) + 4) % 4], "\u2669", nameIn(midi, K), bar & 1 ? mood[((bar >> 1) % mood.length + mood.length) % mood.length] : (K.n >= 0 ? "\u266f" : "\u266d")][k8];
-      emit({ x: Math.round((px - 26 + hash(q + 1) * 150) / 13) * 13, y: hd.y - 4, w: word, col, born: t, life: 3.4 + hash(q + 3) * 1.2, v: 20 + hash(q + 5) * 12, sz: /[a-z]{3}/.test(word) || word.length > 3 ? 8 : 10.5, it: /[a-z]{3}/.test(word) });
+      emit({ x: Math.round((px - 26 + hash(q + 1) * 150) / 13) * 13, y: hd.y - 4, w: word, col, born: t, life: 4.6 + hash(q + 3) * 1.6, v: 13 + hash(q + 5) * 8, sz: /[a-z]{3}/.test(word) || word.length > 3 ? 8 : 10.5, it: /[a-z]{3}/.test(word) });
       emit({ x: px, y: hd.y, w: "", col, born: t, life: .5, v: 0, spark: 1 }); });
     lastPos = pos;
     g.globalAlpha = 1; g.restore();
@@ -11501,7 +11518,7 @@ html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(
     const G0 = g; g = g2; try { drawSheet(ts); } finally { g = G0; }
     const t = (ts || performance.now()) / 1000;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
-    g.globalAlpha = .5; g.drawImage(off, 0, 0); g.globalAlpha = 1;
+    g.globalAlpha = .22; g.drawImage(off, 0, 0); g.globalAlpha = 1;   /* D-351 (owner Jan 2 03:00: "Make that sheet barely ... NOTICEABLE") */
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
     /* the ascension: on every eighth at your pulse the voices of the chord rise as droplets of light across the hero, placed by pitch */
     const C = chord(), M = C && C.m, L = C && C.l;
@@ -11510,7 +11527,7 @@ html body.g88-bioh #oscSlot .sn-scope>#snScope{filter:brightness(1.22) saturate(
       let lo = 1e9, hi = -1e9; M.V.forEach(v => [1, 2, 3].forEach(j => { lo = Math.min(lo, v[j]); hi = Math.max(hi, v[j]); })); const span = Math.max(6, hi - lo), xL = W * .3, xR = W * .98, y0 = midY();
       if (lastE === null || e < lastE || e - lastE > 8) lastE = e - 1;
       for (let q = lastE + 1; q <= e; q++) [1, 2, 3].forEach(j => { const pc = ((V[j] % 12) + 12) % 12, d = K.pcs.indexOf(pc), x = xL + (xR - xL) * Math.max(0, Math.min(1, (V[j] - lo) / span));
-        emit({ x: Math.round((x + (hash(q * 3 + j) - .5) * 40) / 13) * 13, y: y0 + (hash(q + j) - .5) * 34, w: "", col: d >= 0 ? SPEC[d] : "#ffffff", born: t, life: 2.4 + hash(q + j * 5) * 1.6, v: 18 + hash(q * 7 + j) * 16, drop: 1 }); });
+        emit({ x: Math.round((x + (hash(q * 3 + j) - .5) * 40) / 13) * 13, y: y0 + (hash(q + j) - .5) * 34, w: "", col: d >= 0 ? SPEC[d] : "#ffffff", born: t, life: 3.4 + hash(q + j * 5) * 2, v: 11 + hash(q * 7 + j) * 10, drop: 1 }); });
       lastE = e;
     }
     rise(t);
@@ -11620,5 +11637,23 @@ html body #oscSlot #hov .hov-top>#hovRing{margin-left:92px!important}
 html body #oscSlot #hov #hovSub{margin-bottom:4px!important}
 html body main>#oscSlot{margin-top:0!important}
 @media (min-width:761px){html body #oscSlot #hov .hov-top>#hovRing{margin-left:118px!important}html body #oscSlot #hov .hov-top{column-gap:22px!important}}
-</style><script>__p(134,"END")</script></body>
+</style><style id="d350">/* D-350: the music sheet at half strength ("Cut visibility in half!"), and the Lull switch */
+html body #g88Chord>canvas{opacity:.14}   /* D-351 (owner Jan 2 03:00: "Make that sheet barely FUCKUNG NOTICEABLE") */
+html body #g88Chord .gc-top{opacity:.45}
+html body #g88Chord .gc-lull{all:unset;cursor:pointer;font-size:12px;font-weight:800;letter-spacing:.04em;padding:6px 2px;opacity:.55;border-bottom:1px solid transparent}
+html body #g88Chord .gc-lull[aria-pressed="true"]{opacity:1;border-bottom-color:currentColor}
+html body #g88Chord .gc-lull::before{content:"☾ ";font-weight:400}
+</style>
+<style id="d351">/* D-351 (owner Jan 2 02:59: "Slow that shit down like I asked to many fucking times already. Now! Spin me ?? Demon shit! Fuck that!"):
+   nothing spins. The 22 Layers wheel, its orbit, the compass and every other turning ring stand still; the wave and the heartbeat stay alive. */
+#rfw *,#rfw,.rfw *,.rfw,#rfShine *,#c54Mini,#c54Mini *,[id^="c54"] *,[id^="c57"] *,#c57Mini *{animation-name:none!important}
+[style*="g88spin"],.g88spin{animation:none!important}
+</style>
+<script>__p(134,"d351js")</script><script id="d351js">/* D-351: every remaining looping animation runs at half speed, and any spin that slips through is stopped */
+(function () { const SPIN = /spin|rfwO|rshO|c139n|g88spin/i;
+  function calm() { try { document.getAnimations().forEach(a => { const n = a.animationName || ""; const inf = a.effect && a.effect.getTiming && a.effect.getTiming().iterations === Infinity;
+      if (SPIN.test(n)) { try { a.cancel(); } catch (x) { } return; } if (inf && !/g88beat|g88breath|g88trace|beat|breath/i.test(n) && a.playbackRate !== .5) a.playbackRate = .5; }); } catch (x) { } }
+  calm(); setInterval(calm, 1500); })();
+</script>
+<script>__p(135,"END")</script></body>
 </html>
