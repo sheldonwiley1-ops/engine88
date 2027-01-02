@@ -10336,20 +10336,22 @@ html.c125 .c125-open>.c125-f>span{visibility:hidden}
    One strip right under your 22 layers, on every page, that reads like a song playing on an iPod: the chapter you are in, big; a scrub line
    through the five chapters of the signal (Consciousness, Coherence, Harmony, Radiance, SHINE) with your dot glowing in your arc's colour;
    what you have come through and what is left, in your real numbers. The chapters are your states, by his own H bands:
-   RECOVERY 0 to 0.30 = Consciousness, STABILIZE 0.30 to 0.60 = Coherence, OPTIMIZE 0.60 to 0.90 = Harmony, PEAK 0.90 to 0.95 = Radiance,
-   SOVEREIGN 0.95 and up = SHINE. The SHINE chapter carries your SHINE score, the score for radiance, coherence and harmony (Dec 19).
+   RECOVERY 0 to 0.30 = Consciousness, STABILIZE 0.30 to 0.60 = Coherence, OPTIMIZE 0.60 to 0.75 = Harmony, 0.75 to 0.90 = Radiance,
+   PEAK and SOVEREIGN, 0.90 and up = SHINE (his "peak aka SHINE"). The SHINE chapter carries your SHINE score, the score for radiance, coherence and harmony (Dec 19).
    Tap a chapter to read it; tap again, or your own, to come back. Fixed rules, no AI. ?story=0 turns it off. */
 (function () {
   "use strict";
   if (window.G88STORY || /[?&]story=0/.test(location.search)) return;
   const E = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const now = () => { try { return G88NOW.get() || {}; } catch (x) { return {}; } };
+  /* owner Jan 2 02:01: "Conciousness, Coherence/Harmony/Radience etc ... leading to peak aka SHINE". SHINE starts at PEAK (0.90) and holds
+     through SOVEREIGN as its top. Harmony and Radiance share OPTIMIZE (0.60 to 0.90), split at its middle, 0.75. */
   const CH = [
-    { k: "RECOVERY", n: "Consciousness", lo: 0, hi: .30, g: "✧", t: "You notice where you are. Every story starts here, and rest is how it turns." },
-    { k: "STABILIZE", n: "Coherence", lo: .30, hi: .60, g: "≋", t: "Your breath, heart and mind are finding one rhythm. Keep the day simple and let it settle." },
-    { k: "OPTIMIZE", n: "Harmony", lo: .60, hi: .90, g: "♪", t: "Your rhythms move together. Life flows easier from here, so open it up." },
-    { k: "PEAK", n: "Radiance", lo: .90, hi: .95, g: "☀", t: "What's inside shows on the outside. The people around you feel it." },
-    { k: "SOVEREIGN", n: "SHINE", lo: .95, hi: 1, g: "✺", t: "Whole, clear and lit from within. This is your peak: go live it." }
+    { k: "RECOVERY", n: "Consciousness", lo: 0, hi: .30, t: "You notice where you are. Every story starts here, and rest is how it turns." },
+    { k: "STABILIZE", n: "Coherence", lo: .30, hi: .60, t: "Your breath, heart and mind are finding one rhythm. Keep the day simple and let it settle." },
+    { k: "OPTIMIZE", n: "Harmony", lo: .60, hi: .75, t: "Your rhythms move together. Life flows easier from here, so open it up." },
+    { k: "OPTIMIZE", n: "Radiance", lo: .75, hi: .90, t: "What's inside shows on the outside. The people around you feel it." },
+    { k: "PEAK", n: "SHINE", lo: .90, hi: 1, t: "Whole, clear and lit from within. This is your peak: go live it." }
   ];
   const at = h => { for (let i = CH.length - 1; i >= 0; i--) if (h >= CH[i].lo) return i; return 0; };
   /* where the dot sits on the line: each chapter owns a quarter, and your H moves you through it */
@@ -10413,13 +10415,14 @@ html.c125 .c125-open>.c125-f>span{visibility:hidden}
     if (greet.previousElementSibling !== el) greet.before(el);
     const i = at(h), v = sel >= 0 ? sel : i, c = CH[v], p = pos(h, i), sh = shineScore();
     const SC = { RECOVERY: "#46d2f0", STABILIZE: "#2fbf8f", OPTIMIZE: "#9b5de5", PEAK: "#ef4f8c", SOVEREIGN: "#f59b2e" };
-    const col = arcCol(), sc = SC[CH[i].k], key = col + sc; if (col && el.dataset.col !== key) { el.dataset.col = key; el.setAttribute("style", "--raw:1;--c139a:" + col + ";--c139s:" + sc); }   /* your arc's exact colour, kept exact */
+    const col = arcCol(), sc = h >= .95 ? SC.SOVEREIGN : SC[CH[i].k], key = col + sc; if (col && el.dataset.col !== key) { el.dataset.col = key; el.setAttribute("style", "--raw:1;--c139a:" + col + ";--c139s:" + sc); }   /* your arc's exact colour, kept exact */
     const next = i < 4 ? CH[i + 1] : null, gap = next ? Math.max(0, next.lo - h) : 0;
     const top = sel >= 0
       ? `<span>Chapter ${v + 1} of 5 · H ${c.lo.toFixed(2)}${v < 4 ? " to " + c.hi.toFixed(2) : " and up"}</span><span>${v < i ? "behind you" : v > i ? "ahead of you" : "you are here"}</span>`
       : `<span>Your story · chapter ${i + 1} of 5</span><span>H ${h.toFixed(2)}</span>`;
     const name = `${E(c.n)}<i>.</i>`;
-    const line = v === 4 && sh ? `${c.t} Your SHINE score is ${sh}.` : c.t;
+    const top5 = i === 4 && h >= .95 ? " You're at its very top, Sovereign." : "";
+    const line = v === 4 ? `${c.t}${top5}${sh ? ` Your SHINE score is ${sh}.` : ""}` : c.t;
     const nodes = CH.map((x, k) => `<button type="button" class="s-node${k <= i ? " on" : ""}${k === i ? " here" : ""}${k === sel ? " sel" : ""}${k === 4 ? " last" : ""}" data-i="${k}" style="left:${k * 25}%" aria-label="${E(x.n)}, chapter ${k + 1} of 5${k === i ? ", you are here" : ""}"><b>${E(x.n)}${k === 4 && sh ? " " + E(sh) : ""}</b></button>`).join("");
     const foot = next
       ? `<span>${E(CH[i].n)} <em>${h.toFixed(2)}</em></span><span><em>${gap.toFixed(2)}</em> to ${E(next.n)}</span>`
