@@ -10362,7 +10362,7 @@ html.c125 .c125-open>.c125-f>span{visibility:hidden}
   const arcCol = () => { try { const p = G88ARCPAL.get(); if (p && p.exact) return p.exact; } catch (x) { } return ""; };
 
   const st = document.createElement("style"); st.id = "c139css"; st.textContent = `
-#c139{position:relative;margin:2px 0 16px;padding:16px 18px 14px;border-radius:22px;overflow:hidden;isolation:isolate;text-align:left;
+#c139{box-sizing:border-box;width:100%;flex:0 0 100%;align-self:flex-start;height:auto!important;min-height:0!important;grid-column:1/-1;position:relative;margin:2px 0 16px;padding:16px 18px 14px;border-radius:22px;overflow:hidden;isolation:isolate;text-align:left;
  background:color-mix(in srgb,var(--paper,#fff) 86%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink,#16131f) 9%,transparent)}
 #c139::before{content:"";position:absolute;inset:-40%;z-index:-1;pointer-events:none;opacity:.85;filter:blur(26px);
  background:radial-gradient(38% 46% at 18% 30%,color-mix(in srgb,#9b5de5 38%,transparent),transparent 70%),
